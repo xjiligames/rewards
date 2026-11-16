@@ -238,12 +238,7 @@
         </div>
     </section>
 
-    <!-- ============================================================
-         LINK MONITOR
-         V1: STATUS | USER | ACTIONS
-         V2: LINK# | USER | ACTION  (per-user access time inside USER cell)
-         Headers auto-rendered by renderLinkMonitorHeader() in JS
-         ============================================================ -->
+    <!-- LINK MONITOR -->
     <section class="card">
         <div class="card-header">
             <h3>
@@ -372,7 +367,7 @@
 
     <footer class="admin-footer">
         <svg class="icon icon-xs"><use href="#i-shield"/></svg>
-        C.I.A. ADMIN v4.3 — Version I & II
+        C.I.A. ADMIN v4.4 — Version I & II
     </footer>
 
 </div>
@@ -433,9 +428,12 @@
     </div>
 </div>
 
-<!-- DEPLOY LINK # POPUP -->
+<!-- ============================================================
+     DEPLOY LINK # POPUP — REMASTERED
+     Plain number input, clean preview chips, no clutter
+     ============================================================ -->
 <div id="deployNumPopup" class="modal" style="display:none;">
-    <div class="modal-card modal-md">
+    <div class="modal-card modal-sm ln-remaster-modal">
         <div class="modal-header">
             <h3>
                 <svg class="icon"><use href="#i-hash"/></svg>
@@ -446,48 +444,26 @@
             </button>
         </div>
 
-        <div class="modal-body">
-            <div class="deploy-num-summary">
-                <div class="deploy-num-row">
-                    <span class="deploy-num-label">Links to deploy</span>
-                    <span class="deploy-num-value" id="deployNumCount">1</span>
-                </div>
-                <div class="deploy-num-row">
-                    <span class="deploy-num-label">Next available #</span>
-                    <span class="deploy-num-value" id="deployNumNext">1</span>
-                </div>
-            </div>
-
-            <div class="form-group" style="margin-top:14px;">
-                <label class="form-label">
-                    <svg class="icon icon-xs"><use href="#i-hash"/></svg>
-                    Starting LINK #
-                </label>
-                <input
-                    type="number"
-                    id="deployNumInput"
-                    placeholder="e.g. 1"
-                    min="1"
-                    step="1"
-                    autocomplete="off"
-                    style="text-align:center;font-family:var(--font-display);font-size:22px;letter-spacing:4px;font-weight:900;color:var(--accent);"
-                >
-                <p class="hint-text">
-                    If multiple links are pasted, they'll be numbered <strong>consecutively</strong>.<br>
-                    Leave blank to auto-assign the next available number.
-                </p>
-            </div>
-
-            <div class="deploy-num-preview" id="deployNumPreview"></div>
-            <div class="deploy-num-error" id="deployNumError"></div>
+        <div class="modal-body ln-remaster-body">
+            <input
+                type="number"
+                id="deployNumInput"
+                class="ln-remaster-input"
+                placeholder="Enter number"
+                min="1"
+                step="1"
+                autocomplete="off"
+                inputmode="numeric"
+            >
+            <div class="ln-remaster-preview" id="deployNumPreview"></div>
+            <div class="ln-remaster-error" id="deployNumError"></div>
         </div>
 
-        <div class="modal-footer" style="display:flex;gap:8px;padding:12px 18px;">
-            <button class="btn btn-ghost" onclick="closeDeployNumPopup()" style="flex:1;">
-                <svg class="icon icon-xs"><use href="#i-x"/></svg>
+        <div class="modal-footer ln-remaster-footer">
+            <button class="btn btn-ghost" onclick="closeDeployNumPopup()">
                 CANCEL
             </button>
-            <button class="btn" id="deployNumConfirmBtn" onclick="confirmDeployWithNumber()" style="flex:2;">
+            <button class="btn" onclick="confirmDeployWithNumber()">
                 <svg class="icon icon-xs"><use href="#i-rocket"/></svg>
                 DEPLOY
             </button>
