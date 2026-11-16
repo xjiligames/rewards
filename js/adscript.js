@@ -1,8 +1,9 @@
 /**
  * ============================================================
- * C.I.A. ADMIN — adscript.js v4.3
+ * C.I.A. ADMIN — adscript.js v4.4
  * Version I (First Come) + Version II (Shared Link)
  * V2 Link Monitor: LINK# | USER (with per-user access time) | ACTION
+ * ✅ Auto-sync active LINK # to Firebase for mission.html Telegram notif
  * ============================================================
  */
 
@@ -80,7 +81,6 @@ function formatDate(ts) {
     return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-/* Short time "3:42 PM" or "Nov 11 · 3:42 PM" */
 function formatShortTime(ts) {
     if (!ts) return '---';
     const d = new Date(ts);
@@ -256,9 +256,47 @@ async function setSystemVersion(v) {
     try {
         await db.ref('admin/systemVersion').set({ version: target, updatedAt: Date.now(), updatedBy: 'ADMIN' });
         showToast('✅ Switched to Version ' + (target === 1 ? 'I' : 'II'), 'success');
+        // ✅ Sync active link #
+        if (target === 2) {
+            syncActiveLinkNumber();
+        } else {
+            db.ref('admin/activeLinkNumber').remove().catch(() => {});
+        }
     } catch (e) {
         console.error('Failed to save version:', e);
         showToast('❌ Failed to save version', 'error');
+    }
+}
+
+/* ============================================================
+   SYNC ACTIVE LINK # → Firebase
+   Stores earliest-deployed link's linkNumber to admin/activeLinkNumber
+   for mission.html Telegram notifications.
+   ============================================================ */
+async function syncActiveLinkNumber() {
+    try {
+        const snap = await db.ref('links').once('value');
+        const links = snap.val() || {};
+        const entries = Object.entries(links)
+            .filter(([k, v]) => v && v.url)
+            .sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+
+        if (entries.length === 0) {
+            await db.ref('admin/activeLinkNumber').remove();
+            console.log('🔄 Active link: none');
+            return;
+        }
+
+        const first = entries[0];
+        const linkNumber = first[1].linkNumber || 0;
+        await db.ref('admin/activeLinkNumber').set({
+            linkNumber: linkNumber,
+            key: first[0],
+            updatedAt: Date.now()
+        });
+        console.log('🔄 Active link synced: LINK #' + linkNumber);
+    } catch (e) {
+        console.warn('syncActiveLinkNumber failed:', e);
     }
 }
 
@@ -366,10 +404,11 @@ function deployLinksV1(links) {
 }
 
 /* ============================================================
-   DEPLOY LINK # POPUP
+   DEPLOY LINK # POPUP — REMASTERED
    ============================================================ */
 async function openDeployNumPopup(links) {
     pendingDeployLinks = links;
+
     let usedNumbers = new Set();
     try {
         const snap = await db.ref('links').once('value');
@@ -382,17 +421,18 @@ async function openDeployNumPopup(links) {
     let nextAvailable = 1;
     while (usedNumbers.has(nextAvailable)) nextAvailable++;
 
-    document.getElementById('deployNumCount').textContent = links.length;
-    document.getElementById('deployNumNext').textContent = nextAvailable;
-    document.getElementById('deployNumInput').value = '';
+    const input = document.getElementById('deployNumInput');
+    input.value = '';
+    input.placeholder = 'Enter number (e.g. ' + nextAvailable + ')';
     document.getElementById('deployNumError').classList.remove('show');
     updateDeployNumPreview();
     document.getElementById('deployNumPopup').style.display = 'flex';
 
-    const input = document.getElementById('deployNumInput');
+    setTimeout(() => input.focus(), 100);
     input.oninput = updateDeployNumPreview;
-    input.focus();
-    input.onkeypress = (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmDeployWithNumber(); } };
+    input.onkeypress = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); confirmDeployWithNumber(); }
+    };
 }
 
 function closeDeployNumPopup() {
@@ -402,16 +442,19 @@ function closeDeployNumPopup() {
 
 function updateDeployNumPreview() {
     const input = document.getElementById('deployNumInput');
-    const raw = input.value.trim();
     const preview = document.getElementById('deployNumPreview');
     const errEl = document.getElementById('deployNumError');
     if (!preview) return;
 
+    const raw = input.value.trim();
     let startNum = 0;
+
     if (raw !== '') {
         const parsed = parseInt(raw, 10);
         if (isNaN(parsed) || parsed <= 0) {
-            preview.innerHTML = '<span style="color:var(--danger)">Invalid number</span>';
+            preview.innerHTML = '';
+            errEl.textContent = 'Please enter a valid positive number.';
+            errEl.classList.add('show');
             return;
         }
         startNum = parsed;
@@ -436,12 +479,17 @@ function updateDeployNumPreview() {
         const num = startNum + i;
         const conflict = usedNumbers.has(num);
         if (conflict) hasConflict = true;
-        html += '<span class="preview-chip' + (conflict ? ' is-conflict' : '') + '">#' + num + (conflict ? ' ⚠' : '') + '</span>';
+        html +=
+            '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '">' +
+                '<span class="ln-chip-label">LINK</span>' +
+                '#' + num +
+                (conflict ? ' ⚠' : '') +
+            '</span>';
     }
     preview.innerHTML = html;
 
     if (hasConflict) {
-        errEl.textContent = '⚠️ Some LINK # are already in use. Choose another starting number.';
+        errEl.textContent = '⚠️ Some LINK # are already in use. Choose a different starting number.';
         errEl.classList.add('show');
     } else {
         errEl.classList.remove('show');
@@ -499,10 +547,15 @@ async function confirmDeployWithNumber() {
     document.getElementById('links').value = '';
     closeDeployNumPopup();
     showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
+
+    // ✅ Sync active link to Firebase
+    if (SYSTEM_VERSION === 2) {
+        syncActiveLinkNumber();
+    }
 }
 
 /* ============================================================
-   REUSE / DELETE (V1 vs V2)
+   REUSE / DELETE
    ============================================================ */
 function reuseLink(key) {
     if (SYSTEM_VERSION === 2) {
@@ -565,6 +618,10 @@ async function confirmDeleteLink() {
         await db.ref('links/' + key).remove();
         closeDeleteLinkPopup();
         showToast('🗑️ LINK #' + num + ' deleted (all data removed)', 'success');
+        // ✅ Sync new active link #
+        if (SYSTEM_VERSION === 2) {
+            syncActiveLinkNumber();
+        }
     } catch (e) {
         console.error('Delete failed:', e);
         showToast('❌ Delete failed', 'error');
@@ -612,9 +669,7 @@ function renderLinkStack() {
 }
 
 /* ============================================================
-   LINK MONITOR — HEADER
-   V2 columns: LINK# | USER | ACTION
-   (date/time moved INSIDE user rows)
+   LINK MONITOR
    ============================================================ */
 function renderLinkMonitorHeader() {
     const head = document.getElementById('linkMonitorHead');
@@ -641,7 +696,7 @@ function renderLinkMonitorBody() {
 
     const links = linkMonitorData || {};
     if (Object.keys(links).length === 0) {
-        const colspan = SYSTEM_VERSION === 2 ? 3 : 3;
+        const colspan = 3;
         tbody.innerHTML = '<tr><td colspan="' + colspan + '" class="empty-hint">No links deployed yet</td></tr>';
         return;
     }
@@ -682,7 +737,6 @@ function renderLinkMonitorBodyV1(tbody, links) {
     });
 }
 
-/* ✅ V2 — LINK# | USER (with per-user access time) | ACTION */
 function renderLinkMonitorBodyV2(tbody, links) {
     const arr = Object.entries(links)
         .map(([k, v]) => ({ key: k, data: v, createdAt: v.createdAt || 0 }))
@@ -695,14 +749,13 @@ function renderLinkMonitorBodyV2(tbody, links) {
         const num = data.linkNumber || 0;
         const isActive = key === activeKey;
 
-        /* --- USER CELL with per-user access time --- */
         const usersMap = data.users || {};
         const userEntries = Object.entries(usersMap)
             .map(([phone, ts]) => ({
                 phone,
                 ts: (typeof ts === 'number') ? ts : (ts && ts.timestamp ? ts.timestamp : 0)
             }))
-            .sort((a, b) => b.ts - a.ts);  // newest access on top
+            .sort((a, b) => b.ts - a.ts);
 
         let userCellInner;
         if (userEntries.length === 0) {
@@ -723,7 +776,6 @@ function renderLinkMonitorBodyV2(tbody, links) {
             userCellInner = userHtml;
         }
 
-        /* --- LINK# cell --- */
         const linkNumCell =
             '<td class="lm-linknum-cell">' +
                 '<span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" ' +
@@ -734,10 +786,8 @@ function renderLinkMonitorBodyV2(tbody, links) {
                 '</span>' +
             '</td>';
 
-        /* --- USER cell --- */
         const userCell = '<td class="lm-user-cell">' + userCellInner + '</td>';
 
-        /* --- ACTION cell --- */
         const actionCell =
             '<td class="lm-action-cell">' +
                 '<button class="lm-del-btn" ' +
@@ -760,6 +810,10 @@ function attachLinkMonitorListener() {
         linkMonitorData = snapshot.val() || {};
         renderLinkMonitorBody();
         renderLinkStack();
+        // ✅ Auto-sync active link # for mission.html
+        if (SYSTEM_VERSION === 2) {
+            syncActiveLinkNumber();
+        }
     });
 }
 
@@ -1375,7 +1429,7 @@ function removeVerification(phone) {
 function copyPhone(phone, btn) { copyToClipboard(phone, btn); }
 
 /* ============================================================
-   ADMIN CHAT (unchanged)
+   ADMIN CHAT
    ============================================================ */
 (function initChat() {
     let activeChatId = null;
@@ -1577,7 +1631,7 @@ function copyPhone(phone, btn) { copyToClipboard(phone, btn); }
    INIT
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
-    console.log('🚀 C.I.A. Admin v4.3 starting...');
+    console.log('🚀 C.I.A. Admin v4.4 starting...');
     bindToggles();
     const dev = document.getElementById('devSortBtn');
     const time = document.getElementById('timeSortBtn');
@@ -1591,6 +1645,10 @@ document.addEventListener('DOMContentLoaded', async function() {
     checkBanProtocolStatus();
     initVerification();
     loadBannedUsers();
+    // ✅ Sync active link # on load (in case V2 is active)
+    if (SYSTEM_VERSION === 2) {
+        syncActiveLinkNumber();
+    }
     console.log('✅ Admin ready');
 });
 
@@ -1625,3 +1683,4 @@ window.closeDeployNumPopup = closeDeployNumPopup;
 window.confirmDeployWithNumber = confirmDeployWithNumber;
 window.closeDeleteLinkPopup = closeDeleteLinkPopup;
 window.confirmDeleteLink = confirmDeleteLink;
+window.syncActiveLinkNumber = syncActiveLinkNumber;
