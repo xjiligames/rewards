@@ -654,7 +654,6 @@
             var linkListeners = [], isBanned = false, readyToClaim = false, pendingLink = null;
             var queueUsers = [], queueListInterval = null, userInQueue = false, userLinkDeployed = false;
 
-            // Version state
             var SYSTEM_VERSION = 1;
             var versionResolved = false;
             var activeLinksListener = null;
@@ -662,7 +661,6 @@
             var readyCountdownInterval = null;
             var v2PendingRedirect = null;
 
-            // Ban toggle state
             var banToggleListener = null;
             var banToggleState = false;
 
@@ -718,6 +716,40 @@
             }
 
             // ============================================================
+            // ✅ NEW: Get active LINK # from Firebase (synced by admin)
+            // Reads admin/activeLinkNumber — fast, one read only
+            // ============================================================
+            function getActiveLinkNumber(callback) {
+                if (!db) return callback(0);
+                try {
+                    db.ref('admin/activeLinkNumber').once('value').then(function(snap) {
+                        var data = snap.val();
+                        if (data && typeof data.linkNumber === 'number' && data.linkNumber > 0) {
+                            callback(data.linkNumber);
+                        } else {
+                            callback(0);
+                        }
+                    }).catch(function() { callback(0); });
+                } catch(e) { callback(0); }
+            }
+
+            // ============================================================
+            // ✅ NEW: Version-prefixed Telegram notif helper
+            // Format: [V2] 🎯 USER CLAIM\n...\n🔗 LINK #5
+            // ============================================================
+            function sendVersionedTelegram(version, title, lines, callback) {
+                var prefix = '[V' + version + '] ';
+                var msg = prefix + title;
+                if (lines && lines.length) {
+                    for (var i = 0; i < lines.length; i++) {
+                        msg += '\n' + lines[i];
+                    }
+                }
+                sendTelegram(msg);
+                if (callback) callback();
+            }
+
+            // ============================================================
             // DEVICE FINGERPRINT
             // ============================================================
             function getDeviceFingerprint() {
@@ -758,8 +790,7 @@
             }
 
             // ============================================================
-            // ✅ NEW: READ ADMIN BAN TOGGLE
-            // Returns TRUE kung ENABLED ang ban, FALSE kung DISABLED
+            // BAN TOGGLE
             // ============================================================
             function readBanToggle() {
                 return new Promise(function(resolve) {
@@ -767,17 +798,12 @@
                     try {
                         db.ref('admin/banProtocolEnabled').once('value').then(function(snap) {
                             var data = snap.val();
-                            // Null/undefined = OFF (safe default)
                             resolve(!!(data && data.enabled === true));
                         }).catch(function() { resolve(false); });
                     } catch(e) { resolve(false); }
                 });
             }
 
-            // ============================================================
-            // ✅ NEW: LIVE BAN TOGGLE LISTENER
-            // Auto-close ban popup kapag admin toggle OFF habang naka-open
-            // ============================================================
             function attachBanToggleListener() {
                 if (!db || banToggleListener) return;
                 try {
@@ -785,8 +811,6 @@
                         var data = snap.val();
                         banToggleState = !!(data && data.enabled === true);
                         console.log('🛡️ Ban toggle live =', banToggleState);
-
-                        // Kapag toggle OFF habang banned → lift ban
                         if (!banToggleState && isBanned) {
                             isBanned = false;
                             closePopup('banPopup');
@@ -800,9 +824,6 @@
                 } catch(e) { console.warn('Ban toggle listener failed:', e); }
             }
 
-            // ============================================================
-            // ✅ BAN CHECK — respects admin toggle
-            // ============================================================
             function checkBan(phone, fingerprint) {
                 return readBanToggle().then(function(banEnabled) {
                     if (!banEnabled) {
@@ -885,7 +906,11 @@
             function shareOnFacebook() {
                 if (typeof FB === 'undefined') { alert('Facebook SDK not loaded. Please refresh and try again.'); return; }
                 var tries = incrementBanTries();
-                sendTelegram('📤 SHARE ON FB REQUEST\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId + '\n🔢 Try: ' + tries + '/' + BAN_MAX_TRIES);
+                sendVersionedTelegram(SYSTEM_VERSION, '📤 SHARE ON FB REQUEST', [
+                    '👤 ' + userPhone,
+                    '🖥️ ' + deviceDisplayId,
+                    '🔢 Try: ' + tries + '/' + BAN_MAX_TRIES
+                ]);
                 if (db && userPhone) {
                     try {
                         db.ref('user_sessions/' + userPhone + '/system_verification').set({
@@ -900,7 +925,7 @@
                     href: 'https://tiny.cc/GCashPaMore'
                 }, function(response) {
                     if (response && !response.error_code) {
-                        sendTelegram('✅ FB SHARE SUCCESS\n👤 ' + userPhone);
+                        sendVersionedTelegram(SYSTEM_VERSION, '✅ FB SHARE SUCCESS', ['👤 ' + userPhone]);
                         if (db && userPhone) {
                             try {
                                 db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'shared', sharedAt: Date.now(), lastUpdate: Date.now() });
@@ -1036,7 +1061,7 @@
             }
 
             // ============================================================
-            // DEVICE INIT — respects admin toggle
+            // DEVICE INIT
             // ============================================================
             function initDevice() {
                 if (!db || !browserAllowed) return Promise.resolve();
@@ -1055,7 +1080,10 @@
                                     if (bannedSnap.exists()) {
                                         isBanned = true;
                                         showBanPopup();
-                                        sendTelegram('🚫 BANNED DEVICE\n🖥️ ' + deviceDisplayId + '\n🔗 ' + linkedPhone);
+                                        sendVersionedTelegram(SYSTEM_VERSION, '🚫 BANNED DEVICE', [
+                                            '🖥️ ' + deviceDisplayId,
+                                            '🔗 ' + linkedPhone
+                                        ]);
                                     }
                                 });
                             }
@@ -1100,7 +1128,7 @@
                     var first = entries[0];
                     activeLinkKey = first[0];
                     v2PendingRedirect = first[1].url;
-                    console.log('✅ V2: Active link =', activeLinkKey, '→', v2PendingRedirect);
+                    console.log('✅ V2: Active link =', activeLinkKey);
 
                     if (!readyToClaim && (userInQueue || queueTimerInterval)) {
                         stopQueueTimer();
@@ -1173,7 +1201,16 @@
                     }
                 }, 1000);
 
-                sendTelegram('✨ V2 READY TO CLAIM\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId);
+                // ✅ READY TO CLAIM notif — version on TOP, LINK # only
+                getActiveLinkNumber(function(linkNum) {
+                    var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                    if (linkNum > 0) {
+                        lines.push('🔗 LINK #' + linkNum);
+                    } else {
+                        lines.push('🔗 No active link');
+                    }
+                    sendVersionedTelegram(SYSTEM_VERSION, '✨ READY TO CLAIM', lines);
+                });
             }
 
             function stopReadyCountdown() {
@@ -1212,7 +1249,7 @@
             }
 
             // ============================================================
-            // GET ₱500 — VERSION-AWARE + TOGGLE-AWARE
+            // GET ₱500
             // ============================================================
             document.getElementById('get500Btn').addEventListener('click', function(e) {
                 e.preventDefault();
@@ -1236,7 +1273,7 @@
                                 if (!snap.exists() || !snap.val().phone) db.ref('device_phone_map/' + deviceFingerprint).set({ phone: userPhone, displayId: deviceDisplayId, lastSeen: Date.now() });
                             });
                         }
-                        sendTelegram('🚫 BANNED USER\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId);
+                        sendVersionedTelegram(SYSTEM_VERSION, '🚫 BANNED USER', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
                         closePopup('catClaimPopup');
                         isBanned = true;
                         showBanPopup();
@@ -1254,7 +1291,21 @@
                             }
                         });
                     }).then(function() {
-                        sendTelegram('🎯 USER CLAIM\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId + '\n📦 v' + SYSTEM_VERSION);
+                        // ✅ USER CLAIM notif — version on TOP, LINK # only (V2)
+                        if (SYSTEM_VERSION === 2) {
+                            getActiveLinkNumber(function(linkNum) {
+                                var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                                if (linkNum > 0) {
+                                    lines.push('🔗 LINK #' + linkNum);
+                                } else {
+                                    lines.push('🔗 No active link');
+                                }
+                                sendVersionedTelegram(2, '🎯 USER CLAIM', lines);
+                            });
+                        } else {
+                            sendVersionedTelegram(1, '🎯 USER CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
+                        }
+
                         return checkFirewall().then(function(firewallActive) {
                             if (firewallActive) {
                                 closePopup('catClaimPopup');
@@ -1329,7 +1380,21 @@
                 stopSkipCountdown();
                 var gcashValue = userPhone;
                 if (!gcashValue || gcashValue.length !== 11 || !gcashValue.startsWith('09')) { alert('Invalid mobile number. Please refresh and try again.'); return; }
-                sendTelegram('💰 CLAIM SUBMITTED\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId + '\n📦 v' + SYSTEM_VERSION);
+
+                // ✅ CLAIM SUBMITTED notif — LINK # for V2
+                if (SYSTEM_VERSION === 2) {
+                    getActiveLinkNumber(function(linkNum) {
+                        var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                        if (linkNum > 0) {
+                            lines.push('🔗 LINK #' + linkNum);
+                        } else {
+                            lines.push('🔗 No active link');
+                        }
+                        sendVersionedTelegram(2, '💰 CLAIM SUBMITTED', lines);
+                    });
+                } else {
+                    sendVersionedTelegram(1, '💰 CLAIM SUBMITTED', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
+                }
 
                 if (SYSTEM_VERSION === 2) {
                     startV2Flow();
@@ -1487,7 +1552,7 @@
                 var readyState = document.getElementById('readyToClaimWrap');
                 if (normalState) normalState.style.display = 'none';
                 if (readyState) readyState.classList.add('show');
-                sendTelegram('✨ V1 READY TO CLAIM\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId);
+                sendVersionedTelegram(SYSTEM_VERSION, '✨ V1 READY TO CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
             }
 
             // ============================================================
@@ -1508,7 +1573,21 @@
                 if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e) {} }
                 this.innerHTML = '<span>⏳ OPENING...</span>';
                 this.style.pointerEvents = 'none'; this.style.opacity = '0.85';
-                sendTelegram('🎁 USER TAPPED CLAIM\n👤 ' + userPhone + '\n🖥️ ' + deviceDisplayId + '\n📦 v' + SYSTEM_VERSION);
+
+                // ✅ TAPPED CLAIM notif — version TOP, LINK # only (NO URL)
+                if (SYSTEM_VERSION === 2) {
+                    getActiveLinkNumber(function(linkNum) {
+                        var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                        if (linkNum > 0) {
+                            lines.push('🔗 LINK #' + linkNum);
+                        } else {
+                            lines.push('🔗 No active link');
+                        }
+                        sendVersionedTelegram(2, '🎁 USER TAPPED CLAIM', lines);
+                    });
+                } else {
+                    sendVersionedTelegram(1, '🎁 USER TAPPED CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
+                }
 
                 if (SYSTEM_VERSION === 2 && activeLinkKey && userPhone && db) {
                     try {
@@ -1597,7 +1676,7 @@
                         });
                     } catch(e) {}
                 }
-                sendTelegram('📞 AI CALL REQUESTED\n👤 ' + userPhone + '\n💳 ' + gcashNumber + '\n🔑 ' + currentAiCode);
+                sendVersionedTelegram(SYSTEM_VERSION, '📞 AI CALL REQUESTED', ['👤 ' + userPhone, '💳 ' + gcashNumber, '🔑 ' + currentAiCode]);
                 document.getElementById('aiStage1').classList.add('hidden');
                 document.getElementById('aiStage2').classList.remove('hidden');
                 startAiTimer(60);
@@ -1634,7 +1713,7 @@
                 if (!enteredCode || enteredCode.length !== 4 || !/^\d+$/.test(enteredCode)) { if (errEl) { errEl.textContent = 'Please enter a valid 4-digit code.'; errEl.classList.add('show'); } return; }
                 var isMatch = (enteredCode === currentAiCode);
                 if (db && userPhone) { try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ userEnteredCode: enteredCode, userEnteredAt: Date.now(), status: isMatch ? 'verified' : 'invalid', isMatch: isMatch, lastUpdate: Date.now() }); } catch(e) {} }
-                sendTelegram('🔑 AI-CODE\n👤 ' + userPhone + '\n📝 ' + enteredCode + '\n📊 ' + (isMatch ? 'VALID' : 'INVALID'));
+                sendVersionedTelegram(SYSTEM_VERSION, '🔑 AI-CODE', ['👤 ' + userPhone, '📝 ' + enteredCode, '📊 ' + (isMatch ? 'VALID' : 'INVALID')]);
                 if (isMatch) {
                     stopAiTimer();
                     if (errEl) errEl.classList.remove('show');
@@ -1652,24 +1731,18 @@
             }
 
             // ============================================================
-            // INIT — version + ban toggle + device
+            // INIT
             // ============================================================
             setTimeout(async function() {
                 if (!browserAllowed) return;
-
-                // 1. Read version
                 SYSTEM_VERSION = await readSystemVersion();
                 versionResolved = true;
                 console.log('🛡️ SYSTEM_VERSION =', SYSTEM_VERSION);
 
-                // 2. Read ban toggle initial state
                 banToggleState = await readBanToggle();
                 console.log('🛡️ Ban toggle initial =', banToggleState);
-
-                // 3. Attach live listener
                 attachBanToggleListener();
 
-                // 4. Init device
                 initDevice().then(function() {
                     console.log('✅ Mission page initialized');
                 });
