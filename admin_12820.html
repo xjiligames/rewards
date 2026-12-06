@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050505">
+    <meta name="theme-color" content="#05070a">
     <title>C.I.A. | Intelligence Operations</title>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
@@ -11,10 +11,9 @@
 
     <link rel="stylesheet" href="styles/ads.css">
 </head>
-<body data-theme="night">
+<body>
 
 <svg class="icon-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
-    <!-- PRECISION STROKE ICONS -->
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -42,7 +41,6 @@
     <header class="cia-header">
         <div class="header-left">
             <div class="header-title">
-                <svg class="icon icon-title"><use href="#i-shield"/></svg>
                 <h1>C.I.A. <span>COMMAND CENTER</span></h1>
             </div>
             <p class="header-sub">CLASSIFIED // EYES ONLY // LEVEL 5 CLEARANCE</p>
@@ -94,7 +92,7 @@
         <div class="card-body">
             <div class="table-wrap">
                 <table id="linkMonitorTable">
-                    <thead><tr id="linkMonitorHead"></tr></thead>
+                    <thead><tr id="linkMonitorHead"><th>LINK#</th><th>USER</th><th>ACTION</th></tr></thead>
                     <tbody id="linkData"></tbody>
                 </table>
             </div>
@@ -108,7 +106,7 @@
             <svg class="icon collapse-arrow"><use href="#i-chevron"/></svg>
         </div>
         <div class="card-body collapse-body is-open" id="userLogsBody">
-            <div class="toolbar" style="margin-bottom:12px; display:flex; gap:8px;">
+            <div class="toolbar" style="margin-bottom:16px; display:flex; gap:8px;">
                 <button id="devSortBtn" class="btn-icon" title="Sort by Device"><svg class="icon"><use href="#i-device"/></svg></button>
                 <button id="timeSortBtn" class="btn-icon is-active" title="Sort by Time"><svg class="icon"><use href="#i-clock"/></svg></button>
                 <button id="deleteModeBtn" class="btn-icon" title="Delete Mode"><svg class="icon"><use href="#i-trash"/></svg></button>
@@ -147,8 +145,11 @@
                 <button class="btn btn-danger" onclick="banGhost()"><svg class="icon icon-xs"><use href="#i-skull"/></svg> EXECUTE BAN</button>
             </div>
             <div class="banned-section">
-                <div class="banned-section-header"><span>Banned Users</span><button class="btn-link" onclick="showBannedPopup()">View All</button></div>
-                <div class="banned-preview" id="bannedPreview"><div class="empty-hint">No banned users yet</div></div>
+                <div class="banned-section-header" style="display:flex; justify-content:space-between; margin-top:20px; border-top:1px solid #222; padding-top:15px;">
+                    <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); text-transform:uppercase;">Banned Users</span>
+                    <button class="btn-ghost btn-sm" onclick="showBannedPopup()">View All</button>
+                </div>
+                <div class="banned-preview" id="bannedPreview" style="margin-top:10px;"><div class="empty-hint">No banned users yet</div></div>
             </div>
         </div>
     </section>
@@ -157,7 +158,7 @@
 
 <!-- POPUPS -->
 
-<!-- DELETE LINK POPUP -->
+<!-- DELETE LINK POPUP (MINI DASHBOARD) -->
 <div id="deleteLinkPopup" class="modal" style="display:none;">
     <div class="modal-card modal-md">
         <div class="modal-header">
@@ -190,10 +191,11 @@
                     <div class="mini-browser-url-display" id="miniBrowserUrlText">Loading...</div>
                 </div>
                 <div class="mini-scanner-bar" id="scanStatusBar">
-                    <div class="scan-status-text" id="scanStatusText"><svg class="icon icon-xs"><use href="#i-clock"/></svg> Ready to scan...</div>
+                    <div class="scan-status-text" id="scanStatusText"><svg class="icon icon-xs"><use href="#i-clock"/></svg> READY TO SCAN...</div>
                     <div class="scan-progress-wrap"><div class="scan-progress-bar" id="scanProgressBar"></div></div>
                 </div>
                 <div class="mini-browser-frame-wrap">
+                    <!-- DIRECT IFRAME (Walang loading screen) -->
                     <iframe id="miniBrowserFrame" class="mini-browser-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
                 </div>
             </div>
@@ -204,6 +206,25 @@
                 <button class="btn btn-warning" id="pinLinkBtn" onclick="toggleLinkPriority()"><svg class="icon"><use href="#i-target"/></svg> PIN</button>
                 <button class="btn btn-danger" onclick="confirmDeleteLink()"><svg class="icon"><use href="#i-trash"/></svg> DELETE</button>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- DEPLOY NUM POPUP -->
+<div id="deployNumPopup" class="modal" style="display:none;">
+    <div class="modal-card modal-sm">
+        <div class="modal-header">
+            <h3><svg class="icon"><use href="#i-hash"/></svg> ASSIGN LINK #</h3>
+            <button class="modal-close" onclick="closeDeployNumPopup()"><svg class="icon"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="modal-body">
+            <input type="number" id="deployNumInput" placeholder="Enter number" min="1" step="1" autocomplete="off" inputmode="numeric" style="margin-bottom:12px;">
+            <div class="ln-remaster-preview" id="deployNumPreview" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+            <div class="ln-remaster-error" id="deployNumError" style="color:var(--accent-red); font-size:11px;"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeDeployNumPopup()">CANCEL</button>
+            <button class="btn" onclick="confirmDeployWithNumber()"><svg class="icon icon-xs"><use href="#i-rocket"/></svg> DEPLOY</button>
         </div>
     </div>
 </div>
