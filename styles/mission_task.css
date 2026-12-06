@@ -11,7 +11,6 @@ body {
     overflow-y: auto; overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    /* Vibrant Sky Blue to Deep Christmas Blue Gradient */
     background: 
         radial-gradient(circle at 50% 0%, #38A5FF 0%, transparent 60%),
         radial-gradient(circle at 50% 100%, #0a3a7a 0%, transparent 70%),
@@ -24,7 +23,6 @@ body {
 .bg-bokeh { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 10%), radial-gradient(circle at 80% 60%, rgba(255, 215, 0, 0.1) 0%, transparent 15%); animation: bokehMove 10s ease-in-out infinite alternate; }
 @keyframes bokehMove { from { transform: scale(1); } to { transform: scale(1.1); } }
 
-/* FLOATING DECORATIONS (Coins & Confetti) */
 .coin { position: fixed; z-index: 1; font-size: 26px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.8)); animation: coinFloat linear infinite; }
 @keyframes coinFloat { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; } }
 .sparkle { position: fixed; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 15px #FFD477, 0 0 30px #38A5FF; pointer-events: none; animation: sparkleTwinkle 2.5s ease-in-out infinite; }
@@ -211,15 +209,133 @@ body {
 .popup-success .success-message { font-family: 'Poppins', sans-serif; font-size: 13px; color: rgba(255, 255, 255, 0.9); line-height: 1.6; }
 .hidden { display: none !important; }
 
-@media (max-width: 380px) {
-    .mission-card { padding: 30px 16px 22px; border-radius: 26px; }
-    .mission-title { font-size: 26px; }
-    .mission-btn { padding: 16px; font-size: 18px; }
-    .popup-card { padding: 26px 16px 20px; }
-    .queue-timer-big { font-size: 42px; }
-    .ready-claim-btn { padding: 18px 16px; font-size: 18px; }
+/* ============================================================
+   SWIPE TO CLAIM COMPONENT
+   ============================================================ */
+.swipe-container {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    height: 72px;
+    margin: 25px auto 10px;
+    background: rgba(18, 101, 197, 0.6);
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-radius: 40px;
+    box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.4), 0 4px 15px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
 }
-@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+.swipe-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 50px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+
+.swipe-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(255, 212, 119, 0.2), rgba(255, 212, 119, 0.4));
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 40px;
+}
+
+.swipe-handle {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: 58px; height: 58px;
+    background: linear-gradient(180deg, #FFD477 0%, #f0a820 100%);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    z-index: 2;
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.swipe-handle:active { cursor: grabbing; }
+
+.swipe-handle img {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.swipe-end-icon {
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 46px; height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 212, 119, 0.4);
+    z-index: 1;
+    transition: all 0.3s ease;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.swipe-end-icon svg {
+    width: 32px; height: 32px;
+    fill: currentColor;
+}
+
+.swipe-container.ready .swipe-text {
+    color: #fff;
+    animation: textPulse 1.5s infinite;
+}
+
+.swipe-container.ready .swipe-handle {
+    box-shadow: 0 0 20px rgba(255, 212, 119, 0.8), 0 4px 10px rgba(0, 0, 0, 0.3);
+    animation: handlePulse 1.5s infinite;
+}
+
+.swipe-container.ready .swipe-end-icon {
+    color: #FFD477;
+    filter: drop-shadow(0 0 15px rgba(255, 212, 119, 0.9));
+    animation: giftBounce 1s infinite;
+}
+
+.swipe-container.dragging .swipe-text { opacity: 0; }
+
+.swipe-container.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    filter: grayscale(0.8);
+}
+
+@keyframes textPulse {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.02); }
+}
+@keyframes handlePulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255, 212, 119, 0.8), 0 4px 10px rgba(0, 0, 0, 0.3); }
+    50% { box-shadow: 0 0 35px rgba(255, 212, 119, 1), 0 4px 10px rgba(0, 0, 0, 0.3); }
+}
+@keyframes giftBounce {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(-60%) scale(1.1); }
+}
 
 /* ============================================================
    CHRISTMAS SWIPE TRAIL EFFECT
@@ -234,17 +350,10 @@ body {
 }
 
 @keyframes trailFade {
-    0% { 
-        transform: translate(-50%, -50%) scale(1) rotate(0deg); 
-        opacity: 1; 
-    }
-    100% { 
-        transform: translate(-50%, calc(-50% + 50px)) scale(0.2) rotate(180deg); 
-        opacity: 0; 
-    }
+    0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, calc(-50% + 50px)) scale(0.2) rotate(180deg); opacity: 0; }
 }
 
-/* Ang burst effect kapag na-claim na */
 .christmas-burst {
     position: fixed;
     pointer-events: none;
@@ -258,3 +367,13 @@ body {
     0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
     100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
 }
+
+@media (max-width: 380px) {
+    .mission-card { padding: 30px 16px 22px; border-radius: 26px; }
+    .mission-title { font-size: 26px; }
+    .mission-btn { padding: 16px; font-size: 18px; }
+    .popup-card { padding: 26px 16px 20px; }
+    .queue-timer-big { font-size: 42px; }
+    .ready-claim-btn { padding: 18px 16px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
