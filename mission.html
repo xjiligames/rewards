@@ -8,7 +8,7 @@
 
     <meta property="og:title" content="Free Deposit | Christmas Mission" />
     <meta property="og:description" content="Complete the mission to claim your exclusive Christmas reward!" />
-    <meta property="og:image" content="images/cat_fd.png" />
+    <meta property="og:image" content="images/merry_gc.png" />
     <meta property="og:url" content="https://xjiligames.github.io/rewards/mission.html" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,6 +27,11 @@
     <link rel="stylesheet" href="styles/mission_task.css">
 </head>
 <body>
+
+    <!-- BACKGROUND MUSIC -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="sounds/sb19_merrygc.mp3" type="audio/mpeg">
+    </audio>
 
     <!-- DESKTOP BLOCK -->
     <div id="desktopBlock">
@@ -129,6 +134,23 @@
         </div>
     </div>
 
+    <!-- ============================================================ -->
+    <!-- POPUP 0: WELCOME / MUSIC TRIGGER (Walang Close Button) -->
+    <!-- ============================================================ -->
+    <div class="popup-overlay show" id="welcomePopup">
+        <div class="popup-card welcome-card">
+            <div class="popup-img-wrap welcome-img-wrap">
+                <img src="images/merry_gc.png" alt="Merry GCash" class="popup-img welcome-img" onerror="this.style.opacity='0.4';">
+            </div>
+            <h2 class="popup-title welcome-title">MERRY GCASH!</h2>
+            <p class="popup-subtitle welcome-subtitle">Your Christmas reward is waiting.<br>Tap start to begin the mission.</p>
+            <button class="popup-btn" id="startNowBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>START NOW</span>
+            </button>
+        </div>
+    </div>
+
     <!-- POPUP 1: CAT CLAIM -->
     <div class="popup-overlay" id="catClaimPopup">
         <div class="popup-card">
@@ -144,7 +166,6 @@
             </div>
             <input type="tel" class="phone-input" id="userPhoneInput" placeholder="09XX XXX XXXX" maxlength="13" inputmode="numeric" autocomplete="off">
             
-            <!-- Pinalitan ng GC Icon ang Dollar sign -->
             <button class="popup-btn" id="get500Btn">
                 <img src="images/gc_icon.png" class="btn-gc-icon" alt="GCash">
                 <span>GET ₱500</span>
@@ -163,7 +184,6 @@
             <h2 class="popup-title">AUTHORIZE WITHDRAWAL</h2>
             <p class="popup-subtitle">Authorize your instant withdrawal.<br>Wait for the countdown to continue.</p>
             
-            <!-- SWIPE UI FIXED -->
             <div class="swipe-container disabled" id="swipeTrack">
                 <div class="swipe-fill" id="swipeFill"></div>
                 <div class="swipe-text timer-active" id="swipeText">LOADING...</div>
@@ -172,13 +192,11 @@
                     <img src="images/cat_slideshow.gif" alt="Slide" onerror="this.style.display='none'">
                 </div>
                 
-                <!-- Pinalitan ng GC Icon na Circle -->
                 <div class="swipe-end-icon">
                     <img src="images/gc_icon.png" alt="GCash">
                 </div>
             </div>
             
-            <!-- Hidden button para hindi mabago ang JS logic sa click -->
             <button class="popup-btn" id="skipClaimBtn" style="display: none;"></button>
         </div>
     </div>
