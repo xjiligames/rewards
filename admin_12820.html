@@ -3,58 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a0f1a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="CIA Admin">
-    <title>C.I.A. | Command Center</title>
-
-    <link rel="manifest" href="admin_manifest.json">
-    <link rel="apple-touch-icon" href="images/gc_icon.png">
+    <meta name="theme-color" content="#050505">
+    <title>C.I.A. | Intelligence Operations</title>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="styles/ads.css">
 </head>
 <body data-theme="night">
 
 <svg class="icon-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6l8-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07L11.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07L12.5 19.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15l4 4M14.5 4.5c3.5 0 5 1.5 5 5L12 17 7 12l7.5-7.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><path d="M4.5 19.5l2-2M9 18l-3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-satellite" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4M7 9l2 2-2 2M12 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 5.5a3 3 0 0 1 0 5.5M18 14a5 5 0 0 1 4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.6 5.6l12.8 12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-device" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3v3c0 3 2 5 5 6-3 1-5 3-5 6v3M17 3v3c0 3-2 5-5 6 3 1 5 3 5 6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 17H2L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-unban" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-skull" viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 14 0v3a2 2 0 0 1-2 2h-1v3h-8v-3H7a2 2 0 0 1-2-2v-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.5" cy="11" r="1.3" fill="currentColor"/><circle cx="14.5" cy="11" r="1.3" fill="currentColor"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M9 4l-2 16M17 4l-2 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <!-- PRECISION STROKE ICONS -->
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-satellite" viewBox="0 0 24 24"><path d="M13 7L9 3 5 7l4 4m4-4l3 3m-3-3l3 3m0 0l4 4-4 4-4-4m4-4l-4 4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="17" width="4" height="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.93 4.93l14.14 14.14" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18h.01" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4m0 4h.01" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16v-4m0-4h.01" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-unban" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v5l3 3v4h10v-4l3-3v-5a8 8 0 0 0-8-8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 
 <div id="dashboard" class="dashboard">
-
     <header class="cia-header">
         <div class="header-left">
             <div class="header-title">
@@ -71,13 +55,12 @@
         </div>
     </header>
 
+    <!-- DEPLOY & FIREWALL -->
     <section class="card">
-        <div class="card-header">
-            <h3><svg class="icon"><use href="#i-rocket"/></svg> Deploy Links &amp; Firewall</h3>
-        </div>
+        <div class="card-header"><h3><svg class="icon"><use href="#i-rocket"/></svg> DEPLOY & FIREWALL</h3></div>
         <div class="card-body">
             <div class="form-group">
-                <label class="form-label"><svg class="icon icon-xs"><use href="#i-target"/></svg> System Version</label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-target"/></svg> SYSTEM VERSION</label>
                 <div class="version-selector">
                     <button type="button" class="version-btn" id="versionBtn1" onclick="setSystemVersion(1)">
                         <span class="version-num">I</span><span class="version-label">FIRST COME</span>
@@ -90,44 +73,24 @@
             </div>
             <div class="divider"></div>
             <div class="form-group">
-                <label class="form-label"><svg class="icon icon-xs"><use href="#i-link"/></svg> Deploy Payout Links</label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-link"/></svg> DEPLOY LINKS</label>
                 <textarea id="links" rows="3" placeholder="Paste links (one per line)..."></textarea>
                 <button class="btn" onclick="deploy()"><svg class="icon icon-xs"><use href="#i-rocket"/></svg> DEPLOY NOW</button>
             </div>
             <div class="divider"></div>
             <div class="form-group">
-                <label class="form-label"><svg class="icon icon-xs"><use href="#i-shield"/></svg> Global Firewall Control</label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-shield"/></svg> GLOBAL FIREWALL</label>
                 <button id="firewallToggleBtn" class="firewall-btn firewall-off" onclick="toggleFirewall()">
-                    <svg class="icon icon-xs"><use href="#i-moon"/></svg><span>FIREWALL OFF</span>
+                    <svg class="icon"><use href="#i-moon"/></svg><span>FIREWALL OFF</span>
                 </button>
                 <div id="firewallStatusMsg" class="status-msg">🌙 Night mode — normal claiming</div>
             </div>
         </div>
     </section>
 
-    <section class="card verification-panel">
-        <div class="card-header">
-            <h3><svg class="icon"><use href="#i-target"/></svg> System Verification <span class="count-badge" id="verificationCount">0</span></h3>
-        </div>
-        <div class="card-body">
-            <div class="link-stack-section" id="linkStackSection" style="display:none;">
-                <div class="link-stack-head">
-                    <span class="link-stack-title"><svg class="icon icon-xs"><use href="#i-folder"/></svg> Deployed Link Stack</span>
-                    <span class="link-stack-hint">Click a # to delete</span>
-                </div>
-                <div class="link-stack" id="linkStack"><div class="empty-hint">No links deployed yet</div></div>
-                <div class="divider"></div>
-            </div>
-            <div class="verification-list" id="verificationList">
-                <div class="verification-empty"><svg class="icon icon-lg"><use href="#i-target"/></svg><p>No active verifications</p></div>
-            </div>
-        </div>
-    </section>
-
+    <!-- LINK MONITOR -->
     <section class="card">
-        <div class="card-header">
-            <h3><svg class="icon"><use href="#i-satellite"/></svg> Link Monitor</h3>
-        </div>
+        <div class="card-header"><h3><svg class="icon"><use href="#i-satellite"/></svg> LINK MONITOR</h3></div>
         <div class="card-body">
             <div class="table-wrap">
                 <table id="linkMonitorTable">
@@ -138,23 +101,17 @@
         </div>
     </section>
 
+    <!-- USER LOGS -->
     <section class="card user-logs-card">
         <div class="card-header clickable" id="userLogsHeader" role="button" tabindex="0" aria-expanded="true">
-            <h3><svg class="icon"><use href="#i-users"/></svg> User Logs <span class="count-badge" id="activeUsersBadge">0</span></h3>
+            <h3><svg class="icon"><use href="#i-users"/></svg> USER LOGS <span class="count-badge" id="activeUsersBadge">0</span></h3>
             <svg class="icon collapse-arrow"><use href="#i-chevron"/></svg>
         </div>
         <div class="card-body collapse-body is-open" id="userLogsBody">
-            <div class="toolbar">
+            <div class="toolbar" style="margin-bottom:12px; display:flex; gap:8px;">
                 <button id="devSortBtn" class="btn-icon" title="Sort by Device"><svg class="icon"><use href="#i-device"/></svg></button>
                 <button id="timeSortBtn" class="btn-icon is-active" title="Sort by Time"><svg class="icon"><use href="#i-clock"/></svg></button>
                 <button id="deleteModeBtn" class="btn-icon" title="Delete Mode"><svg class="icon"><use href="#i-trash"/></svg></button>
-            </div>
-            <div id="bulkDeleteBar" class="bulk-bar" style="display:none;">
-                <span><strong id="selectedCount">0</strong> selected</span>
-                <div class="bulk-actions">
-                    <button class="btn btn-danger btn-sm" onclick="confirmBulkDelete()"><svg class="icon icon-xs"><use href="#i-trash"/></svg> DELETE</button>
-                    <button class="btn btn-ghost btn-sm" onclick="cancelBulkDelete()"><svg class="icon icon-xs"><use href="#i-x"/></svg> CANCEL</button>
-                </div>
             </div>
             <div class="table-wrap">
                 <table>
@@ -170,114 +127,53 @@
         </div>
     </section>
 
+    <!-- BAN PROTOCOL -->
     <section class="card ban-card">
-        <div class="card-header card-header-toggle">
-            <div class="clickable-header" id="banHeader" role="button" tabindex="0" aria-expanded="true">
-                <h3><svg class="icon"><use href="#i-ban"/></svg> Ban Protocol <span class="count-badge count-badge-danger" id="bannedBadge">0</span></h3>
-                <svg class="icon collapse-arrow"><use href="#i-chevron"/></svg>
-            </div>
-            <label class="toggle toggle-danger" for="banToggle" onclick="event.stopPropagation()">
+        <div class="card-header">
+            <h3><svg class="icon"><use href="#i-ban"/></svg> BAN PROTOCOL <span class="count-badge" id="bannedBadge">0</span></h3>
+            <label class="toggle toggle-danger" for="banToggle">
                 <input type="checkbox" id="banToggle">
                 <span class="toggle-track"><span class="toggle-thumb"></span></span>
                 <span class="toggle-text">OFF</span>
             </label>
         </div>
-        <div class="card-body collapse-body is-open" id="banBody">
+        <div class="card-body">
             <div class="ban-status-banner is-off" id="banStatusBanner">
-                <svg class="icon icon-xs"><use href="#i-info"/></svg><span id="banStatusText">Ban system is DISABLED — banned users can access pages.</span>
+                <svg class="icon icon-xs"><use href="#i-info"/></svg><span id="banStatusText">Ban system is DISABLED.</span>
             </div>
             <div class="form-group">
-                <label class="form-label"><svg class="icon icon-xs"><use href="#i-device"/></svg> Phone Number to Ban</label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-device"/></svg> TARGET PHONE</label>
                 <input type="text" id="banTarget" placeholder="09XXXXXXXXX" autocomplete="off">
                 <button class="btn btn-danger" onclick="banGhost()"><svg class="icon icon-xs"><use href="#i-skull"/></svg> EXECUTE BAN</button>
             </div>
-            <div class="divider"></div>
             <div class="banned-section">
-                <div class="banned-section-header">
-                    <span>Banned Users</span>
-                    <button class="btn-link" onclick="showBannedPopup()">View All</button>
-                </div>
+                <div class="banned-section-header"><span>Banned Users</span><button class="btn-link" onclick="showBannedPopup()">View All</button></div>
                 <div class="banned-preview" id="bannedPreview"><div class="empty-hint">No banned users yet</div></div>
             </div>
         </div>
     </section>
 
-    <footer class="admin-footer">
-        <svg class="icon icon-xs"><use href="#i-shield"/></svg> C.I.A. ADMIN v4.5 — Version I & II
-    </footer>
-
 </div>
 
-<!-- BANNED USERS POPUP -->
-<div id="bannedPopup" class="modal" style="display:none;">
-    <div class="modal-card modal-lg">
-        <div class="modal-header">
-            <h3><svg class="icon"><use href="#i-ban"/></svg> Banned Users</h3>
-            <button class="modal-close" onclick="closeBannedPopup()"><svg class="icon"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="modal-search">
-            <svg class="icon icon-xs"><use href="#i-search"/></svg>
-            <input type="text" id="bannedSearchInput" placeholder="Search phone or Device ID..." oninput="searchBannedUsers()">
-            <button class="search-clear" onclick="clearBannedSearch()" style="display:none;"><svg class="icon icon-xs"><use href="#i-x"/></svg></button>
-        </div>
-        <div id="bannedSearchResult" class="search-result" style="display:none;"></div>
-        <div class="banned-list-container">
-            <div class="banned-list-head"><span>DEVICE</span><span>PHONE</span><span>ACTION</span></div>
-            <div id="bannedUsersList" class="banned-list"><div class="empty-hint">Loading...</div></div>
-        </div>
-        <div class="modal-footer"><span><strong id="bannedCountDisplay">0</strong> total banned</span></div>
-    </div>
-</div>
+<!-- POPUPS -->
 
-<!-- BRANCH DETAILS POPUP -->
-<div id="branchPopup" class="modal" style="display:none;">
-    <div class="modal-card modal-md">
-        <div class="modal-header">
-            <h3><svg class="icon"><use href="#i-device"/></svg> Device Details</h3>
-            <button class="modal-close" onclick="closeBranchPopup()"><svg class="icon"><use href="#i-x"/></svg></button>
-        </div>
-        <div id="branchDetails" class="modal-body"></div>
-    </div>
-</div>
-
-<!-- DEPLOY LINK # POPUP -->
-<div id="deployNumPopup" class="modal" style="display:none;">
-    <div class="modal-card modal-sm ln-remaster-modal">
-        <div class="modal-header">
-            <h3><svg class="icon"><use href="#i-hash"/></svg> Assign LINK #</h3>
-            <button class="modal-close" onclick="closeDeployNumPopup()"><svg class="icon"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="modal-body ln-remaster-body">
-            <input type="number" id="deployNumInput" class="ln-remaster-input" placeholder="Enter number" min="1" step="1" autocomplete="off" inputmode="numeric">
-            <div class="ln-remaster-preview" id="deployNumPreview"></div>
-            <div class="ln-remaster-error" id="deployNumError"></div>
-        </div>
-        <div class="modal-footer ln-remaster-footer">
-            <button class="btn btn-ghost" onclick="closeDeployNumPopup()">CANCEL</button>
-            <button class="btn" onclick="confirmDeployWithNumber()"><svg class="icon icon-xs"><use href="#i-rocket"/></svg> DEPLOY</button>
-        </div>
-    </div>
-</div>
-
-<!-- DELETE LINK POPUP (REMASTERED) -->
+<!-- DELETE LINK POPUP -->
 <div id="deleteLinkPopup" class="modal" style="display:none;">
     <div class="modal-card modal-md">
         <div class="modal-header">
-            <h3><svg class="icon"><use href="#i-trash"/></svg> Link Details</h3>
+            <h3><svg class="icon"><use href="#i-trash"/></svg> LINK DOSSIER</h3>
             <button class="modal-close" onclick="closeDeleteLinkPopup()"><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
-
         <div class="modal-body">
             <div class="delete-link-summary">
                 <div class="delete-link-num" id="deleteLinkNum">#1</div>
                 <div class="delete-link-status" id="deleteLinkStatus">ACTIVE</div>
             </div>
-
             <div class="delete-link-details">
                 <div class="delete-link-row">
                     <span class="delete-link-label"><svg class="icon icon-xs"><use href="#i-link"/></svg> URL</span>
                     <div class="delete-link-actions">
-                        <button class="btn-icon-sm" id="viewLinkBtn" onclick="toggleMiniDashboard()" title="View & Scan Link"><svg class="icon icon-xs"><use href="#i-device"/></svg></button>
+                        <button class="btn-icon-sm" id="viewLinkBtn" onclick="toggleMiniDashboard()" title="Preview Link"><svg class="icon icon-xs"><use href="#i-device"/></svg></button>
                         <button class="btn-icon-sm" id="copyLinkBtn" onclick="copyDeployedLink(this)" title="Copy Link"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>
                     </div>
                 </div>
@@ -285,21 +181,12 @@
                     <span class="delete-link-label"><svg class="icon icon-xs"><use href="#i-users"/></svg> Users</span>
                     <span class="delete-link-value" id="deleteLinkUsers">0</span>
                 </div>
-                <div class="delete-link-row">
-                    <span class="delete-link-label"><svg class="icon icon-xs"><use href="#i-clock"/></svg> Deployed</span>
-                    <span class="delete-link-value" id="deleteLinkDate">---</span>
-                </div>
             </div>
 
-            <div class="delete-link-warning">
-                <svg class="icon icon-xs"><use href="#i-warn"/></svg>
-                <span>Users currently on this link will <strong>fall back</strong> to the next earliest deployed link.<br>This action cannot be undone.</span>
-            </div>
-
-            <!-- MINI DASHBOARD -->
+            <!-- MINI DASHBOARD / SCANNER -->
             <div class="mini-browser-widget" id="miniDashboardWrap" style="display: none;">
                 <div class="mini-browser-tabs">
-                    <div class="mb-tab is-active" style="cursor: default;"><svg class="icon icon-xs"><use href="#i-satellite"/></svg><span>Live Preview & Auto-Scan</span></div>
+                    <div class="mb-tab"><svg class="icon icon-xs"><use href="#i-satellite"/></svg> LIVE PREVIEW & SCAN</div>
                     <div class="mini-browser-url-display" id="miniBrowserUrlText">Loading...</div>
                 </div>
                 <div class="mini-scanner-bar" id="scanStatusBar">
@@ -307,23 +194,20 @@
                     <div class="scan-progress-wrap"><div class="scan-progress-bar" id="scanProgressBar"></div></div>
                 </div>
                 <div class="mini-browser-frame-wrap">
-                    <div class="mini-browser-loader" id="mbLoader"><svg class="icon icon-xs" style="animation: spin 1s linear infinite;"><use href="#i-clock"/></svg> Loading...</div>
                     <iframe id="miniBrowserFrame" class="mini-browser-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
                 </div>
             </div>
         </div>
-
-        <div class="modal-footer delete-link-footer" style="justify-content: space-between;">
-            <button class="btn btn-ghost" onclick="closeDeleteLinkPopup()" style="flex: 1;">CANCEL</button>
+        <div class="modal-footer" style="justify-content: space-between;">
+            <button class="btn btn-ghost" onclick="closeDeleteLinkPopup()">CANCEL</button>
             <div style="display: flex; gap: 8px;">
-                <button class="btn btn-warning" id="pinLinkBtn" onclick="toggleLinkPriority()" title="Pin as Priority"><svg class="icon"><use href="#i-target"/></svg> PIN</button>
-                <button class="btn btn-danger btn-icon-only" id="deleteLinkConfirmBtn" onclick="confirmDeleteLink()" title="Delete Link"><svg class="icon"><use href="#i-trash"/></svg></button>
+                <button class="btn btn-warning" id="pinLinkBtn" onclick="toggleLinkPriority()"><svg class="icon"><use href="#i-target"/></svg> PIN</button>
+                <button class="btn btn-danger" onclick="confirmDeleteLink()"><svg class="icon"><use href="#i-trash"/></svg> DELETE</button>
             </div>
         </div>
     </div>
 </div>
 
 <script src="js/adscript.js"></script>
-
 </body>
 </html>
