@@ -23,7 +23,8 @@ body {
 .bg-bokeh { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 10%), radial-gradient(circle at 80% 60%, rgba(255, 215, 0, 0.1) 0%, transparent 15%); animation: bokehMove 10s ease-in-out infinite alternate; }
 @keyframes bokehMove { from { transform: scale(1); } to { transform: scale(1.1); } }
 
-.coin { position: fixed; z-index: 1; font-size: 26px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.8)); animation: coinFloat linear infinite; }
+/* CHRISTMAS PARTICLES (Pinalitan ang coins) */
+.coin { position: fixed; z-index: 1; font-size: 26px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8)); animation: coinFloat linear infinite; }
 @keyframes coinFloat { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; } }
 .sparkle { position: fixed; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 15px #FFD477, 0 0 30px #38A5FF; pointer-events: none; animation: sparkleTwinkle 2.5s ease-in-out infinite; }
 @keyframes sparkleTwinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.2); } }
@@ -210,7 +211,19 @@ body {
 .hidden { display: none !important; }
 
 /* ============================================================
-   SWIPE TO CLAIM COMPONENT
+   GET 500 BUTTON ICON FIX
+   ============================================================ */
+.btn-gc-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+
+/* ============================================================
+   SWIPE TO CLAIM COMPONENT (FIXED LAYOUT)
    ============================================================ */
 .swipe-container {
     position: relative;
@@ -227,22 +240,38 @@ body {
     -webkit-user-select: none;
 }
 
+/* Swipe Text - Centered and Faded Transition */
 .swipe-text {
     position: absolute;
-    inset: 0;
+    top: 0; left: 70px; right: 70px; bottom: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-left: 50px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.5);
     letter-spacing: 1px;
     text-transform: uppercase;
     pointer-events: none;
     z-index: 1;
-    transition: opacity 0.3s ease;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    opacity: 1;
+}
+
+/* Timer transition state */
+.swipe-text.timer-active {
+    color: #fff;
+    opacity: 1;
+}
+
+/* Swipe to claim transition state */
+.swipe-text.swipe-active {
+    color: #FFD477;
+    font-size: 16px;
+    text-shadow: 0 0 10px rgba(255, 212, 119, 0.8);
+    animation: textPulse 1.5s infinite;
+    opacity: 1;
 }
 
 .swipe-fill {
@@ -281,28 +310,28 @@ body {
     pointer-events: none;
 }
 
+/* GC Icon Circle sa dulo */
 .swipe-end-icon {
     position: absolute;
-    right: 12px; top: 50%;
+    right: 8px; top: 50%;
     transform: translateY(-50%);
-    width: 46px; height: 46px;
+    width: 52px; height: 52px;
+    background: #fff;
+    border: 3px solid #FFD477;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 212, 119, 0.4);
     z-index: 1;
     transition: all 0.3s ease;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.swipe-end-icon svg {
-    width: 32px; height: 32px;
-    fill: currentColor;
-}
-
-.swipe-container.ready .swipe-text {
-    color: #fff;
-    animation: textPulse 1.5s infinite;
+.swipe-end-icon img {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    object-fit: contain;
+    padding: 2px;
 }
 
 .swipe-container.ready .swipe-handle {
@@ -311,22 +340,22 @@ body {
 }
 
 .swipe-container.ready .swipe-end-icon {
-    color: #FFD477;
-    filter: drop-shadow(0 0 15px rgba(255, 212, 119, 0.9));
+    border-color: #FFD477;
+    box-shadow: 0 0 15px rgba(255, 212, 119, 0.9);
     animation: giftBounce 1s infinite;
 }
 
 .swipe-container.dragging .swipe-text { opacity: 0; }
 
 .swipe-container.disabled {
-    opacity: 0.5;
+    opacity: 0.6;
     pointer-events: none;
-    filter: grayscale(0.8);
+    filter: grayscale(0.5);
 }
 
 @keyframes textPulse {
-    0%, 100% { opacity: 0.8; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.02); }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
 }
 @keyframes handlePulse {
     0%, 100% { box-shadow: 0 0 20px rgba(255, 212, 119, 0.8), 0 4px 10px rgba(0, 0, 0, 0.3); }
