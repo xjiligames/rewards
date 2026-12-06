@@ -887,12 +887,21 @@ function startAutoScan() {
 
     frame.src = currentDeployedUrl;
 
-    let timeLeft = 10;
+    // ✅ BAGO: 60 seconds (1 minute) countdown
+    let timeLeft = 60;
     
     const interval = setInterval(() => {
         timeLeft--;
-        progressBar.style.width = ((10 - timeLeft) * 10) + '%';
-        statusBar.innerHTML = `<svg class="icon icon-xs"><use href="#i-clock"/></svg> Scanning... ${timeLeft}s`;
+        
+        // Calculate percentage (0% to 100%)
+        progressBar.style.width = (((60 - timeLeft) / 60) * 100) + '%';
+        
+        // Format display to 0:59, 0:58, etc.
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        const displayTime = mins + ':' + String(secs).padStart(2, '0');
+        
+        statusBar.innerHTML = `<svg class="icon icon-xs"><use href="#i-clock"/></svg> Scanning... ${displayTime}`;
 
         if (timeLeft <= 0) {
             clearInterval(interval);
