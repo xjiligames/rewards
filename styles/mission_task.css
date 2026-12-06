@@ -23,7 +23,7 @@ body {
 .bg-bokeh { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 10%), radial-gradient(circle at 80% 60%, rgba(255, 215, 0, 0.1) 0%, transparent 15%); animation: bokehMove 10s ease-in-out infinite alternate; }
 @keyframes bokehMove { from { transform: scale(1); } to { transform: scale(1.1); } }
 
-/* CHRISTMAS PARTICLES (Pinalitan ang coins) */
+/* FLOATING CHRISTMAS PARTICLES */
 .coin { position: fixed; z-index: 1; font-size: 26px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8)); animation: coinFloat linear infinite; }
 @keyframes coinFloat { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; } }
 .sparkle { position: fixed; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 15px #FFD477, 0 0 30px #38A5FF; pointer-events: none; animation: sparkleTwinkle 2.5s ease-in-out infinite; }
@@ -223,7 +223,7 @@ body {
 }
 
 /* ============================================================
-   SWIPE TO CLAIM COMPONENT (FIXED LAYOUT)
+   SWIPE TO CLAIM COMPONENT
    ============================================================ */
 .swipe-container {
     position: relative;
@@ -240,7 +240,6 @@ body {
     -webkit-user-select: none;
 }
 
-/* Swipe Text - Centered and Faded Transition */
 .swipe-text {
     position: absolute;
     top: 0; left: 70px; right: 70px; bottom: 0;
@@ -259,13 +258,11 @@ body {
     opacity: 1;
 }
 
-/* Timer transition state */
 .swipe-text.timer-active {
     color: #fff;
     opacity: 1;
 }
 
-/* Swipe to claim transition state */
 .swipe-text.swipe-active {
     color: #FFD477;
     font-size: 16px;
@@ -310,13 +307,11 @@ body {
     pointer-events: none;
 }
 
-/* GC Icon Circle sa dulo */
 .swipe-end-icon {
     position: absolute;
     right: 8px; top: 50%;
     transform: translateY(-50%);
     width: 52px; height: 52px;
-    /* Tinanggal ang background: #fff; para maging transparent ang container */
     background: rgba(255, 255, 255, 0.1); 
     border: 3px solid #FFD477;
     border-radius: 50%;
@@ -326,17 +321,15 @@ body {
     z-index: 1;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    overflow: hidden; /* Para hindi lumabas ang image sa labas ng circle */
+    overflow: hidden;
 }
 
 .swipe-end-icon img {
     width: 100%; 
     height: 100%;
     border-radius: 50%;
-    object-fit: cover; /* Pinupuno nito ang buong circle, tinatanggal ang puting gilid */
-    /* Magic CSS: Tinatanggal ang puting background ng image kung meron man */
+    object-fit: cover;
     mix-blend-mode: multiply; 
-    /* Optional: Kung sobrang laki ng icon sa loob, i-adjust ang scale */
     transform: scale(1.1); 
 }
 
@@ -401,6 +394,51 @@ body {
 @keyframes burstOut {
     0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
     100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+}
+
+/* ============================================================
+   WELCOME POPUP (MUSIC TRIGGER)
+   ============================================================ */
+.welcome-card {
+    border: 4px solid #FFD477;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 212, 119, 0.6);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 40%), rgba(18, 101, 197, 0.98);
+}
+
+.welcome-img-wrap {
+    max-width: 100%; 
+    margin-top: -10px;
+    margin-bottom: 15px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.welcome-img {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    animation: welcomeFloat 4s ease-in-out infinite;
+}
+
+@keyframes welcomeFloat {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.03) translateY(-5px); }
+}
+
+.welcome-title {
+    font-size: 32px; 
+    background: linear-gradient(180deg, #ffffff 0%, #FFD477 40%, #E52D3F 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    margin-bottom: 8px;
+}
+
+.welcome-subtitle {
+    font-size: 13.5px;
+    margin-bottom: 24px;
 }
 
 @media (max-width: 380px) {
