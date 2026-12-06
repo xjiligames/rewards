@@ -220,3 +220,41 @@ body {
     .ready-claim-btn { padding: 18px 16px; font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+/* ============================================================
+   CHRISTMAS SWIPE TRAIL EFFECT
+   ============================================================ */
+.christmas-trail-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100000;
+    font-size: 20px;
+    animation: trailFade 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    filter: drop-shadow(0 0 8px rgba(255, 212, 119, 0.9));
+}
+
+@keyframes trailFade {
+    0% { 
+        transform: translate(-50%, -50%) scale(1) rotate(0deg); 
+        opacity: 1; 
+    }
+    100% { 
+        transform: translate(-50%, calc(-50% + 50px)) scale(0.2) rotate(180deg); 
+        opacity: 0; 
+    }
+}
+
+/* Ang burst effect kapag na-claim na */
+.christmas-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100000;
+    font-size: 30px;
+    animation: burstOut 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.9));
+}
+
+@keyframes burstOut {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+}
