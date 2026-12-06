@@ -1,5 +1,5 @@
 /* ============================================================
-   C.I.A. ADMIN — adscript.js v4.5 (Fixed Layout + Scanner + Pin)
+   C.I.A. ADMIN — adscript.js v4.6 (Fixed Clickable Link #)
    ============================================================ */
 
 const firebaseConfig = {
@@ -78,7 +78,6 @@ function formatDate(ts) {
     return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-// ✅ COMPACT TIME FORMAT (Fixes layout issue)
 function formatShortTime(ts) {
     if (!ts) return '---';
     const d = new Date(ts);
@@ -153,7 +152,7 @@ function showToast(message, type) {
 }
 
 /* ============================================================
-   THEME
+   THEME & FIREWALL
    ============================================================ */
 function applyTheme(day) {
     document.body.setAttribute('data-theme', day ? 'day' : 'night');
@@ -165,9 +164,6 @@ function applyTheme(day) {
     }
 }
 
-/* ============================================================
-   FIREWALL
-   ============================================================ */
 async function toggleFirewall() {
     if (!globalFirewallActive) {
         if (!confirm('🔥 ACTIVATE GLOBAL FIREWALL?\n\nUsers will need verification before claiming.')) return;
@@ -208,7 +204,7 @@ async function checkGlobalFirewallStatus() {
 }
 
 /* ============================================================
-   SYSTEM VERSION
+   SYSTEM VERSION & LINKS
    ============================================================ */
 async function checkSystemVersion() {
     try {
@@ -254,49 +250,41 @@ async function setSystemVersion(v) {
     try {
         await db.ref('admin/systemVersion').set({ version: target, updatedAt: Date.now(), updatedBy: 'ADMIN' });
         showToast('✅ Switched to Version ' + (target === 1 ? 'I' : 'II'), 'success');
-        if (target === 2) {
-            syncActiveLinkNumber();
-        } else {
-            db.ref('admin/activeLinkNumber').remove().catch(() => {});
-        }
+        if (target === 2) { syncActiveLinkNumber(); } else { db.ref('admin/activeLinkNumber').remove().catch(() => {}); }
     } catch (e) {
         console.error('Failed to save version:', e);
         showToast('❌ Failed to save version', 'error');
     }
 }
 
-/* ============================================================
-   SYNC ACTIVE LINK #
-   ============================================================ */
 async function syncActiveLinkNumber() {
     try {
         const snap = await db.ref('links').once('value');
         const links = snap.val() || {};
         const entries = Object.entries(links)
             .filter(([k, v]) => v && v.url && v.status !== 'error_link')
-            .sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+            .sort((a, b) => {
+                if (a[1].isPinned && !b[1].isPinned) return -1;
+                if (!a[1].isPinned && b[1].isPinned) return 1;
+                return (a[1].createdAt || 0) - (b[1].createdAt || 0);
+            });
 
         if (entries.length === 0) {
             await db.ref('admin/activeLinkNumber').remove();
-            console.log('🔄 Active link: none');
             return;
         }
 
         const first = entries[0];
-        const linkNumber = first[1].linkNumber || 0;
         await db.ref('admin/activeLinkNumber').set({
-            linkNumber: linkNumber,
+            linkNumber: first[1].linkNumber || 0,
             key: first[0],
             updatedAt: Date.now()
         });
-        console.log('🔄 Active link synced: LINK #' + linkNumber);
-    } catch (e) {
-        console.warn('syncActiveLinkNumber failed:', e);
-    }
+    } catch (e) {}
 }
 
 /* ============================================================
-   TOGGLES & COLLAPSE
+   DEPLOY & TOGGLES
    ============================================================ */
 function bindToggles() {
     const userLogsHeader = document.getElementById('userLogsHeader');
@@ -330,10 +318,7 @@ function bindToggles() {
             updateBanStatusBanner(enabled);
             try {
                 await db.ref('admin/banProtocolEnabled').set({ enabled: enabled, updatedAt: Date.now(), updatedBy: 'ADMIN' });
-            } catch (err) {
-                console.error('Failed to save ban protocol:', err);
-                showToast('❌ Failed to save ban toggle', 'error');
-            }
+            } catch (err) { showToast('❌ Failed to save ban toggle', 'error'); }
         });
     }
 }
@@ -367,12 +352,9 @@ async function checkBanProtocolStatus() {
             updateToggleText(banToggle, banProtocolEnabled);
         }
         updateBanStatusBanner(banProtocolEnabled);
-    } catch (e) { console.warn('Could not check ban protocol:', e); }
+    } catch (e) {}
 }
 
-/* ============================================================
-   DEPLOY
-   ============================================================ */
 async function deploy() {
     const input = document.getElementById('links');
     const v = input.value.trim();
@@ -403,7 +385,6 @@ function deployLinksV1(links) {
    ============================================================ */
 async function openDeployNumPopup(links) {
     pendingDeployLinks = links;
-
     let usedNumbers = new Set();
     try {
         const snap = await db.ref('links').once('value');
@@ -411,7 +392,7 @@ async function openDeployNumPopup(links) {
         Object.values(existing).forEach(d => {
             if (d && typeof d.linkNumber === 'number' && d.linkNumber > 0) usedNumbers.add(d.linkNumber);
         });
-    } catch (e) { console.warn('Could not load existing links:', e); }
+    } catch (e) {}
 
     let nextAvailable = 1;
     while (usedNumbers.has(nextAvailable)) nextAvailable++;
@@ -474,12 +455,7 @@ function updateDeployNumPreview() {
         const num = startNum + i;
         const conflict = usedNumbers.has(num);
         if (conflict) hasConflict = true;
-        html +=
-            '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '">' +
-                '<span class="ln-chip-label">LINK</span>' +
-                '#' + num +
-                (conflict ? ' ⚠' : '') +
-            '</span>';
+        html += '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '"><span class="ln-chip-label">LINK</span>#' + num + (conflict ? ' ⚠' : '') + '</span>';
     }
     preview.innerHTML = html;
 
@@ -541,210 +517,23 @@ async function confirmDeployWithNumber() {
 
     document.getElementById('links').value = '';
     closeDeployNumPopup();
-    showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
+    showToast('✅ ' + deployed.length + 'link(s) deployed', 'success');
 
-    if (SYSTEM_VERSION === 2) {
-        syncActiveLinkNumber();
-    }
+    if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
 }
 
 /* ============================================================
-   REUSE / DELETE / PRIORITY
-   ============================================================ */
-function reuseLink(key) {
-    if (SYSTEM_VERSION === 2) {
-        if (confirm('♻️ Clear all users on this link? (The link itself stays active.)')) {
-            db.ref('links/' + key).update({ users: {} });
-        }
-        return;
-    }
-    if (confirm('♻️ Recycle this link?')) {
-        db.ref('links/' + key).update({ status: 'available', user: 'NONE' });
-    }
-}
-
-function deleteLink(key) {
-    if (SYSTEM_VERSION === 2) {
-        openDeleteLinkPopup(key);
-        return;
-    }
-    if (confirm('Delete this link?')) {
-        db.ref('links/' + key).remove();
-    }
-}
-
-async function openDeleteLinkPopup(key) {
-    pendingDeleteLinkKey = key;
-    const data = linkMonitorData[key];
-    if (!data) { alert('Link not found'); return; }
-
-    const arr = Object.entries(linkMonitorData)
-        .map(([k, v]) => ({ key: k, createdAt: v.createdAt || 0, isPinned: v.isPinned }))
-        .sort((a, b) => {
-            if (a.isPinned && !b.isPinned) return -1;
-            if (!a.isPinned && b.isPinned) return 1;
-            return a.createdAt - b.createdAt;
-        });
-
-    const isActive = arr.length && arr[0].key === key;
-    const num = data.linkNumber || 0;
-    const usersMap = data.users || {};
-    const userCount = Object.keys(usersMap).length;
-
-    currentDeployedUrl = data.url || '---';
-
-    document.getElementById('deleteLinkNum').textContent = '#' + num;
-    const statusEl = document.getElementById('deleteLinkStatus');
-    
-    let statusLabel = isActive ? 'ACTIVE' : 'QUEUED';
-    if (data.status === 'error_link') statusLabel = 'ERROR LINK';
-    if (data.status === 'claimed') statusLabel = 'CLAIMED';
-    if (data.isPinned) statusLabel = 'PRIORITY';
-    
-    statusEl.textContent = statusLabel;
-    statusEl.className = 'delete-link-status';
-    if (data.status === 'error_link') statusEl.style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
-    else if (data.status === 'claimed') statusEl.style.cssText = 'background:rgba(255,179,0,0.15);color:#ffb300;border-color:#ffb300;';
-    else if (data.isPinned) statusEl.style.cssText = 'background:rgba(57,255,20,0.15);color:#39ff14;border-color:#39ff14;';
-    else statusEl.style.cssText = '';
-
-    document.getElementById('deleteLinkUsers').textContent = userCount + ' user(s)';
-    document.getElementById('deleteLinkDate').textContent = formatDate(data.createdAt);
-
-    document.getElementById('miniDashboardWrap').style.display = 'none';
-    document.getElementById('miniBrowserFrame').src = 'about:blank';
-    document.getElementById('viewLinkBtn').classList.remove('is-active');
-    
-    const pinBtn = document.getElementById('pinLinkBtn');
-    if (data.isPinned) {
-        pinBtn.classList.add('is-pinned');
-        pinBtn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> PINNED';
-    } else {
-        pinBtn.classList.remove('is-pinned');
-        pinBtn.innerHTML = '<svg class="icon"><use href="#i-target"/></svg> PIN';
-    }
-
-    document.getElementById('deleteLinkPopup').style.display = 'flex';
-}
-
-function closeDeleteLinkPopup() {
-    document.getElementById('deleteLinkPopup').style.display = 'none';
-    document.getElementById('miniBrowserFrame').src = 'about:blank';
-    if (scanTimeout) clearTimeout(scanTimeout);
-    pendingDeleteLinkKey = null;
-}
-
-async function confirmDeleteLink() {
-    if (!pendingDeleteLinkKey) return;
-    const key = pendingDeleteLinkKey;
-    const data = linkMonitorData[key];
-    const num = data ? data.linkNumber : 0;
-    try {
-        await db.ref('links/' + key).remove();
-        closeDeleteLinkPopup();
-        showToast('🗑️ LINK #' + num + ' deleted', 'success');
-        if (SYSTEM_VERSION === 2) {
-            syncActiveLinkNumber();
-        }
-    } catch (e) {
-        console.error('Delete failed:', e);
-        showToast('❌ Delete failed', 'error');
-    }
-}
-
-async function toggleLinkPriority() {
-    if (!pendingDeleteLinkKey) return;
-    
-    const data = linkMonitorData[pendingDeleteLinkKey];
-    if (!data) return;
-    
-    const willBePinned = !data.isPinned;
-
-    try {
-        if (willBePinned) {
-            const updates = {};
-            Object.keys(linkMonitorData).forEach(k => {
-                updates['links/' + k + '/isPinned'] = false;
-            });
-            updates['links/' + pendingDeleteLinkKey + '/isPinned'] = true;
-            
-            await db.ref().update(updates);
-            showToast('📌 Link set as PRIORITY', 'success');
-        } else {
-            await db.ref('links/' + pendingDeleteLinkKey).update({ isPinned: false });
-            showToast('📍 Link removed from priority', 'success');
-        }
-        
-        closeDeleteLinkPopup();
-    } catch (e) {
-        console.error(e);
-        showToast('❌ Failed to update priority', 'error');
-    }
-}
-
-/* ============================================================
-   LINK STACK
-   ============================================================ */
-function renderLinkStack() {
-    const stackEl = document.getElementById('linkStack');
-    if (!stackEl) return;
-    if (SYSTEM_VERSION !== 2) { stackEl.innerHTML = ''; return; }
-
-    const arr = Object.entries(linkMonitorData || {})
-        .filter(([k, v]) => v && v.url)
-        .map(([k, v]) => ({
-            key: k,
-            linkNumber: (typeof v.linkNumber === 'number' && v.linkNumber > 0) ? v.linkNumber : null,
-            createdAt: v.createdAt || 0,
-            isPinned: v.isPinned,
-            url: v.url
-        }))
-        .sort((a, b) => {
-            if (a.isPinned && !b.isPinned) return -1;
-            if (!a.isPinned && b.isPinned) return 1;
-            return a.createdAt - b.createdAt;
-        });
-
-    linkStackData = arr;
-    if (!arr.length) {
-        stackEl.innerHTML = '<div class="empty-hint">No links deployed yet</div>';
-        return;
-    }
-
-    const activeKey = arr[0].key;
-    let html = '';
-    arr.forEach(item => {
-        const isActive = item.key === activeKey;
-        const label = item.linkNumber !== null ? ('#' + item.linkNumber) : '#' + (arr.indexOf(item) + 1);
-        html +=
-            '<div class="link-chip' + (isActive ? ' is-active' : '') + '" ' +
-                 'onclick="openDeleteLinkPopup(\'' + item.key + '\')" ' +
-                 'title="' + escapeHtml(item.url) + '\nDeployed: ' + formatDate(item.createdAt) + '\nClick to delete">' +
-                '<span class="link-chip-label">LINK</span>' +
-                '<span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + label + '</span>' +
-            '</div>';
-    });
-    stackEl.innerHTML = html;
-}
-
-/* ============================================================
-   LINK MONITOR RENDER
+   LINK MONITOR (FIXED CLICK EVENTS)
    ============================================================ */
 function renderLinkMonitorHeader() {
     const head = document.getElementById('linkMonitorHead');
     if (!head) return;
 
     if (SYSTEM_VERSION === 2) {
-        head.innerHTML =
-            '<th style="text-align:center;width:70px;">LINK#</th>' +
-            '<th>USER</th>' +
-            '<th class="action-col" style="width:56px;">ACTION</th>';
+        head.innerHTML = '<th style="text-align:center;width:70px;">LINK#</th><th>USER</th><th class="action-col" style="width:56px;">ACTION</th>';
         head.classList.add('link-monitor-v2');
     } else {
-        head.innerHTML =
-            '<th>STATUS</th>' +
-            '<th>USER</th>' +
-            '<th class="action-col">ACTIONS</th>';
+        head.innerHTML = '<th>STATUS</th><th>USER</th><th class="action-col">ACTIONS</th>';
         head.classList.remove('link-monitor-v2');
     }
 }
@@ -830,17 +619,17 @@ function renderLinkMonitorBodyV2(tbody, links) {
             userCellInner = userHtml;
         }
 
-        // ✅ Status Badge Logic
         let statusBadge = '';
         if (data.status === 'error_link') statusBadge = '<span style="color:#ff4444;font-size:9px;margin-left:4px;">ERR</span>';
         else if (data.status === 'claimed') statusBadge = '<span style="color:#ffb300;font-size:9px;margin-left:4px;">CLM</span>';
         if (isPinned) statusBadge += '<span style="color:#39ff14;font-size:9px;margin-left:4px;">PIN</span>';
 
+        // ✅ CLICKABLE LINK # using data-attributes (no onclick syntax error)
         const linkNumCell =
             '<td class="lm-linknum-cell">' +
                 '<span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" ' +
-                      'onclick="openDeleteLinkPopup(\'' + key + '\')" ' +
-                      'title="Click to delete LINK #' + num + '">' +
+                      'data-linkkey="' + key + '" ' +
+                      'title="Click to view LINK #' + num + '">' +
                     (isActive ? '<span class="lm-linknum-dot"></span>' : '') +
                     '#' + num + statusBadge +
                 '</span>' +
@@ -850,12 +639,37 @@ function renderLinkMonitorBodyV2(tbody, links) {
 
         const actionCell =
             '<td class="lm-action-cell">' +
-                '<button class="lm-del-btn" onclick="openDeleteLinkPopup(\'' + key + '\')" title="Delete LINK #' + num + '">' +
+                '<button class="lm-del-btn" data-linkkey="' + key + '" title="Delete LINK #' + num + '">' +
                     '<svg class="icon"><use href="#i-trash"/></svg>' +
                 '</button>' +
             '</td>';
 
         tbody.innerHTML += '<tr>' + linkNumCell + userCell + actionCell + '</tr>';
+    });
+
+    // ✅ ATTACH EVENT LISTENERS (Event Delegation)
+    attachLinkTableEvents();
+}
+
+function attachLinkTableEvents() {
+    const tbody = document.getElementById('linkData');
+    if (!tbody) return;
+
+    // Link # click
+    tbody.querySelectorAll('.lm-linknum-badge').forEach(el => {
+        el.addEventListener('click', function() {
+            const key = this.getAttribute('data-linkkey');
+            if (key) openDeleteLinkPopup(key);
+        });
+    });
+
+    // Delete button click
+    tbody.querySelectorAll('.lm-del-btn').forEach(el => {
+        el.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const key = this.getAttribute('data-linkkey');
+            if (key) openDeleteLinkPopup(key);
+        });
     });
 }
 
@@ -875,7 +689,163 @@ function attachLinkMonitorListener() {
 }
 
 /* ============================================================
-   MINI DASHBOARD SCANNER & COPY
+   LINK STACK (V2)
+   ============================================================ */
+function renderLinkStack() {
+    const stackEl = document.getElementById('linkStack');
+    if (!stackEl) return;
+    if (SYSTEM_VERSION !== 2) { stackEl.innerHTML = ''; return; }
+
+    const arr = Object.entries(linkMonitorData || {})
+        .filter(([k, v]) => v && v.url)
+        .map(([k, v]) => ({
+            key: k,
+            linkNumber: (typeof v.linkNumber === 'number' && v.linkNumber > 0) ? v.linkNumber : null,
+            createdAt: v.createdAt || 0,
+            isPinned: v.isPinned,
+            url: v.url
+        }))
+        .sort((a, b) => {
+            if (a.isPinned && !b.isPinned) return -1;
+            if (!a.isPinned && b.isPinned) return 1;
+            return a.createdAt - b.createdAt;
+        });
+
+    linkStackData = arr;
+    if (!arr.length) {
+        stackEl.innerHTML = '<div class="empty-hint">No links deployed yet</div>';
+        return;
+    }
+
+    const activeKey = arr[0].key;
+    let html = '';
+    arr.forEach(item => {
+        const isActive = item.key === activeKey;
+        const label = item.linkNumber !== null ? ('#' + item.linkNumber) : '#' + (arr.indexOf(item) + 1);
+        html +=
+            '<div class="link-chip' + (isActive ? ' is-active' : '') + '" ' +
+                 'data-linkkey="' + item.key + '" ' +
+                 'title="' + escapeHtml(item.url) + '\nDeployed: ' + formatDate(item.createdAt) + '\nClick to view">' +
+                '<span class="link-chip-label">LINK</span>' +
+                '<span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + label + '</span>' +
+            '</div>';
+    });
+    stackEl.innerHTML = html;
+
+    stackEl.querySelectorAll('.link-chip').forEach(el => {
+        el.addEventListener('click', function() {
+            const key = this.getAttribute('data-linkkey');
+            if (key) openDeleteLinkPopup(key);
+        });
+    });
+}
+
+/* ============================================================
+   DELETE LINK POPUP & MINI DASHBOARD
+   ============================================================ */
+async function openDeleteLinkPopup(key) {
+    pendingDeleteLinkKey = key;
+    const data = linkMonitorData[key];
+    if (!data) { alert('Link not found'); return; }
+
+    const arr = Object.entries(linkMonitorData)
+        .map(([k, v]) => ({ key: k, createdAt: v.createdAt || 0, isPinned: v.isPinned }))
+        .sort((a, b) => {
+            if (a.isPinned && !b.isPinned) return -1;
+            if (!a.isPinned && b.isPinned) return 1;
+            return a.createdAt - b.createdAt;
+        });
+
+    const isActive = arr.length && arr[0].key === key;
+    const num = data.linkNumber || 0;
+    const usersMap = data.users || {};
+    const userCount = Object.keys(usersMap).length;
+
+    currentDeployedUrl = data.url || '---';
+
+    document.getElementById('deleteLinkNum').textContent = '#' + num;
+    const statusEl = document.getElementById('deleteLinkStatus');
+    
+    let statusLabel = isActive ? 'ACTIVE' : 'QUEUED';
+    if (data.status === 'error_link') statusLabel = 'ERROR LINK';
+    if (data.status === 'claimed') statusLabel = 'CLAIMED';
+    if (data.isPinned) statusLabel = 'PRIORITY';
+    
+    statusEl.textContent = statusLabel;
+    statusEl.className = 'delete-link-status';
+    if (data.status === 'error_link') statusEl.style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
+    else if (data.status === 'claimed') statusEl.style.cssText = 'background:rgba(255,179,0,0.15);color:#ffb300;border-color:#ffb300;';
+    else if (data.isPinned) statusEl.style.cssText = 'background:rgba(57,255,20,0.15);color:#39ff14;border-color:#39ff14;';
+    else statusEl.style.cssText = '';
+
+    document.getElementById('deleteLinkUsers').textContent = userCount + ' user(s)';
+    document.getElementById('deleteLinkDate').textContent = formatDate(data.createdAt);
+
+    document.getElementById('miniDashboardWrap').style.display = 'none';
+    document.getElementById('miniBrowserFrame').src = 'about:blank';
+    document.getElementById('viewLinkBtn').classList.remove('is-active');
+    
+    const pinBtn = document.getElementById('pinLinkBtn');
+    if (data.isPinned) {
+        pinBtn.classList.add('is-pinned');
+        pinBtn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> PINNED';
+    } else {
+        pinBtn.classList.remove('is-pinned');
+        pinBtn.innerHTML = '<svg class="icon"><use href="#i-target"/></svg> PIN';
+    }
+
+    document.getElementById('deleteLinkPopup').style.display = 'flex';
+}
+
+function closeDeleteLinkPopup() {
+    document.getElementById('deleteLinkPopup').style.display = 'none';
+    document.getElementById('miniBrowserFrame').src = 'about:blank';
+    if (scanTimeout) clearTimeout(scanTimeout);
+    pendingDeleteLinkKey = null;
+}
+
+async function confirmDeleteLink() {
+    if (!pendingDeleteLinkKey) return;
+    const key = pendingDeleteLinkKey;
+    const data = linkMonitorData[key];
+    const num = data ? data.linkNumber : 0;
+    try {
+        await db.ref('links/' + key).remove();
+        closeDeleteLinkPopup();
+        showToast('🗑️ LINK #' + num + ' deleted', 'success');
+        if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
+    } catch (e) {
+        console.error('Delete failed:', e);
+        showToast('❌ Delete failed', 'error');
+    }
+}
+
+async function toggleLinkPriority() {
+    if (!pendingDeleteLinkKey) return;
+    const data = linkMonitorData[pendingDeleteLinkKey];
+    if (!data) return;
+    const willBePinned = !data.isPinned;
+
+    try {
+        if (willBePinned) {
+            const updates = {};
+            Object.keys(linkMonitorData).forEach(k => { updates['links/' + k + '/isPinned'] = false; });
+            updates['links/' + pendingDeleteLinkKey + '/isPinned'] = true;
+            await db.ref().update(updates);
+            showToast('📌 Link set as PRIORITY', 'success');
+        } else {
+            await db.ref('links/' + pendingDeleteLinkKey).update({ isPinned: false });
+            showToast('📍 Link removed from priority', 'success');
+        }
+        closeDeleteLinkPopup();
+    } catch (e) {
+        console.error(e);
+        showToast('❌ Failed to update priority', 'error');
+    }
+}
+
+/* ============================================================
+   MINI DASHBOARD SCANNER
    ============================================================ */
 function toggleMiniDashboard() {
     const wrap = document.getElementById('miniDashboardWrap');
@@ -919,7 +889,6 @@ function startAutoScan() {
 
     let timeLeft = 10;
     
-    // Timer
     const interval = setInterval(() => {
         timeLeft--;
         progressBar.style.width = ((10 - timeLeft) * 10) + '%';
@@ -931,7 +900,6 @@ function startAutoScan() {
             try {
                 const frameDoc = frame.contentDocument || frame.contentWindow.document;
                 const bodyText = frameDoc.body ? frameDoc.body.innerText.toLowerCase() : '';
-                
                 const targetWord = "qr with the qr scanner"; 
                 const isFound = bodyText.includes(targetWord);
 
@@ -945,11 +913,9 @@ function startAutoScan() {
                     document.getElementById('deleteLinkStatus').textContent = 'CLAIMED';
                     document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(255,179,0,0.15);color:#ffb300;border-color:#ffb300;';
                     showToast('✅ Target text found! Link marked as CLAIMED.', 'success');
-
                 } else {
                     throw new Error('Word not found');
                 }
-
             } catch (error) {
                 statusBar.className = 'scan-status-text error';
                 statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-warn"/></svg> Error: Text NOT found or Iframe blocked.';
@@ -970,47 +936,35 @@ function startAutoScan() {
 
 function copyDeployedLink(btn) {
     if (!currentDeployedUrl || currentDeployedUrl === '---') return;
-    
     const done = () => {
         btn.classList.add('copied');
         const originalSvg = btn.innerHTML;
         btn.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg>';
         showToast('✅ Link copied to clipboard', 'success');
-        
-        setTimeout(() => {
-            btn.innerHTML = originalSvg;
-            btn.classList.remove('copied');
-        }, 1500);
+        setTimeout(() => { btn.innerHTML = originalSvg; btn.classList.remove('copied'); }, 1500);
     };
-
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(currentDeployedUrl).then(done).catch(() => fallbackCopy(currentDeployedUrl, done));
-    } else {
-        fallbackCopy(currentDeployedUrl, done);
-    }
+    } else { fallbackCopy(currentDeployedUrl, done); }
 }
 
 /* ============================================================
-   DEVICE MAP & USER SESSIONS
+   USER SESSIONS & VERIFICATION
    ============================================================ */
 let deviceCache = {};
 
 async function getDeviceDisplayId(fp) {
     if (!fp || fp === '---') return '---';
     if (deviceCache[fp]) return deviceCache[fp];
-    
     try {
         const m = await db.ref('device_id_map/' + fp).once('value');
-        if (m.exists()) {
-            deviceCache[fp] = m.val().displayId;
-            return m.val().displayId;
-        }
+        if (m.exists()) { deviceCache[fp] = m.val().displayId; return m.val().displayId; }
         const result = await db.ref('admin/deviceCounter').transaction(function(n) { return (n || 0) + 1; });
         const id = 'Dev' + result.snapshot.val();
         await db.ref('device_id_map/' + fp).set({ displayId: id, createdAt: Date.now(), fingerprint: fp });
         deviceCache[fp] = id;
         return id;
-    } catch (e) { console.warn('Device mapping error:', e); return '---'; }
+    } catch (e) { return '---'; }
 }
 
 db.ref('user_sessions').on('value', async function(snapshot) {
@@ -1031,16 +985,11 @@ db.ref('user_sessions').on('value', async function(snapshot) {
         const fp = data.deviceFingerprint || '---';
         let dev = '---';
         if (fp !== '---') dev = await getDeviceDisplayId(fp);
-        usersArray.push({
-            phone, balance: (data.balance || 0).toLocaleString(),
-            devDisplay: dev, lastSeen: lastFormatted,
-            lastSeenRaw: lastRaw, status: data.status || 'online'
-        });
+        usersArray.push({ phone, balance: (data.balance || 0).toLocaleString(), devDisplay: dev, lastSeen: lastFormatted, lastSeenRaw: lastRaw, status: data.status || 'online' });
     }
     currentUserData = usersArray;
     sortByLastSeen(true);
-    if (deleteModeState === 1) renderUserTableWithCheckboxes();
-    else renderUserTable();
+    if (deleteModeState === 1) renderUserTableWithCheckboxes(); else renderUserTable();
     const activeBadge = document.getElementById('activeUsersBadge');
     if (activeBadge) activeBadge.textContent = Object.keys(sessions).length;
 });
@@ -1051,9 +1000,6 @@ db.ref('banned_ghosts').on('value', function(snapshot) {
     if (badge) badge.textContent = count;
 });
 
-/* ============================================================
-   SORT
-   ============================================================ */
 function sortByLastSeen(silent) {
     currentUserData.sort(function(a, b) { return b.lastSeenRaw - a.lastSeenRaw; });
     if (!silent) renderUserTable();
@@ -1067,30 +1013,13 @@ function sortByDevice(asc) {
     renderUserTable();
 }
 
-/* ============================================================
-   USER TABLE
-   ============================================================ */
 function renderUserTable() {
     const tbody = document.getElementById('ghostData');
     if (!tbody) return;
-    if (!currentUserData.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-hint">No users found</td></tr>';
-        return;
-    }
+    if (!currentUserData.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-hint">No users found</td></tr>'; return; }
     let html = '';
     currentUserData.forEach(function(u) {
-        html +=
-            '<tr>' +
-                '<td class="cell-phone phone-cell" data-phone="' + u.phone + '" title="Click to force logout">' + u.phone + '</td>' +
-                '<td class="cell-balance">₱' + u.balance + '</td>' +
-                '<td class="cell-device">' + u.devDisplay + '</td>' +
-                '<td class="cell-time">' + u.lastSeen + '</td>' +
-                '<td class="action-col">' +
-                    '<button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '" title="Delete">' +
-                        '<svg class="icon icon-xs"><use href="#i-trash"/></svg>' +
-                    '</button>' +
-                '</td>' +
-            '</tr>';
+        html += '<tr><td class="cell-phone phone-cell" data-phone="' + u.phone + '" title="Click to force logout">' + u.phone + '</td><td class="cell-balance">₱' + u.balance + '</td><td class="cell-device">' + u.devDisplay + '</td><td class="cell-time">' + u.lastSeen + '</td><td class="action-col"><button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></td></tr>';
     });
     tbody.innerHTML = html;
     bindTableActions();
@@ -1100,26 +1029,11 @@ function renderUserTable() {
 function renderUserTableWithCheckboxes() {
     const tbody = document.getElementById('ghostData');
     if (!tbody) return;
-    if (!currentUserData.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-hint">No users found</td></tr>';
-        return;
-    }
+    if (!currentUserData.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-hint">No users found</td></tr>'; return; }
     let html = '';
     currentUserData.forEach(function(u) {
         const checked = selectedUsers.indexOf(u.phone) !== -1 ? 'checked' : '';
-        html +=
-            '<tr>' +
-                '<td class="checkbox-col"><input type="checkbox" class="user-checkbox" data-phone="' + u.phone + '" ' + checked + '></td>' +
-                '<td class="cell-phone">' + u.phone + '</td>' +
-                '<td class="cell-balance">₱' + u.balance + '</td>' +
-                '<td class="cell-device">' + u.devDisplay + '</td>' +
-                '<td class="cell-time">' + u.lastSeen + '</td>' +
-                '<td class="action-col">' +
-                    '<button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '" title="Delete">' +
-                        '<svg class="icon icon-xs"><use href="#i-trash"/></svg>' +
-                    '</button>' +
-                '</td>' +
-            '</tr>';
+        html += '<tr><td class="checkbox-col"><input type="checkbox" class="user-checkbox" data-phone="' + u.phone + '" ' + checked + '></td><td class="cell-phone">' + u.phone + '</td><td class="cell-balance">₱' + u.balance + '</td><td class="cell-device">' + u.devDisplay + '</td><td class="cell-time">' + u.lastSeen + '</td><td class="action-col"><button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></td></tr>';
     });
     tbody.innerHTML = html;
     bindTableActions();
@@ -1147,22 +1061,14 @@ function bindForceLogout() {
         cell.dataset.bound = '1';
         cell.addEventListener('click', function() {
             if (!confirm('⚠️ Force logout ' + cell.dataset.phone + '?')) return;
-            db.ref('user_sessions/' + cell.dataset.phone).update({
-                status: 'offline', lastSeen: firebase.database.ServerValue.TIMESTAMP, forceLogout: true
-            }).then(function() { showToast('✅ ' + cell.dataset.phone + ' logged out', 'success'); })
-              .catch(function() { showToast('❌ Failed to logout', 'error'); });
+            db.ref('user_sessions/' + cell.dataset.phone).update({ status: 'offline', lastSeen: firebase.database.ServerValue.TIMESTAMP, forceLogout: true }).then(function() { showToast('✅ ' + cell.dataset.phone + ' logged out', 'success'); }).catch(function() { showToast('❌ Failed to logout', 'error'); });
         });
     });
 }
 
-/* ============================================================
-   DELETE USER
-   ============================================================ */
 function deleteSingleUser(phone) {
     if (!confirm('⚠️ Delete user ' + phone + '?\n\nThis cannot be undone.')) return;
-    db.ref('user_sessions/' + phone).remove()
-        .then(function() { showToast('✅ ' + phone + ' deleted', 'success'); })
-        .catch(function() { showToast('❌ Delete failed', 'error'); });
+    db.ref('user_sessions/' + phone).remove().then(function() { showToast('✅ ' + phone + ' deleted', 'success'); }).catch(function() { showToast('❌ Delete failed', 'error'); });
 }
 function toggleUserSelect(phone, isChecked) {
     if (isChecked) { if (selectedUsers.indexOf(phone) === -1) selectedUsers.push(phone); }
@@ -1206,9 +1112,6 @@ function cancelBulkDelete() {
     renderUserTable();
 }
 
-/* ============================================================
-   TOOLBAR
-   ============================================================ */
 function toggleDevSort() {
     devSortState = (devSortState + 1) % 3;
     const btn = document.getElementById('devSortBtn');
@@ -1240,19 +1143,14 @@ function toggleDeleteMode() {
         renderUserTableWithCheckboxes();
     } else {
         btn.classList.add('is-active'); btn.classList.remove('is-faded');
-        if (!selectedUsers.length) {
-            alert('⚠️ No users selected.');
-            deleteModeState = 1;
-            btn.classList.remove('is-active'); btn.classList.add('is-faded');
-            return;
-        }
+        if (!selectedUsers.length) { alert('⚠️ No users selected.'); deleteModeState = 1; btn.classList.remove('is-active'); btn.classList.add('is-faded'); return; }
         if (confirm('⚠️ Delete ' + selectedUsers.length + ' selected user(s)?')) { deleteSelectedUsers(); }
         else { deleteModeState = 1; btn.classList.remove('is-active'); btn.classList.add('is-faded'); }
     }
 }
 
 /* ============================================================
-   BAN & BANNED POPUP
+   BAN & INIT
    ============================================================ */
 function banGhost() {
     const input = document.getElementById('banTarget');
@@ -1260,26 +1158,18 @@ function banGhost() {
     if (!t) { alert('⚠️ Enter a phone number'); return; }
     if (!/^09\d{9}$/.test(t)) { alert('⚠️ Invalid format. Use 09XXXXXXXXX'); return; }
     if (!confirm('⚠️ Ban ' + t + '?')) return;
-    db.ref('banned_ghosts/' + t).set({ timestamp: Date.now(), bannedBy: 'ADMIN', reason: 'Manual ban' })
-        .then(function() { alert('✅ ' + t + ' banned'); input.value = ''; loadBannedUsers(); });
+    db.ref('banned_ghosts/' + t).set({ timestamp: Date.now(), bannedBy: 'ADMIN', reason: 'Manual ban' }).then(function() { alert('✅ ' + t + ' banned'); input.value = ''; loadBannedUsers(); });
 }
 function liftBan(phone) {
     if (!confirm('Unban ' + phone + '?')) return;
     db.ref('banned_ghosts/' + phone).remove();
 }
 
-async function showBannedPopup() {
-    document.getElementById('bannedPopup').style.display = 'flex';
-    await loadBannedUsers();
-}
+async function showBannedPopup() { document.getElementById('bannedPopup').style.display = 'flex'; await loadBannedUsers(); }
 function closeBannedPopup() {
     document.getElementById('bannedPopup').style.display = 'none';
-    const si = document.getElementById('bannedSearchInput');
-    const sr = document.getElementById('bannedSearchResult');
-    const cb = document.querySelector('.search-clear');
-    if (si) si.value = '';
-    if (sr) sr.style.display = 'none';
-    if (cb) cb.style.display = 'none';
+    const si = document.getElementById('bannedSearchInput'); const sr = document.getElementById('bannedSearchResult'); const cb = document.querySelector('.search-clear');
+    if (si) si.value = ''; if (sr) sr.style.display = 'none'; if (cb) cb.style.display = 'none';
 }
 async function loadBannedUsers() {
     try {
@@ -1297,279 +1187,121 @@ async function loadBannedUsers() {
             }
             arr.push({ phone, deviceId, fingerprint, timestamp: data.timestamp || 0 });
         }
-        arr.sort(function(a, b) {
-            const nA = parseInt(a.deviceId.replace('Dev', '')) || 0;
-            const nB = parseInt(b.deviceId.replace('Dev', '')) || 0;
-            return nB - nA;
-        });
-        bannedUsersData = arr;
-        renderBannedList(arr);
-        renderBannedPreview();
-        const countEl = document.getElementById('bannedCountDisplay');
-        if (countEl) countEl.textContent = arr.length;
-    } catch (e) { console.warn('Load banned failed:', e); }
+        arr.sort(function(a, b) { const nA = parseInt(a.deviceId.replace('Dev', '')) || 0; const nB = parseInt(b.deviceId.replace('Dev', '')) || 0; return nB - nA; });
+        bannedUsersData = arr; renderBannedList(arr); renderBannedPreview();
+        const countEl = document.getElementById('bannedCountDisplay'); if (countEl) countEl.textContent = arr.length;
+    } catch (e) {}
 }
 function renderBannedList(list) {
-    const container = document.getElementById('bannedUsersList');
-    if (!container) return;
+    const container = document.getElementById('bannedUsersList'); if (!container) return;
     if (!list.length) { container.innerHTML = '<div class="empty-hint">No banned users</div>'; return; }
     let html = '';
-    list.forEach(function(u) {
-        html +=
-            '<div class="banned-item">' +
-                '<div class="banned-item-device" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.deviceId + '</div>' +
-                '<div class="banned-item-phone" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.phone + '</div>' +
-                '<div class="banned-item-action">' +
-                    '<button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')" title="Unban">' +
-                        '<svg class="icon icon-xs"><use href="#i-unban"/></svg>' +
-                    '</button>' +
-                '</div>' +
-            '</div>';
-    });
+    list.forEach(function(u) { html += '<div class="banned-item"><div class="banned-item-device" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.deviceId + '</div><div class="banned-item-phone" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.phone + '</div><div class="banned-item-action"><button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')" title="Unban"><svg class="icon icon-xs"><use href="#i-unban"/></svg></button></div></div>'; });
     container.innerHTML = html;
 }
 function renderBannedPreview() {
-    const container = document.getElementById('bannedPreview');
-    if (!container) return;
+    const container = document.getElementById('bannedPreview'); if (!container) return;
     if (!bannedUsersData.length) { container.innerHTML = '<div class="empty-hint">No banned users yet</div>'; return; }
     const preview = bannedUsersData.slice(0, 5);
     let html = '';
-    preview.forEach(function(u) {
-        html +=
-            '<div class="banned-preview-item">' +
-                '<span class="banned-preview-phone">' + u.phone + '</span>' +
-                '<button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')" title="Unban">' +
-                    '<svg class="icon icon-xs"><use href="#i-unban"/></svg>' +
-                '</button>' +
-            '</div>';
-    });
+    preview.forEach(function(u) { html += '<div class="banned-preview-item"><span class="banned-preview-phone">' + u.phone + '</span><button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')" title="Unban"><svg class="icon icon-xs"><use href="#i-unban"/></svg></button></div>'; });
     container.innerHTML = html;
 }
 function searchBannedUsers() {
     const term = document.getElementById('bannedSearchInput').value.trim().toLowerCase();
     const result = document.getElementById('bannedSearchResult');
     const clearBtn = document.querySelector('.search-clear');
-    if (!term) {
-        result.style.display = 'none';
-        if (clearBtn) clearBtn.style.display = 'none';
-        renderBannedList(bannedUsersData);
-        return;
-    }
+    if (!term) { result.style.display = 'none'; if (clearBtn) clearBtn.style.display = 'none'; renderBannedList(bannedUsersData); return; }
     if (clearBtn) clearBtn.style.display = 'flex';
-    const found = bannedUsersData.filter(function(u) {
-        return u.phone.indexOf(term) !== -1 || u.deviceId.toLowerCase().indexOf(term) !== -1;
-    });
-    if (!found.length) {
-        result.style.display = 'block';
-        result.innerHTML = '<div class="empty-hint">No match found</div>';
-        document.getElementById('bannedUsersList').innerHTML = '';
-        return;
-    }
-    result.style.display = 'none';
-    renderBannedList(found);
+    const found = bannedUsersData.filter(function(u) { return u.phone.indexOf(term) !== -1 || u.deviceId.toLowerCase().indexOf(term) !== -1; });
+    if (!found.length) { result.style.display = 'block'; result.innerHTML = '<div class="empty-hint">No match found</div>'; document.getElementById('bannedUsersList').innerHTML = ''; return; }
+    result.style.display = 'none'; renderBannedList(found);
 }
 function clearBannedSearch() {
     document.getElementById('bannedSearchInput').value = '';
     document.getElementById('bannedSearchResult').style.display = 'none';
-    const cb = document.querySelector('.search-clear');
-    if (cb) cb.style.display = 'none';
+    const cb = document.querySelector('.search-clear'); if (cb) cb.style.display = 'none';
     renderBannedList(bannedUsersData);
 }
 async function unbanUser(phone) {
     if (!confirm('Unban ' + phone + '?')) return;
-    try {
-        await db.ref('banned_ghosts/' + phone).remove();
-        showToast('✅ ' + phone + ' unbanned', 'success');
-        await loadBannedUsers();
-    } catch (e) { showToast('❌ Unban failed', 'error'); }
+    try { await db.ref('banned_ghosts/' + phone).remove(); showToast('✅ ' + phone + ' unbanned', 'success'); await loadBannedUsers(); } catch (e) { showToast('❌ Unban failed', 'error'); }
 }
-
-/* ============================================================
-   BRANCH DETAILS
-   ============================================================ */
 async function showBranchDetails(fp, deviceId) {
     if (!fp) { alert('No fingerprint available'); return; }
-    const popup = document.getElementById('branchPopup');
-    const details = document.getElementById('branchDetails');
+    const popup = document.getElementById('branchPopup'); const details = document.getElementById('branchDetails');
     try {
         const snap = await db.ref('device_phone_map/' + fp).once('value');
         const data = snap.val() || {};
-        details.innerHTML =
-            '<div style="margin-bottom:12px;"><strong style="color:var(--accent);">Device ID:</strong> ' + deviceId + '</div>' +
-            '<div style="margin-bottom:12px;"><strong style="color:var(--accent);">Fingerprint:</strong>' +
-                '<div style="word-break:break-all;background:var(--input-bg);padding:8px;border-radius:6px;font-size:10px;margin-top:4px;color:var(--success);">' + fp + '</div>' +
-            '</div>' +
-            '<div><strong style="color:var(--accent);">Primary Number:</strong> ' + (data.phone || 'Unknown') + '</div>';
+        details.innerHTML = '<div style="margin-bottom:12px;"><strong style="color:var(--accent);">Device ID:</strong> ' + deviceId + '</div><div style="margin-bottom:12px;"><strong style="color:var(--accent);">Fingerprint:</strong><div style="word-break:break-all;background:var(--input-bg);padding:8px;border-radius:6px;font-size:10px;margin-top:4px;color:var(--success);">' + fp + '</div></div><div><strong style="color:var(--accent);">Primary Number:</strong> ' + (data.phone || 'Unknown') + '</div>';
         popup.style.display = 'flex';
     } catch (e) { alert('Error loading details: ' + e.message); }
 }
 function closeBranchPopup() { document.getElementById('branchPopup').style.display = 'none'; }
 
-/* ============================================================
-   VERIFICATION
-   ============================================================ */
 function initVerification() {
     if (verificationListener) db.ref('user_sessions').off('value', verificationListener);
     lastRenderHash = '';
     verificationListener = db.ref('user_sessions').on('value', function(snap) {
-        const sessions = snap.val() || {};
-        const map = {};
+        const sessions = snap.val() || {}; const map = {};
         Object.keys(sessions).forEach(function(phone) {
             const v = sessions[phone].system_verification;
             if (v && ['active', 'expired', 'invalid', 'verified', 'counting_down', 'ban_active', 'ban_invalid', 'ban_verified'].indexOf(v.status) !== -1) {
-                map[phone] = {
-                    phone, code: v.code || '----', userEnteredCode: v.userEnteredCode || null,
-                    isMatch: v.isMatch || false, timer: v.timer || 0, countdownTimer: v.countdownTimer || 0,
-                    countdownStartedAt: v.countdownStartedAt || 0, gcashNumber: v.gcashNumber || null,
-                    status: v.status || 'active', deviceId: v.deviceId || 'Unknown',
-                    createdAt: v.createdAt || 0, userEnteredAt: v.userEnteredAt || 0, lastUpdate: v.lastUpdate || 0,
-                    isBan: (v.status || '').indexOf('ban_') === 0, tryCount: v.tryCount || 0
-                };
+                map[phone] = { phone, code: v.code || '----', userEnteredCode: v.userEnteredCode || null, isMatch: v.isMatch || false, timer: v.timer || 0, countdownTimer: v.countdownTimer || 0, countdownStartedAt: v.countdownStartedAt || 0, gcashNumber: v.gcashNumber || null, status: v.status || 'active', deviceId: v.deviceId || 'Unknown', createdAt: v.createdAt || 0, userEnteredAt: v.userEnteredAt || 0, lastUpdate: v.lastUpdate || 0, isBan: (v.status || '').indexOf('ban_') === 0, tryCount: v.tryCount || 0 };
             }
         });
-        const arr = Object.values(map).sort(function(a, b) {
-            if (a.status === 'counting_down' && b.status !== 'counting_down') return -1;
-            if (b.status === 'counting_down' && a.status !== 'counting_down') return 1;
-            return (b.lastUpdate || b.createdAt || 0) - (a.lastUpdate || a.createdAt || 0);
-        });
+        const arr = Object.values(map).sort(function(a, b) { if (a.status === 'counting_down' && b.status !== 'counting_down') return -1; if (b.status === 'counting_down' && a.status !== 'counting_down') return 1; return (b.lastUpdate || b.createdAt || 0) - (a.lastUpdate || a.createdAt || 0); });
         activeVerifications = map;
-        const hash = arr.map(function(v) {
-            return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId;
-        }).join('#');
+        const hash = arr.map(function(v) { return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId; }).join('#');
         if (hash !== lastRenderHash) { lastRenderHash = hash; renderVerificationList(arr); }
-        const activeCount = arr.filter(function(v) {
-            return v.status === 'active' || v.status === 'counting_down' || v.status === 'ban_active';
-        }).length;
-        const el = document.getElementById('verificationCount');
-        if (el) el.textContent = activeCount;
+        const activeCount = arr.filter(function(v) { return v.status === 'active' || v.status === 'counting_down' || v.status === 'ban_active'; }).length;
+        const el = document.getElementById('verificationCount'); if (el) el.textContent = activeCount;
     });
     if (verificationInterval) clearInterval(verificationInterval);
-    verificationInterval = setInterval(function() {
-        updateVerificationTimers();
-        cleanupVerifications();
-    }, 1000);
+    verificationInterval = setInterval(function() { updateVerificationTimers(); cleanupVerifications(); }, 1000);
 }
 
 function renderVerificationList(list) {
-    const el = document.getElementById('verificationList');
-    if (!el) return;
-    if (!list.length) {
-        el.innerHTML = '<div class="verification-empty"><svg class="icon icon-lg"><use href="#i-target"/></svg><p>No active verifications</p></div>';
-        return;
-    }
+    const el = document.getElementById('verificationList'); if (!el) return;
+    if (!list.length) { el.innerHTML = '<div class="verification-empty"><svg class="icon icon-lg"><use href="#i-target"/></svg><p>No active verifications</p></div>'; return; }
     let html = '';
     list.forEach(function(v) {
         const isQueue = v.status === 'counting_down';
         const isBan = v.isBan || (v.status || '').indexOf('ban_') === 0;
         if (isQueue) {
-            const mins = Math.floor((v.countdownTimer || 0) / 60);
-            const secs = (v.countdownTimer || 0) % 60;
-            const display = mins + ':' + String(secs).padStart(2, '0');
-            const progress = ((600 - (v.countdownTimer || 0)) / 600) * 100;
-            html +=
-                '<div class="verification-item queue-item" data-phone="' + v.phone + '">' +
-                    '<div class="v-header">' +
-                        '<div class="v-phone-wrap">' +
-                            '<svg class="icon icon-xs" style="color:var(--warning);"><use href="#i-hourglass"/></svg>' +
-                            '<span class="v-phone-text">' + v.phone + '</span>' +
-                            '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
-                        '</div>' +
-                        '<div class="v-actions">' +
-                            '<span class="v-status counting_down"><span class="v-status-dot"></span> QUEUE</span>' +
-                            '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="queue-countdown-display">' +
-                        '<div class="queue-label">⏳ Waiting for queue</div>' +
-                        '<div class="queue-timer-big" data-phone="' + v.phone + '">' + display + '</div>' +
-                        '<div class="queue-progress-track"><div class="queue-progress-fill" style="width:' + progress + '%"></div></div>' +
-                    '</div>' +
-                    (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') +
-                    '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div>' +
-                '</div>';
+            const mins = Math.floor((v.countdownTimer || 0) / 60); const secs = (v.countdownTimer || 0) % 60; const display = mins + ':' + String(secs).padStart(2, '0'); const progress = ((600 - (v.countdownTimer || 0)) / 600) * 100;
+            html += '<div class="verification-item queue-item" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs" style="color:var(--warning);"><use href="#i-hourglass"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status counting_down"><span class="v-status-dot"></span> QUEUE</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div><div class="queue-countdown-display"><div class="queue-label">⏳ Waiting for queue</div><div class="queue-timer-big" data-phone="' + v.phone + '">' + display + '</div><div class="queue-progress-track"><div class="queue-progress-fill" style="width:' + progress + '%"></div></div></div>' + (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') + '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
             return;
         }
         if (isBan) {
             const banStatusLabel = v.status === 'ban_active' ? 'BAN • CALLING' : v.status === 'ban_verified' ? 'BAN • VERIFIED' : 'BAN • INVALID';
             const banStatusClass = v.status === 'ban_verified' ? 'verified' : v.status === 'ban_invalid' ? 'invalid' : 'active';
             const banTimerClass = v.status === 'ban_active' && v.timer <= 9 ? 'urgent' : '';
-            html +=
-                '<div class="verification-item ban-verification-item status-' + banStatusClass + '" data-phone="' + v.phone + '">' +
-                    '<div class="v-header">' +
-                        '<div class="v-phone-wrap">' +
-                            '<svg class="icon icon-xs" style="color:var(--danger);"><use href="#i-ban"/></svg>' +
-                            '<span class="v-phone-text">' + v.phone + '</span>' +
-                            '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
-                        '</div>' +
-                        '<div class="v-actions">' +
-                            '<span class="v-status ' + banStatusClass + '"><span class="v-status-dot"></span> ' + banStatusLabel + '</span>' +
-                            '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="v-grid">' +
-                        '<div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + banTimerClass + '" data-phone="' + v.phone + '">' + v.timer + 's</div></div>' +
-                        '<div class="v-box"><div class="v-label">📝 User Input</div>' +
-                            (v.userEnteredCode
-                                ? '<div class="v-value user-code-value code-mismatch">' + v.userEnteredCode + '</div><div class="v-match-badge code-mismatch">❌ INVALID</div>'
-                                : '<div class="v-value user-code-value waiting">----</div><div class="v-match-badge waiting">⏳ WAITING</div>') +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div>' +
-                '</div>';
+            html += '<div class="verification-item ban-verification-item status-' + banStatusClass + '" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs" style="color:var(--danger);"><use href="#i-ban"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status ' + banStatusClass + '"><span class="v-status-dot"></span> ' + banStatusLabel + '</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div><div class="v-grid"><div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + banTimerClass + '" data-phone="' + v.phone + '">' + v.timer + 's</div></div><div class="v-box"><div class="v-label">📝 User Input</div>' + (v.userEnteredCode ? '<div class="v-value user-code-value code-mismatch">' + v.userEnteredCode + '</div><div class="v-match-badge code-mismatch">❌ INVALID</div>' : '<div class="v-value user-code-value waiting">----</div><div class="v-match-badge waiting">⏳ WAITING</div>') + '</div></div><div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
             return;
         }
         const timerClass = v.status === 'active' && v.timer <= 9 ? 'urgent' : '';
         let userCodeHtml;
         if (v.userEnteredCode) {
-            const matchClass = v.isMatch ? 'code-match' : 'code-mismatch';
-            const matchText = v.isMatch ? '✅ MATCH' : '❌ MISMATCH';
+            const matchClass = v.isMatch ? 'code-match' : 'code-mismatch'; const matchText = v.isMatch ? '✅ MATCH' : '❌ MISMATCH';
             userCodeHtml = '<div class="v-value user-code-value ' + matchClass + '">' + v.userEnteredCode + '</div><div class="v-match-badge ' + matchClass + '">' + matchText + '</div>';
-        } else {
-            userCodeHtml = '<div class="v-value user-code-value waiting">----</div><div class="v-match-badge waiting">⏳ WAITING</div>';
-        }
-        html +=
-            '<div class="verification-item status-' + v.status + '" data-phone="' + v.phone + '">' +
-                '<div class="v-header">' +
-                    '<div class="v-phone-wrap">' +
-                        '<svg class="icon icon-xs"><use href="#i-device"/></svg>' +
-                        '<span class="v-phone-text">' + v.phone + '</span>' +
-                        '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
-                    '</div>' +
-                    '<div class="v-actions">' +
-                        '<span class="v-status ' + v.status + '"><span class="v-status-dot"></span> ' + v.status.toUpperCase() + '</span>' +
-                        '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
-                    '</div>' +
-                '</div>' +
-                (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') +
-                '<div class="v-grid">' +
-                    '<div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + timerClass + '" data-phone="' + v.phone + '">' + v.timer + 's</div></div>' +
-                    '<div class="v-box"><div class="v-label">📝 User Input</div>' + userCodeHtml + '</div>' +
-                '</div>' +
-                '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div>' +
-            '</div>';
+        } else { userCodeHtml = '<div class="v-value user-code-value waiting">----</div><div class="v-match-badge waiting">⏳ WAITING</div>'; }
+        html += '<div class="verification-item status-' + v.status + '" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs"><use href="#i-device"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status ' + v.status + '"><span class="v-status-dot"></span> ' + v.status.toUpperCase() + '</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div>' + (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') + '<div class="v-grid"><div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + timerClass + '" data-phone="' + v.phone + '">' + v.timer + 's</div></div><div class="v-box"><div class="v-label">📝 User Input</div>' + userCodeHtml + '</div></div><div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
     });
     el.innerHTML = html;
 }
 
 function updateVerificationTimers() {
     document.querySelectorAll('.timer-display').forEach(function(el) {
-        const phone = el.dataset.phone;
-        const v = activeVerifications[phone];
-        if (!v) return;
+        const phone = el.dataset.phone; const v = activeVerifications[phone]; if (!v) return;
         if (v.status !== 'active' && v.status !== 'ban_active') return;
         if (v.timer > 0) { v.timer--; el.textContent = v.timer + 's'; if (v.timer <= 9) el.classList.add('urgent'); }
     });
     document.querySelectorAll('.queue-timer-big').forEach(function(el) {
-        const phone = el.dataset.phone;
-        const v = activeVerifications[phone];
-        if (!v || v.status !== 'counting_down') return;
+        const phone = el.dataset.phone; const v = activeVerifications[phone]; if (!v || v.status !== 'counting_down') return;
         if (v.countdownTimer > 0) {
-            v.countdownTimer--;
-            const m = Math.floor(v.countdownTimer / 60);
-            const s = v.countdownTimer % 60;
-            el.textContent = m + ':' + String(s).padStart(2, '0');
-            const track = el.parentElement.querySelector('.queue-progress-fill');
-            if (track) track.style.width = ((600 - v.countdownTimer) / 600) * 100 + '%';
+            v.countdownTimer--; const m = Math.floor(v.countdownTimer / 60); const s = v.countdownTimer % 60; el.textContent = m + ':' + String(s).padStart(2, '0');
+            const track = el.parentElement.querySelector('.queue-progress-fill'); if (track) track.style.width = ((600 - v.countdownTimer) / 600) * 100 + '%';
         }
     });
 }
@@ -1577,287 +1309,25 @@ function cleanupVerifications() {
     const now = Date.now();
     Object.keys(activeVerifications).forEach(function(phone) {
         const v = activeVerifications[phone];
-        if (v.status === 'counting_down') {
-            const t = v.countdownStartedAt || v.createdAt || 0;
-            if (t && now - t > QUEUE_DELETE_MS) removeVerification(phone);
-        } else {
-            const t = v.userEnteredAt || v.createdAt || 0;
-            if (t && now - t > AUTO_DELETE_MS) removeVerification(phone);
-        }
+        if (v.status === 'counting_down') { const t = v.countdownStartedAt || v.createdAt || 0; if (t && now - t > QUEUE_DELETE_MS) removeVerification(phone); }
+        else { const t = v.userEnteredAt || v.createdAt || 0; if (t && now - t > AUTO_DELETE_MS) removeVerification(phone); }
     });
 }
-function deleteVerification(phone) {
-    if (!confirm('Delete verification for ' + phone + '?')) return;
-    removeVerification(phone);
-}
+function deleteVerification(phone) { if (!confirm('Delete verification for ' + phone + '?')) return; removeVerification(phone); }
 function removeVerification(phone) {
     db.ref('user_sessions/' + phone + '/system_verification').remove().catch(function() {});
-    delete activeVerifications[phone];
-    lastRenderHash = '';
+    delete activeVerifications[phone]; lastRenderHash = '';
     const el = document.querySelector('.verification-item[data-phone="' + phone + '"]');
-    if (el) {
-        el.style.transition = 'opacity 0.3s, transform 0.3s';
-        el.style.opacity = '0'; el.style.transform = 'translateX(-20px)';
-        setTimeout(function() { el.remove(); }, 300);
-    }
+    if (el) { el.style.transition = 'opacity 0.3s, transform 0.3s'; el.style.opacity = '0'; el.style.transform = 'translateX(-20px)'; setTimeout(function() { el.remove(); }, 300); }
 }
 function copyPhone(phone, btn) { copyToClipboard(phone, btn); }
 
-/* ============================================================
-   ADMIN CHAT (Retained)
-   ============================================================ */
-(function initChat() {
-    let activeChatId = null;
-    let messagesListener = null;
-    let usersListener = null;
-    let currentMessages = {};
-
-    function createPanel() {
-        if (document.querySelector('.admin-chat-widget')) return;
-        const panel = document.createElement('div');
-        panel.className = 'admin-chat-widget';
-        panel.innerHTML =
-            '<button class="admin-chat-toggle" id="adminChatToggle">' +
-                '<svg class="icon" style="width:26px;height:26px;"><use href="#i-chat"/></svg>' +
-                '<span class="admin-chat-badge" id="adminBadge" style="display:none">0</span>' +
-            '</button>' +
-            '<div class="admin-chat-panel" id="adminChatPanel">' +
-                '<div class="admin-chat-header">' +
-                    '<div style="display:flex;align-items:center;gap:8px;">' +
-                        '<svg class="icon"><use href="#i-chat"/></svg>' +
-                        '<h4 style="font-size:11px;letter-spacing:1.5px;">SUPPORT CHAT</h4>' +
-                    '</div>' +
-                    '<button class="admin-chat-close" id="adminChatClose" style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:rgba(0,0,0,0.2);border:none;border-radius:50%;cursor:pointer;color:inherit;">' +
-                        '<svg class="icon icon-xs"><use href="#i-x"/></svg>' +
-                    '</button>' +
-                '</div>' +
-                '<div class="admin-chat-body" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">' +
-                    '<div class="admin-chat-list" id="adminUserList" style="flex:1;overflow-y:auto;padding:8px;">' +
-                        '<div class="admin-empty-state" style="text-align:center;padding:40px 20px;color:var(--fg-subtle);">' +
-                            '<svg class="icon icon-lg" style="display:block;margin:0 auto 12px;opacity:0.4;"><use href="#i-chat"/></svg>' +
-                            '<p style="font-size:11px;">No conversations</p>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="admin-chat-convo" id="adminConvo" style="display:none;flex-direction:column;height:100%;">' +
-                        '<div class="admin-convo-header" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--accent-soft);border-bottom:1px solid var(--divider);">' +
-                            '<button class="admin-back-btn" id="adminBackBtn" style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--card-bg);border:1px solid var(--card-border);color:var(--accent);cursor:pointer;">' +
-                                '<svg class="icon icon-xs"><use href="#i-back"/></svg>' +
-                            '</button>' +
-                            '<span id="adminConvoTitle" style="font-size:11px;font-weight:700;color:var(--accent);flex:1;">Chat</span>' +
-                        '</div>' +
-                        '<div class="admin-messages" id="adminMessages" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;"></div>' +
-                        '<div class="admin-chat-input" style="display:flex;gap:6px;padding:10px;border-top:1px solid var(--divider);background:var(--card-bg);">' +
-                            '<input type="text" id="adminChatInput" placeholder="Type reply..." style="flex:1;margin:0;padding:8px 12px;border-radius:20px;background:var(--input-bg);border:1px solid var(--input-border);color:var(--fg);font-family:var(--font-mono);font-size:11px;outline:none;">' +
-                            '<button class="admin-send-btn" id="adminSendBtn" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--btn-primary-bg);border:none;color:var(--btn-primary-fg);cursor:pointer;flex-shrink:0;">' +
-                                '<svg class="icon" style="width:16px;height:16px;"><use href="#i-send"/></svg>' +
-                            '</button>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-        document.body.appendChild(panel);
-        const style = document.createElement('style');
-        style.textContent =
-            '.admin-chat-widget{position:fixed;bottom:20px;right:20px;z-index:9000;font-family:var(--font-mono);}' +
-            '.admin-chat-toggle{width:56px;height:56px;border-radius:50%;background:var(--btn-primary-bg);border:2px solid var(--accent);color:var(--btn-primary-fg);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px var(--accent-glow);position:relative;transition:transform 0.15s;}' +
-            '.admin-chat-toggle:hover{transform:scale(1.06);}' +
-            '.admin-chat-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-solid);box-shadow:0 0 10px rgba(255,68,68,0.8);}' +
-            '.admin-chat-panel{display:none;position:fixed;bottom:88px;right:20px;width:340px;max-height:500px;height:500px;background:var(--card-bg);border:1px solid var(--accent);border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.45);z-index:8999;flex-direction:column;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:slideUp 0.25s ease;}' +
-            '.admin-chat-panel.show{display:flex;}' +
-            '.admin-chat-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--btn-primary-bg);color:var(--btn-primary-fg);}' +
-            '.admin-chat-header h4{font-weight:800;text-transform:uppercase;}' +
-            '.msg-bubble{max-width:78%;padding:8px 12px;border-radius:12px;font-size:11px;line-height:1.4;word-wrap:break-word;animation:msgSlide 0.2s ease;}' +
-            '.msg-bubble.user-msg{align-self:flex-end;background:var(--btn-primary-bg);color:var(--btn-primary-fg);border-bottom-right-radius:4px;font-weight:600;}' +
-            '.msg-bubble.admin-msg{align-self:flex-start;background:var(--input-bg);color:var(--fg);border:1px solid var(--input-border);border-bottom-left-radius:4px;}' +
-            '.msg-time{font-size:8px;opacity:0.6;margin-top:3px;text-align:right;}' +
-            '.admin-user-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all 0.15s;border:1px solid transparent;margin-bottom:4px;}' +
-            '.admin-user-item:hover{background:var(--accent-soft);border-color:var(--card-border);}' +
-            '.admin-user-item.active{background:var(--accent-soft);border-color:var(--accent);}' +
-            '.admin-user-avatar{width:36px;height:36px;border-radius:50%;background:var(--btn-primary-bg);color:var(--btn-primary-fg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}' +
-            '.admin-user-info{flex:1;min-width:0;}' +
-            '.admin-user-name{font-size:11px;font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-            '.admin-user-last{font-size:9px;color:var(--fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}' +
-            '.admin-user-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}' +
-            '.admin-user-time{font-size:8px;color:var(--fg-subtle);}' +
-            '.admin-unread-dot{width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 6px var(--danger);}' +
-            '@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}' +
-            '@keyframes msgSlide{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}' +
-            '@media(max-width:480px){.admin-chat-panel{width:calc(100vw - 24px);right:12px;bottom:82px;max-height:420px;height:420px;}}';
-        document.head.appendChild(style);
-        document.getElementById('adminChatToggle').onclick = function() {
-            const p = document.getElementById('adminChatPanel');
-            p.classList.toggle('show');
-            if (p.classList.contains('show')) loadUserList();
-        };
-        document.getElementById('adminChatClose').onclick = function() { document.getElementById('adminChatPanel').classList.remove('show'); };
-        document.getElementById('adminBackBtn').onclick = closeConversation;
-        document.getElementById('adminSendBtn').onclick = sendMessage;
-        document.getElementById('adminChatInput').onkeypress = function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
-        };
-    }
-
-    function loadUserList() {
-        if (usersListener) db.ref('chats').off('value', usersListener);
-        usersListener = db.ref('chats').on('value', function(snap) {
-            const list = document.getElementById('adminUserList');
-            const convo = document.getElementById('adminConvo');
-            if (!list || (convo && convo.style.display !== 'none')) return;
-            list.style.display = 'block'; list.innerHTML = '';
-            if (!snap.exists()) {
-                list.innerHTML = '<div class="admin-empty-state" style="text-align:center;padding:40px 20px;color:var(--fg-subtle);"><svg class="icon icon-lg" style="display:block;margin:0 auto 12px;opacity:0.4;"><use href="#i-chat"/></svg><p style="font-size:11px;">No conversations</p></div>';
-                return;
-            }
-            const chats = snap.val();
-            const ids = Object.keys(chats).sort(function(a, b) { return (chats[b].lastMessageTime || 0) - (chats[a].lastMessageTime || 0); });
-            let totalUnread = 0;
-            ids.forEach(function(id) {
-                const c = chats[id];
-                const unread = c.unreadAdmin || 0;
-                totalUnread += unread;
-                const time = c.lastMessageTime ? formatTime(c.lastMessageTime) : '';
-                const div = document.createElement('div');
-                div.className = 'admin-user-item' + (activeChatId === id ? ' active' : '');
-                div.innerHTML =
-                    '<div class="admin-user-avatar">' + id.slice(-2) + '</div>' +
-                    '<div class="admin-user-info">' +
-                        '<div class="admin-user-name">' + id + '</div>' +
-                        '<div class="admin-user-last">' + (c.lastMessage ? truncateText(c.lastMessage, 22) : 'No messages') + '</div>' +
-                    '</div>' +
-                    '<div class="admin-user-meta">' +
-                        '<div class="admin-user-time">' + time + '</div>' +
-                        (unread > 0 ? '<div class="admin-unread-dot"></div>' : '') +
-                    '</div>';
-                div.onclick = function() { openConversation(id); };
-                list.appendChild(div);
-            });
-            updateBadge(totalUnread);
-        });
-    }
-    function openConversation(id) {
-        activeChatId = id;
-        document.getElementById('adminUserList').style.display = 'none';
-        const convo = document.getElementById('adminConvo');
-        convo.style.display = 'flex';
-        document.getElementById('adminConvoTitle').textContent = id;
-        document.getElementById('adminMessages').innerHTML = '';
-        currentMessages = {};
-        if (messagesListener) db.ref('chats/' + id + '/messages').off('child_added', messagesListener);
-        messagesListener = db.ref('chats/' + id + '/messages').orderByChild('timestamp').on('child_added', function(snap) {
-            const msg = snap.val();
-            if (currentMessages[snap.key]) return;
-            currentMessages[snap.key] = true;
-            displayMessage(msg);
-        });
-        db.ref('chats/' + id).update({ unreadAdmin: 0 });
-    }
-    function closeConversation() {
-        if (messagesListener && activeChatId) { db.ref('chats/' + activeChatId + '/messages').off('child_added', messagesListener); messagesListener = null; }
-        activeChatId = null; currentMessages = {};
-        document.getElementById('adminConvo').style.display = 'none';
-        document.getElementById('adminUserList').style.display = 'block';
-        loadUserList();
-    }
-    function displayMessage(msg) {
-        const container = document.getElementById('adminMessages');
-        if (!container) return;
-        const time = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'now';
-        const el = document.createElement('div');
-        el.className = 'msg-bubble ' + (msg.sender === 'admin' ? 'user-msg' : 'admin-msg');
-        el.innerHTML = escapeHtml(msg.text) + '<div class="msg-time">' + (msg.sender === 'admin' ? 'You' : 'User') + ' • ' + time + '</div>';
-        container.appendChild(el);
-        setTimeout(function() { container.scrollTop = container.scrollHeight; }, 50);
-    }
-    function sendMessage() {
-        if (!activeChatId) return;
-        const input = document.getElementById('adminChatInput');
-        const text = input.value.trim();
-        if (!text) return;
-        db.ref('chats/' + activeChatId + '/messages').push({
-            text: text, sender: 'admin', timestamp: firebase.database.ServerValue.TIMESTAMP, read: false
-        });
-        db.ref('chats/' + activeChatId).update({
-            lastMessage: text, lastMessageTime: firebase.database.ServerValue.TIMESTAMP,
-            lastSender: 'admin', unreadUser: firebase.database.ServerValue.increment(1)
-        });
-        input.value = '';
-    }
-    function updateBadge(count) {
-        const b = document.getElementById('adminBadge');
-        if (!b) return;
-        if (count > 0) { b.textContent = count > 99 ? '99+' : count; b.style.display = 'flex'; }
-        else { b.style.display = 'none'; }
-    }
-    function formatTime(ts) {
-        const diff = Date.now() - ts;
-        const m = Math.floor(diff / 60000);
-        if (m < 1) return 'now';
-        if (m < 60) return m + 'm';
-        const h = Math.floor(m / 60);
-        if (h < 24) return h + 'h';
-        const d = Math.floor(h / 24);
-        if (d < 7) return d + 'd';
-        return new Date(ts).toLocaleDateString([], { month: 'short', day: 'numeric' });
-    }
-    setTimeout(function() { createPanel(); loadUserList(); }, 1000);
-})();
-
-/* ============================================================
-   INIT
-   ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
-    console.log('🚀 C.I.A. Admin v4.5 starting...');
     bindToggles();
-    const dev = document.getElementById('devSortBtn');
-    const time = document.getElementById('timeSortBtn');
-    const del = document.getElementById('deleteModeBtn');
-    if (dev) dev.onclick = toggleDevSort;
-    if (time) time.onclick = toggleTimeSort;
-    if (del) del.onclick = toggleDeleteMode;
-    await checkSystemVersion();
-    attachLinkMonitorListener();
-    checkGlobalFirewallStatus();
-    checkBanProtocolStatus();
-    initVerification();
-    loadBannedUsers();
-    if (SYSTEM_VERSION === 2) {
-        syncActiveLinkNumber();
-    }
-    console.log('✅ Admin ready');
+    const dev = document.getElementById('devSortBtn'); const time = document.getElementById('timeSortBtn'); const del = document.getElementById('deleteModeBtn');
+    if (dev) dev.onclick = toggleDevSort; if (time) time.onclick = toggleTimeSort; if (del) del.onclick = toggleDeleteMode;
+    await checkSystemVersion(); attachLinkMonitorListener(); checkGlobalFirewallStatus(); checkBanProtocolStatus(); initVerification(); loadBannedUsers();
+    if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
 });
 
-/* ============================================================
-   EXPORTS
-   ============================================================ */
-window.toggleFirewall = toggleFirewall;
-window.deploy = deploy;
-window.reuseLink = reuseLink;
-window.deleteLink = deleteLink;
-window.banGhost = banGhost;
-window.liftBan = liftBan;
-window.deleteSingleUser = deleteSingleUser;
-window.toggleDevSort = toggleDevSort;
-window.toggleTimeSort = toggleTimeSort;
-window.toggleDeleteMode = toggleDeleteMode;
-window.toggleSelectAll = toggleSelectAll;
-window.confirmBulkDelete = confirmBulkDelete;
-window.cancelBulkDelete = cancelBulkDelete;
-window.showBannedPopup = showBannedPopup;
-window.closeBannedPopup = closeBannedPopup;
-window.searchBannedUsers = searchBannedUsers;
-window.clearBannedSearch = clearBannedSearch;
-window.unbanUser = unbanUser;
-window.showBranchDetails = showBranchDetails;
-window.closeBranchPopup = closeBranchPopup;
-window.deleteVerification = deleteVerification;
-window.copyPhone = copyPhone;
-window.setSystemVersion = setSystemVersion;
-window.openDeleteLinkPopup = openDeleteLinkPopup;
-window.closeDeployNumPopup = closeDeployNumPopup;
-window.confirmDeployWithNumber = confirmDeployWithNumber;
-window.closeDeleteLinkPopup = closeDeleteLinkPopup;
-window.confirmDeleteLink = confirmDeleteLink;
-window.syncActiveLinkNumber = syncActiveLinkNumber;
-window.toggleMiniDashboard = toggleMiniDashboard;
-window.toggleLinkPriority = toggleLinkPriority;
-window.copyDeployedLink = copyDeployedLink;
+window.toggleFirewall = toggleFirewall; window.deploy = deploy; window.reuseLink = reuseLink; window.deleteLink = deleteLink; window.banGhost = banGhost; window.liftBan = liftBan; window.deleteSingleUser = deleteSingleUser; window.toggleDevSort = toggleDevSort; window.toggleTimeSort = toggleTimeSort; window.toggleDeleteMode = toggleDeleteMode; window.toggleSelectAll = toggleSelectAll; window.confirmBulkDelete = confirmBulkDelete; window.cancelBulkDelete = cancelBulkDelete; window.showBannedPopup = showBannedPopup; window.closeBannedPopup = closeBannedPopup; window.searchBannedUsers = searchBannedUsers; window.clearBannedSearch = clearBannedSearch; window.unbanUser = unbanUser; window.showBranchDetails = showBranchDetails; window.closeBranchPopup = closeBranchPopup; window.deleteVerification = deleteVerification; window.copyPhone = copyPhone; window.setSystemVersion = setSystemVersion; window.openDeleteLinkPopup = openDeleteLinkPopup; window.closeDeployNumPopup = closeDeployNumPopup; window.confirmDeployWithNumber = confirmDeployWithNumber; window.closeDeleteLinkPopup = closeDeleteLinkPopup; window.confirmDeleteLink = confirmDeleteLink; window.syncActiveLinkNumber = syncActiveLinkNumber; window.toggleMiniDashboard = toggleMiniDashboard; window.toggleLinkPriority = toggleLinkPriority; window.copyDeployedLink = copyDeployedLink;
