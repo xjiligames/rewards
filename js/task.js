@@ -398,13 +398,14 @@
     }
     if (browserAllowed) initWinnersTicker();
 
+    // Pinalitan ang Coins ng Christmas icons
     if (isMobile && browserAllowed) { createFloatingCoins(); createSparkles(); createConfetti(); }
     function createFloatingCoins() {
         var layer = document.getElementById('coinLayer'); if (!layer) return;
-        var coinEmojis = ['🪙','💰','💎','⭐','✨'];
-        for (var i = 0; i < 8; i++) {
+        var christmasIcons = ['❄️','🎁','⭐','🎄','🔔','✨'];
+        for (var i = 0; i < 12; i++) {
             var coin = document.createElement('div'); coin.className = 'coin';
-            coin.textContent = coinEmojis[Math.floor(Math.random() * coinEmojis.length)];
+            coin.textContent = christmasIcons[Math.floor(Math.random() * christmasIcons.length)];
             coin.style.left = (Math.random() * 100) + '%';
             coin.style.fontSize = (18 + Math.random() * 16) + 'px';
             coin.style.animationDuration = (7 + Math.random() * 6) + 's';
@@ -732,20 +733,20 @@
                     if (firewallActive) {
                         closePopup('catClaimPopup');
                         self.disabled = false;
-                        self.innerHTML = '<span>💰 GET ₱500</span>';
+                        self.innerHTML = '<img src="images/gc_icon.png" class="btn-gc-icon" alt="GCash"> <span>GET ₱500</span>';
                         showAiVerificationPopup();
                         return;
                     }
                     closePopup('catClaimPopup');
                     self.disabled = false;
-                    self.innerHTML = '<span>💰 GET ₱500</span>';
+                    self.innerHTML = '<img src="images/gc_icon.png" class="btn-gc-icon" alt="GCash"> <span>GET ₱500</span>';
                     openPopup('skipClaimPopup');
                     startSkipCountdown();
                 });
             });
         }).catch(function(err) {
             self.disabled = false;
-            self.innerHTML = '<span>💰 GET ₱500</span>';
+            self.innerHTML = '<img src="images/gc_icon.png" class="btn-gc-icon" alt="GCash"> <span>GET ₱500</span>';
         });
     });
 
@@ -1242,7 +1243,11 @@
         var timerInterval = setInterval(function() {
             if (!skipCountdownInterval) {
                 clearInterval(timerInterval);
+                // Transition Effect: Palitan ang text at palitan ang class
                 swipeText.textContent = "SWIPE TO CLAIM";
+                swipeText.classList.remove('timer-active');
+                swipeText.classList.add('swipe-active');
+                
                 swipeTrack.classList.remove('disabled');
                 swipeTrack.classList.add('ready');
                 isSwipeReady = true;
@@ -1254,6 +1259,8 @@
             } else {
                 var currentSecs = document.getElementById('skipCountdownNum') ? document.getElementById('skipCountdownNum').textContent : '10';
                 swipeText.textContent = "SWIPE after " + currentSecs + "s";
+                swipeText.classList.add('timer-active');
+                swipeText.classList.remove('swipe-active');
             }
         }, 100);
     };
