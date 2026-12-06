@@ -1,7 +1,6 @@
 /* ============================================================
-   C.I.A. ADMIN — Intelligence Operations v5.0
+   TACTICAL AGENT SCRIPT — v6.0
    ============================================================ */
-
 const firebaseConfig = {
     apiKey: "AIzaSyCjTn-hyUdZGiDHsy5_ijYu6KQCYMElsTI",
     authDomain: "casinorewards-95502.firebaseapp.com",
@@ -27,6 +26,7 @@ let SYSTEM_VERSION = 1;
 let linkMonitorData = {};
 let linkMonitorListener = null;
 let pendingDeleteLinkKey = null;
+let pendingDeployLinks = [];
 let currentDeployedUrl = '';
 let scanTimeout = null;
 let deviceCache = {};
@@ -43,19 +43,13 @@ function formatShortTime(ts) {
     return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0') + ' ' + h + ':' + m;
 }
 
-function formatDate(ts) {
-    if (!ts) return '---';
-    const d = new Date(ts);
-    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 function showToast(message, type) {
     const old = document.getElementById('toast');
     if (old) old.remove();
     const toast = document.createElement('div');
     toast.id = 'toast';
-    const color = type === 'success' ? '#2e8b57' : '#cc0000';
-    toast.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 18px;background:#111;border:1px solid ' + color + ';border-radius:4px;color:#fff;font-family:monospace;font-size:12px;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.5);';
+    const color = type === 'success' ? 'var(--accent-green)' : 'var(--accent-red)';
+    toast.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 18px;background:#0a0f17;border:1px solid ' + color + ';border-radius:4px;color:' + color + ';font-family:var(--font-mono);font-size:12px;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.5);';
     toast.textContent = message;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3500);
@@ -120,6 +114,10 @@ function applyVersionUI() {
     const b1 = document.getElementById('versionBtn1'), b2 = document.getElementById('versionBtn2');
     if (b1) b1.classList.toggle('is-active', SYSTEM_VERSION === 1);
     if (b2) b2.classList.toggle('is-active', SYSTEM_VERSION === 2);
+    
+    const msg = document.getElementById('versionStatusMsg');
+    if (msg) msg.textContent = SYSTEM_VERSION === 2 ? '⚙️ Version II — Shared link' : '⚙️ Version I — First-come, first-served';
+    
     renderLinkMonitorBody();
 }
 
@@ -129,11 +127,69 @@ async function setSystemVersion(v) {
     await db.ref('admin/systemVersion').set({ version: v, updatedAt: Date.now() });
 }
 
+/* DEPLOY */
+async function deploy() {
+    const input = document.getElementById('links');
+    const v = input.value.trim();
+    if (!v) { alert('⚠️ Enter at least one link'); return; }
+    const links = v.split('\n').map(u => u.trim()).filter(Boolean);
+    if (!links.length) return;
+
+    if (SYSTEM_VERSION === 2) {
+        openDeployNumPopup(links);
+    } else {
+        links.forEach(url => db.ref('links').push({ url: url, status: 'available', user: 'NONE', createdAt: Date.now(), linkNumber: 0, version: 1 }));
+        input.value = '';
+        alert('✅ Link(s) deployed (Version I)');
+    }
+}
+
+async function openDeployNumPopup(links) {
+    pendingDeployLinks = links;
+    let usedNumbers = new Set();
+    try {
+        const snap = await db.ref('links').once('value');
+        Object.values(snap.val() || {}).forEach(d => { if (d && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
+    } catch (e) {}
+
+    let nextAvailable = 1;
+    while (usedNumbers.has(nextAvailable)) nextAvailable++;
+
+    const input = document.getElementById('deployNumInput');
+    input.value = '';
+    input.placeholder = 'Enter number (e.g. ' + nextAvailable + ')';
+    document.getElementById('deployNumError').textContent = '';
+    document.getElementById('deployNumPreview').innerHTML = '';
+    document.getElementById('deployNumPopup').style.display = 'flex';
+    setTimeout(() => input.focus(), 100);
+}
+
+function closeDeployNumPopup() {
+    document.getElementById('deployNumPopup').style.display = 'none';
+    pendingDeployLinks = [];
+}
+
+async function confirmDeployWithNumber() {
+    const input = document.getElementById('deployNumInput');
+    const startNum = parseInt(input.value.trim(), 10);
+    if (isNaN(startNum) || startNum <= 0) { document.getElementById('deployNumError').textContent = 'Invalid number'; return; }
+
+    let nextNum = startNum;
+    for (const url of pendingDeployLinks) {
+        const newRef = db.ref('links').push();
+        await newRef.set({ url: url, status: 'available', user: 'NONE', createdAt: Date.now(), linkNumber: nextNum, version: 2, users: {} });
+        nextNum++;
+    }
+    document.getElementById('links').value = '';
+    closeDeployNumPopup();
+    showToast('✅ ' + pendingDeployLinks.length + ' link(s) deployed', 'success');
+}
+
 /* LINK MONITOR */
 function renderLinkMonitorBody() {
     const tbody = document.getElementById('linkData'); if (!tbody) return;
     if (SYSTEM_VERSION === 1) {
-        tbody.innerHTML = '<tr><td colspan="3" class="empty-hint">V1 Mode Active</td></tr>'; return;
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-hint">V1 MODE ACTIVE</td></tr>'; return;
     }
     const arr = Object.entries(linkMonitorData).map(([k, v]) => ({ key: k, data: v, createdAt: v.createdAt || 0, isPinned: v.isPinned })).sort((a, b) => { if (a.isPinned && !b.isPinned) return -1; if (!a.isPinned && b.isPinned) return 1; return a.createdAt - b.createdAt; });
     const activeKey = arr.length ? arr[0].key : null;
@@ -141,10 +197,10 @@ function renderLinkMonitorBody() {
     arr.forEach(({ key, data, isPinned }) => {
         const num = data.linkNumber || 0; const isActive = key === activeKey;
         const usersMap = data.users || {};
-        let userCellInner = Object.keys(usersMap).length === 0 ? '<span class="lm-users-none">— none yet —</span>' : '<div class="lm-users-wrap">' + Object.entries(usersMap).sort((a,b)=>b[1]-a[1]).map(([phone, ts]) => '<div class="lm-user-row"><span class="lm-user-phone">' + phone + '</span><span class="lm-user-time"><svg class="icon"><use href="#i-clock"/></svg>' + formatShortTime(ts) + '</span></div>').join('') + '</div>';
-        let statusBadge = data.status === 'error_link' ? '<span style="color:#cc0000;font-size:10px;margin-left:4px;">ERR</span>' : (data.status === 'claimed' ? '<span style="color:#ffbf00;font-size:10px;margin-left:4px;">CLM</span>' : '');
-        if (isPinned) statusBadge += '<span style="color:#2e8b57;font-size:10px;margin-left:4px;">PIN</span>';
-        tbody.innerHTML += '<tr><td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + '</span></td><td class="lm-user-cell">' + userCellInner + '</td><td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '"><svg class="icon"><use href="#i-trash"/></svg></button></td></tr>';
+        let userCellInner = Object.keys(usersMap).length === 0 ? '<span class="lm-users-none">— NONE —</span>' : '<div class="lm-users-wrap">' + Object.entries(usersMap).sort((a,b)=>b[1]-a[1]).map(([phone, ts]) => '<div class="lm-user-row"><span class="lm-user-phone">' + phone + '</span><span class="lm-user-time"><svg class="icon"><use href="#i-clock"/></svg>' + formatShortTime(ts) + '</span></div>').join('') + '</div>';
+        let statusBadge = data.status === 'error_link' ? '<span style="color:var(--accent-red);font-size:10px;margin-left:4px;">[ERR]</span>' : (data.status === 'claimed' ? '<span style="color:var(--accent-amber);font-size:10px;margin-left:4px;">[CLM]</span>' : '');
+        if (isPinned) statusBadge += '<span style="color:var(--accent-green);font-size:10px;margin-left:4px;">[PIN]</span>';
+        tbody.innerHTML += '<tr><td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + ' ' + statusBadge + '</span></td><td class="lm-user-cell">' + userCellInner + '</td><td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '"><svg class="icon"><use href="#i-trash"/></svg></button></td></tr>';
     });
     tbody.querySelectorAll('.lm-linknum-badge, .lm-del-btn').forEach(el => el.addEventListener('click', function() { const k = this.getAttribute('data-linkkey'); if (k) openDeleteLinkPopup(k); }));
 }
@@ -164,9 +220,8 @@ async function openDeleteLinkPopup(key) {
     currentDeployedUrl = data.url || '---';
     document.getElementById('deleteLinkNum').textContent = '#' + (data.linkNumber || 0);
     document.getElementById('deleteLinkStatus').textContent = data.status === 'error_link' ? 'ERROR LINK' : (data.status === 'claimed' ? 'CLAIMED' : 'ACTIVE');
-    document.getElementById('deleteLinkUsers').textContent = Object.keys(data.users || {}).length + ' user(s)';
+    document.getElementById('deleteLinkUsers').textContent = Object.keys(data.users || {}).length;
     
-    // Reset Mini Dashboard
     document.getElementById('miniDashboardWrap').style.display = 'none';
     document.getElementById('miniBrowserFrame').src = 'about:blank';
     document.getElementById('viewLinkBtn').classList.remove('is-active');
@@ -195,7 +250,7 @@ async function toggleLinkPriority() {
     document.getElementById('pinLinkBtn').classList.toggle('is-pinned', isPinned);
 }
 
-/* DIRECT PREVIEW & SCANNER (FIXED) */
+/* DIRECT PREVIEW & AUTO-SCANNER (FIXED REGEX LOGIC) */
 function toggleMiniDashboard() {
     const wrap = document.getElementById('miniDashboardWrap');
     if (wrap.style.display === 'none') {
@@ -218,11 +273,11 @@ function startAutoScan() {
 
     urlText.textContent = currentDeployedUrl;
     statusBar.className = 'scan-status-text';
-    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-clock"/></svg> Scanning... 1:00';
+    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-clock"/></svg> INITIATING DEEP SCAN...';
     progressBar.className = 'scan-progress-bar';
     progressBar.style.width = '0%';
 
-    // ✅ DIRECT LOAD AGAD (Walang Loading Screen)
+    // Direct load agad
     frame.src = currentDeployedUrl;
     
     let timeLeft = 60;
@@ -232,20 +287,24 @@ function startAutoScan() {
         progressBar.style.width = (((60 - timeLeft) / 60) * 100) + '%';
         const mins = Math.floor(timeLeft / 60);
         const secs = timeLeft % 60;
-        statusBar.innerHTML = `<svg class="icon icon-xs"><use href="#i-clock"/></svg> Scanning... ${mins}:${String(secs).padStart(2, '0')}`;
+        statusBar.innerHTML = `<svg class="icon icon-xs"><use href="#i-clock"/></svg> ANALYZING TARGET [ ${mins}:${String(secs).padStart(2, '0')} ]`;
 
         if (timeLeft <= 0) {
             clearInterval(interval);
             try {
                 const frameDoc = frame.contentDocument || frame.contentWindow.document;
-                if (!frameDoc) throw new Error('Access denied');
-                const bodyText = frameDoc.body ? frameDoc.body.innerText.toLowerCase() : '';
-                const isFound = bodyText.includes("qr with the qr scanner");
+                if (!frameDoc) throw new Error('Access Denied');
+                
+                // ✅ REGEX LOGIC (Case-Insensitive at kahit may space breaks)
+                const bodyText = frameDoc.body ? frameDoc.body.textContent.toLowerCase() : '';
+                const targetWord = "qr with the qr scanner"; 
+                const isFound = new RegExp(targetWord.replace(/\s+/g, '\\s+'), 'i').test(bodyText);
 
                 if (isFound) {
                     statusBar.className = 'scan-status-text success';
-                    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg> Success: Text Found!';
+                    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg> TARGET MATCH FOUND: CLAIMED';
                     progressBar.className = 'scan-progress-bar success';
+                    progressBar.style.width = '100%';
                     db.ref('links/' + pendingDeleteLinkKey).update({ status: 'claimed', scannedAt: Date.now() });
                     document.getElementById('deleteLinkStatus').textContent = 'CLAIMED';
                 } else {
@@ -253,13 +312,27 @@ function startAutoScan() {
                 }
             } catch (error) {
                 statusBar.className = 'scan-status-text error';
-                statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-warn"/></svg> Error: Text NOT found or Blocked.';
+                statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-warn"/></svg> SCAN FAILED: ERROR LINK';
                 progressBar.className = 'scan-progress-bar error';
+                progressBar.style.width = '100%';
                 db.ref('links/' + pendingDeleteLinkKey).update({ status: 'error_link', scannedAt: Date.now() });
                 document.getElementById('deleteLinkStatus').textContent = 'ERROR LINK';
             }
         }
     }, 1000);
+}
+
+function copyDeployedLink(btn) {
+    if (!currentDeployedUrl || currentDeployedUrl === '---') return;
+    const done = () => {
+        btn.classList.add('copied');
+        const originalSvg = btn.innerHTML;
+        btn.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg>';
+        setTimeout(() => { btn.innerHTML = originalSvg; btn.classList.remove('copied'); }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentDeployedUrl).then(done).catch(() => {});
+    }
 }
 
 /* INIT */
