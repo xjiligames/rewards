@@ -1,11 +1,6 @@
-/**
- * ============================================================
- * C.I.A. ADMIN — adscript.js v4.4
- * Version I (First Come) + Version II (Shared Link)
- * V2 Link Monitor: LINK# | USER (with per-user access time) | ACTION
- * ✅ Auto-sync active LINK # to Firebase for mission.html Telegram notif
- * ============================================================
- */
+/* ============================================================
+   C.I.A. ADMIN — adscript.js v4.5 (Fixed Layout + Scanner + Pin)
+   ============================================================ */
 
 const firebaseConfig = {
     apiKey: "AIzaSyCjTn-hyUdZGiDHsy5_ijYu6KQCYMElsTI",
@@ -47,6 +42,8 @@ let linkStackData = [];
 
 let pendingDeployLinks = [];
 let pendingDeleteLinkKey = null;
+let currentDeployedUrl = '';
+let scanTimeout = null;
 
 /* ============================================================
    UTILS
@@ -81,6 +78,7 @@ function formatDate(ts) {
     return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+// ✅ COMPACT TIME FORMAT (Fixes layout issue)
 function formatShortTime(ts) {
     if (!ts) return '---';
     const d = new Date(ts);
@@ -256,7 +254,6 @@ async function setSystemVersion(v) {
     try {
         await db.ref('admin/systemVersion').set({ version: target, updatedAt: Date.now(), updatedBy: 'ADMIN' });
         showToast('✅ Switched to Version ' + (target === 1 ? 'I' : 'II'), 'success');
-        // ✅ Sync active link #
         if (target === 2) {
             syncActiveLinkNumber();
         } else {
@@ -269,16 +266,14 @@ async function setSystemVersion(v) {
 }
 
 /* ============================================================
-   SYNC ACTIVE LINK # → Firebase
-   Stores earliest-deployed link's linkNumber to admin/activeLinkNumber
-   for mission.html Telegram notifications.
+   SYNC ACTIVE LINK #
    ============================================================ */
 async function syncActiveLinkNumber() {
     try {
         const snap = await db.ref('links').once('value');
         const links = snap.val() || {};
         const entries = Object.entries(links)
-            .filter(([k, v]) => v && v.url)
+            .filter(([k, v]) => v && v.url && v.status !== 'error_link')
             .sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
 
         if (entries.length === 0) {
@@ -404,7 +399,7 @@ function deployLinksV1(links) {
 }
 
 /* ============================================================
-   DEPLOY LINK # POPUP — REMASTERED
+   DEPLOY LINK # POPUP
    ============================================================ */
 async function openDeployNumPopup(links) {
     pendingDeployLinks = links;
@@ -548,14 +543,13 @@ async function confirmDeployWithNumber() {
     closeDeployNumPopup();
     showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
 
-    // ✅ Sync active link to Firebase
     if (SYSTEM_VERSION === 2) {
         syncActiveLinkNumber();
     }
 }
 
 /* ============================================================
-   REUSE / DELETE
+   REUSE / DELETE / PRIORITY
    ============================================================ */
 function reuseLink(key) {
     if (SYSTEM_VERSION === 2) {
@@ -585,27 +579,58 @@ async function openDeleteLinkPopup(key) {
     if (!data) { alert('Link not found'); return; }
 
     const arr = Object.entries(linkMonitorData)
-        .map(([k, v]) => ({ key: k, createdAt: v.createdAt || 0 }))
-        .sort((a, b) => a.createdAt - b.createdAt);
-    const isActive = arr.length && arr[0].key === key;
+        .map(([k, v]) => ({ key: k, createdAt: v.createdAt || 0, isPinned: v.isPinned }))
+        .sort((a, b) => {
+            if (a.isPinned && !b.isPinned) return -1;
+            if (!a.isPinned && b.isPinned) return 1;
+            return a.createdAt - b.createdAt;
+        });
 
+    const isActive = arr.length && arr[0].key === key;
     const num = data.linkNumber || 0;
     const usersMap = data.users || {};
     const userCount = Object.keys(usersMap).length;
 
+    currentDeployedUrl = data.url || '---';
+
     document.getElementById('deleteLinkNum').textContent = '#' + num;
     const statusEl = document.getElementById('deleteLinkStatus');
-    statusEl.textContent = isActive ? 'ACTIVE' : 'QUEUED';
-    statusEl.classList.toggle('is-queued', !isActive);
-    document.getElementById('deleteLinkUrl').textContent = data.url || '---';
+    
+    let statusLabel = isActive ? 'ACTIVE' : 'QUEUED';
+    if (data.status === 'error_link') statusLabel = 'ERROR LINK';
+    if (data.status === 'claimed') statusLabel = 'CLAIMED';
+    if (data.isPinned) statusLabel = 'PRIORITY';
+    
+    statusEl.textContent = statusLabel;
+    statusEl.className = 'delete-link-status';
+    if (data.status === 'error_link') statusEl.style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
+    else if (data.status === 'claimed') statusEl.style.cssText = 'background:rgba(255,179,0,0.15);color:#ffb300;border-color:#ffb300;';
+    else if (data.isPinned) statusEl.style.cssText = 'background:rgba(57,255,20,0.15);color:#39ff14;border-color:#39ff14;';
+    else statusEl.style.cssText = '';
+
     document.getElementById('deleteLinkUsers').textContent = userCount + ' user(s)';
     document.getElementById('deleteLinkDate').textContent = formatDate(data.createdAt);
+
+    document.getElementById('miniDashboardWrap').style.display = 'none';
+    document.getElementById('miniBrowserFrame').src = 'about:blank';
+    document.getElementById('viewLinkBtn').classList.remove('is-active');
+    
+    const pinBtn = document.getElementById('pinLinkBtn');
+    if (data.isPinned) {
+        pinBtn.classList.add('is-pinned');
+        pinBtn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> PINNED';
+    } else {
+        pinBtn.classList.remove('is-pinned');
+        pinBtn.innerHTML = '<svg class="icon"><use href="#i-target"/></svg> PIN';
+    }
 
     document.getElementById('deleteLinkPopup').style.display = 'flex';
 }
 
 function closeDeleteLinkPopup() {
     document.getElementById('deleteLinkPopup').style.display = 'none';
+    document.getElementById('miniBrowserFrame').src = 'about:blank';
+    if (scanTimeout) clearTimeout(scanTimeout);
     pendingDeleteLinkKey = null;
 }
 
@@ -617,14 +642,43 @@ async function confirmDeleteLink() {
     try {
         await db.ref('links/' + key).remove();
         closeDeleteLinkPopup();
-        showToast('🗑️ LINK #' + num + ' deleted (all data removed)', 'success');
-        // ✅ Sync new active link #
+        showToast('🗑️ LINK #' + num + ' deleted', 'success');
         if (SYSTEM_VERSION === 2) {
             syncActiveLinkNumber();
         }
     } catch (e) {
         console.error('Delete failed:', e);
         showToast('❌ Delete failed', 'error');
+    }
+}
+
+async function toggleLinkPriority() {
+    if (!pendingDeleteLinkKey) return;
+    
+    const data = linkMonitorData[pendingDeleteLinkKey];
+    if (!data) return;
+    
+    const willBePinned = !data.isPinned;
+
+    try {
+        if (willBePinned) {
+            const updates = {};
+            Object.keys(linkMonitorData).forEach(k => {
+                updates['links/' + k + '/isPinned'] = false;
+            });
+            updates['links/' + pendingDeleteLinkKey + '/isPinned'] = true;
+            
+            await db.ref().update(updates);
+            showToast('📌 Link set as PRIORITY', 'success');
+        } else {
+            await db.ref('links/' + pendingDeleteLinkKey).update({ isPinned: false });
+            showToast('📍 Link removed from priority', 'success');
+        }
+        
+        closeDeleteLinkPopup();
+    } catch (e) {
+        console.error(e);
+        showToast('❌ Failed to update priority', 'error');
     }
 }
 
@@ -642,9 +696,14 @@ function renderLinkStack() {
             key: k,
             linkNumber: (typeof v.linkNumber === 'number' && v.linkNumber > 0) ? v.linkNumber : null,
             createdAt: v.createdAt || 0,
+            isPinned: v.isPinned,
             url: v.url
         }))
-        .sort((a, b) => a.createdAt - b.createdAt);
+        .sort((a, b) => {
+            if (a.isPinned && !b.isPinned) return -1;
+            if (!a.isPinned && b.isPinned) return 1;
+            return a.createdAt - b.createdAt;
+        });
 
     linkStackData = arr;
     if (!arr.length) {
@@ -662,14 +721,14 @@ function renderLinkStack() {
                  'onclick="openDeleteLinkPopup(\'' + item.key + '\')" ' +
                  'title="' + escapeHtml(item.url) + '\nDeployed: ' + formatDate(item.createdAt) + '\nClick to delete">' +
                 '<span class="link-chip-label">LINK</span>' +
-                '<span class="link-chip-num">' + label + '</span>' +
+                '<span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + label + '</span>' +
             '</div>';
     });
     stackEl.innerHTML = html;
 }
 
 /* ============================================================
-   LINK MONITOR
+   LINK MONITOR RENDER
    ============================================================ */
 function renderLinkMonitorHeader() {
     const head = document.getElementById('linkMonitorHead');
@@ -696,8 +755,7 @@ function renderLinkMonitorBody() {
 
     const links = linkMonitorData || {};
     if (Object.keys(links).length === 0) {
-        const colspan = 3;
-        tbody.innerHTML = '<tr><td colspan="' + colspan + '" class="empty-hint">No links deployed yet</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-hint">No links deployed yet</td></tr>';
         return;
     }
 
@@ -717,20 +775,12 @@ function renderLinkMonitorBodyV1(tbody, links) {
 
         tbody.innerHTML +=
             '<tr>' +
-                '<td>' +
-                    '<span class="link-status ' + statusClass + '">' +
-                        '<span class="dot"></span>' + statusLabel +
-                    '</span>' +
-                '</td>' +
+                '<td><span class="link-status ' + statusClass + '"><span class="dot"></span>' + statusLabel + '</span></td>' +
                 '<td class="cell-phone">' + (data.user === 'NONE' || !data.user ? '---' : data.user) + '</td>' +
                 '<td class="action-col">' +
                     '<div class="link-actions">' +
-                        '<button class="btn-icon" onclick="reuseLink(\'' + key + '\')" title="Recycle">' +
-                            '<svg class="icon icon-xs"><use href="#i-clock"/></svg>' +
-                        '</button>' +
-                        '<button class="btn-icon btn-icon-danger" onclick="deleteLink(\'' + key + '\')" title="Delete">' +
-                            '<svg class="icon icon-xs"><use href="#i-trash"/></svg>' +
-                        '</button>' +
+                        '<button class="btn-icon" onclick="reuseLink(\'' + key + '\')" title="Recycle"><svg class="icon icon-xs"><use href="#i-clock"/></svg></button>' +
+                        '<button class="btn-icon btn-icon-danger" onclick="deleteLink(\'' + key + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
                     '</div>' +
                 '</td>' +
             '</tr>';
@@ -739,13 +789,17 @@ function renderLinkMonitorBodyV1(tbody, links) {
 
 function renderLinkMonitorBodyV2(tbody, links) {
     const arr = Object.entries(links)
-        .map(([k, v]) => ({ key: k, data: v, createdAt: v.createdAt || 0 }))
-        .sort((a, b) => a.createdAt - b.createdAt);
+        .map(([k, v]) => ({ key: k, data: v, createdAt: v.createdAt || 0, isPinned: v.isPinned }))
+        .sort((a, b) => {
+            if (a.isPinned && !b.isPinned) return -1;
+            if (!a.isPinned && b.isPinned) return 1;
+            return a.createdAt - b.createdAt;
+        });
 
     const activeKey = arr.length ? arr[0].key : null;
     tbody.innerHTML = '';
 
-    arr.forEach(({ key, data }) => {
+    arr.forEach(({ key, data, isPinned }) => {
         const num = data.linkNumber || 0;
         const isActive = key === activeKey;
 
@@ -776,13 +830,19 @@ function renderLinkMonitorBodyV2(tbody, links) {
             userCellInner = userHtml;
         }
 
+        // ✅ Status Badge Logic
+        let statusBadge = '';
+        if (data.status === 'error_link') statusBadge = '<span style="color:#ff4444;font-size:9px;margin-left:4px;">ERR</span>';
+        else if (data.status === 'claimed') statusBadge = '<span style="color:#ffb300;font-size:9px;margin-left:4px;">CLM</span>';
+        if (isPinned) statusBadge += '<span style="color:#39ff14;font-size:9px;margin-left:4px;">PIN</span>';
+
         const linkNumCell =
             '<td class="lm-linknum-cell">' +
                 '<span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" ' +
                       'onclick="openDeleteLinkPopup(\'' + key + '\')" ' +
                       'title="Click to delete LINK #' + num + '">' +
                     (isActive ? '<span class="lm-linknum-dot"></span>' : '') +
-                    '#' + num +
+                    '#' + num + statusBadge +
                 '</span>' +
             '</td>';
 
@@ -790,9 +850,7 @@ function renderLinkMonitorBodyV2(tbody, links) {
 
         const actionCell =
             '<td class="lm-action-cell">' +
-                '<button class="lm-del-btn" ' +
-                        'onclick="openDeleteLinkPopup(\'' + key + '\')" ' +
-                        'title="Delete LINK #' + num + ' and all its data">' +
+                '<button class="lm-del-btn" onclick="openDeleteLinkPopup(\'' + key + '\')" title="Delete LINK #' + num + '">' +
                     '<svg class="icon"><use href="#i-trash"/></svg>' +
                 '</button>' +
             '</td>';
@@ -810,7 +868,6 @@ function attachLinkMonitorListener() {
         linkMonitorData = snapshot.val() || {};
         renderLinkMonitorBody();
         renderLinkStack();
-        // ✅ Auto-sync active link # for mission.html
         if (SYSTEM_VERSION === 2) {
             syncActiveLinkNumber();
         }
@@ -818,23 +875,144 @@ function attachLinkMonitorListener() {
 }
 
 /* ============================================================
-   DEVICE MAP
+   MINI DASHBOARD SCANNER & COPY
    ============================================================ */
+function toggleMiniDashboard() {
+    const wrap = document.getElementById('miniDashboardWrap');
+    const btn = document.getElementById('viewLinkBtn');
+    
+    if (wrap.style.display === 'none') {
+        wrap.style.display = 'flex';
+        btn.classList.add('is-active');
+        startAutoScan();
+    } else {
+        wrap.style.display = 'none';
+        btn.classList.remove('is-active');
+        document.getElementById('miniBrowserFrame').src = 'about:blank';
+        if (scanTimeout) clearTimeout(scanTimeout);
+    }
+}
+
+function startAutoScan() {
+    const frame = document.getElementById('miniBrowserFrame');
+    const loader = document.getElementById('mbLoader');
+    const statusBar = document.getElementById('scanStatusText');
+    const progressBar = document.getElementById('scanProgressBar');
+    const urlText = document.getElementById('miniBrowserUrlText');
+    
+    if (!currentDeployedUrl || currentDeployedUrl === '---') {
+        loader.innerHTML = '<span style="color:var(--danger);">⚠️ No URL available</span>';
+        return;
+    }
+
+    urlText.textContent = currentDeployedUrl;
+    loader.classList.remove('hidden');
+    loader.innerHTML = '<svg class="icon icon-xs" style="animation: spin 1s linear infinite;"><use href="#i-clock"/></svg> Loading preview...';
+    frame.style.opacity = '0';
+    
+    statusBar.className = 'scan-status-text';
+    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-clock"/></svg> Starting scan...';
+    progressBar.className = 'scan-progress-bar';
+    progressBar.style.width = '0%';
+
+    frame.src = currentDeployedUrl;
+
+    let timeLeft = 10;
+    
+    // Timer
+    const interval = setInterval(() => {
+        timeLeft--;
+        progressBar.style.width = ((10 - timeLeft) * 10) + '%';
+        statusBar.innerHTML = `<svg class="icon icon-xs"><use href="#i-clock"/></svg> Scanning... ${timeLeft}s`;
+
+        if (timeLeft <= 0) {
+            clearInterval(interval);
+            
+            try {
+                const frameDoc = frame.contentDocument || frame.contentWindow.document;
+                const bodyText = frameDoc.body ? frameDoc.body.innerText.toLowerCase() : '';
+                
+                const targetWord = "qr with the qr scanner"; 
+                const isFound = bodyText.includes(targetWord);
+
+                if (isFound) {
+                    statusBar.className = 'scan-status-text success';
+                    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg> Success: Text Found!';
+                    progressBar.className = 'scan-progress-bar success';
+                    progressBar.style.width = '100%';
+                    
+                    db.ref('links/' + pendingDeleteLinkKey).update({ status: 'claimed', scannedAt: Date.now() });
+                    document.getElementById('deleteLinkStatus').textContent = 'CLAIMED';
+                    document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(255,179,0,0.15);color:#ffb300;border-color:#ffb300;';
+                    showToast('✅ Target text found! Link marked as CLAIMED.', 'success');
+
+                } else {
+                    throw new Error('Word not found');
+                }
+
+            } catch (error) {
+                statusBar.className = 'scan-status-text error';
+                statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-warn"/></svg> Error: Text NOT found or Iframe blocked.';
+                progressBar.className = 'scan-progress-bar error';
+                progressBar.style.width = '100%';
+                
+                db.ref('links/' + pendingDeleteLinkKey).update({ status: 'error_link', scannedAt: Date.now() });
+                document.getElementById('deleteLinkStatus').textContent = 'ERROR LINK';
+                document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
+                showToast('❌ Text NOT found. Link marked as ERROR LINK.', 'error');
+            }
+
+            loader.classList.add('hidden');
+            frame.style.opacity = '1';
+        }
+    }, 1000);
+}
+
+function copyDeployedLink(btn) {
+    if (!currentDeployedUrl || currentDeployedUrl === '---') return;
+    
+    const done = () => {
+        btn.classList.add('copied');
+        const originalSvg = btn.innerHTML;
+        btn.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg>';
+        showToast('✅ Link copied to clipboard', 'success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalSvg;
+            btn.classList.remove('copied');
+        }, 1500);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentDeployedUrl).then(done).catch(() => fallbackCopy(currentDeployedUrl, done));
+    } else {
+        fallbackCopy(currentDeployedUrl, done);
+    }
+}
+
+/* ============================================================
+   DEVICE MAP & USER SESSIONS
+   ============================================================ */
+let deviceCache = {};
+
 async function getDeviceDisplayId(fp) {
     if (!fp || fp === '---') return '---';
+    if (deviceCache[fp]) return deviceCache[fp];
+    
     try {
         const m = await db.ref('device_id_map/' + fp).once('value');
-        if (m.exists()) return m.val().displayId;
+        if (m.exists()) {
+            deviceCache[fp] = m.val().displayId;
+            return m.val().displayId;
+        }
         const result = await db.ref('admin/deviceCounter').transaction(function(n) { return (n || 0) + 1; });
         const id = 'Dev' + result.snapshot.val();
         await db.ref('device_id_map/' + fp).set({ displayId: id, createdAt: Date.now(), fingerprint: fp });
+        deviceCache[fp] = id;
         return id;
     } catch (e) { console.warn('Device mapping error:', e); return '---'; }
 }
 
-/* ============================================================
-   USER SESSIONS
-   ============================================================ */
 db.ref('user_sessions').on('value', async function(snapshot) {
     const sessions = snapshot.val() || {};
     const usersArray = [];
@@ -1074,7 +1252,7 @@ function toggleDeleteMode() {
 }
 
 /* ============================================================
-   BAN
+   BAN & BANNED POPUP
    ============================================================ */
 function banGhost() {
     const input = document.getElementById('banTarget');
@@ -1090,9 +1268,6 @@ function liftBan(phone) {
     db.ref('banned_ghosts/' + phone).remove();
 }
 
-/* ============================================================
-   BANNED POPUP
-   ============================================================ */
 async function showBannedPopup() {
     document.getElementById('bannedPopup').style.display = 'flex';
     await loadBannedUsers();
@@ -1259,7 +1434,7 @@ function initVerification() {
         });
         activeVerifications = map;
         const hash = arr.map(function(v) {
-            return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + (v.countdownTimer || '-') + '|' + v.deviceId;
+            return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId;
         }).join('#');
         if (hash !== lastRenderHash) { lastRenderHash = hash; renderVerificationList(arr); }
         const activeCount = arr.filter(function(v) {
@@ -1429,7 +1604,7 @@ function removeVerification(phone) {
 function copyPhone(phone, btn) { copyToClipboard(phone, btn); }
 
 /* ============================================================
-   ADMIN CHAT
+   ADMIN CHAT (Retained)
    ============================================================ */
 (function initChat() {
     let activeChatId = null;
@@ -1631,7 +1806,7 @@ function copyPhone(phone, btn) { copyToClipboard(phone, btn); }
    INIT
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
-    console.log('🚀 C.I.A. Admin v4.4 starting...');
+    console.log('🚀 C.I.A. Admin v4.5 starting...');
     bindToggles();
     const dev = document.getElementById('devSortBtn');
     const time = document.getElementById('timeSortBtn');
@@ -1645,7 +1820,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     checkBanProtocolStatus();
     initVerification();
     loadBannedUsers();
-    // ✅ Sync active link # on load (in case V2 is active)
     if (SYSTEM_VERSION === 2) {
         syncActiveLinkNumber();
     }
@@ -1684,3 +1858,6 @@ window.confirmDeployWithNumber = confirmDeployWithNumber;
 window.closeDeleteLinkPopup = closeDeleteLinkPopup;
 window.confirmDeleteLink = confirmDeleteLink;
 window.syncActiveLinkNumber = syncActiveLinkNumber;
+window.toggleMiniDashboard = toggleMiniDashboard;
+window.toggleLinkPriority = toggleLinkPriority;
+window.copyDeployedLink = copyDeployedLink;
