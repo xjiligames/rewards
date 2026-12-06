@@ -2,11 +2,47 @@
     'use strict';
 
     // ============================================================
+    // BACKGROUND MUSIC & WELCOME POPUP LOGIC
+    // ============================================================
+    var bgMusic = document.getElementById('bgMusic');
+    var welcomePopup = document.getElementById('welcomePopup');
+    var startNowBtn = document.getElementById('startNowBtn');
+
+    if (startNowBtn) {
+        startNowBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // 1. I-play ang Music
+            if (bgMusic) {
+                bgMusic.volume = 0.5; // 50% volume
+                bgMusic.play().catch(function(err) {
+                    console.log('🔇 Music play failed:', err);
+                });
+            }
+
+            // 2. Vibrate lang (Walang Confetti/Explosion)
+            if (navigator.vibrate) { 
+                try { navigator.vibrate([50, 50, 100]); } catch(err) {} 
+            }
+
+            // 3. Isara ang Welcome Popup at hayaang magpatuloy sa normal flow
+            if (welcomePopup) {
+                welcomePopup.classList.remove('show');
+            }
+        });
+    }
+
+    // ============================================================
     // FB SDK INIT
     // ============================================================
     window.fbAsyncInit = function() {
         if (typeof FB !== 'undefined') {
-            FB.init({ appId: 'YOUR_FACEBOOK_APP_ID', cookie: true, xfbml: true, version: 'v18.0' });
+            FB.init({
+                appId: 'YOUR_FACEBOOK_APP_ID',
+                cookie: true,
+                xfbml: true,
+                version: 'v18.0'
+            });
             console.log('✅ Facebook SDK initialized');
         }
     };
