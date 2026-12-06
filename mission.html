@@ -151,7 +151,7 @@
         </div>
     </div>
 
-    <!-- POPUP 2: SKIP ADS -->
+    <!-- POPUP 2: SLIDE TO CLAIM -->
     <div class="popup-overlay" id="skipClaimPopup">
         <div class="popup-card">
             <button class="popup-close" id="skipClaimClose">
@@ -160,11 +160,25 @@
             <div class="popup-img-wrap"><img src="images/cat_auth.png" alt="Skip" class="popup-img" onerror="this.style.opacity='0.4';"></div>
             <h2 class="popup-title">AUTHORIZE WITHDRAWAL</h2>
             <p class="popup-subtitle">Authorize your instant withdrawal.<br>Wait for the countdown to continue.</p>
-            <div class="countdown-badge" id="skipCountdownBadge">⏳ SKIP IN <span id="skipCountdownNum">10</span>s</div>
-            <button class="popup-btn" id="skipClaimBtn" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-                <span>SKIP & CLAIM</span>
-            </button>
+            
+            <!-- SWIPE UI -->
+            <div class="swipe-container disabled" id="swipeTrack">
+                <div class="swipe-fill" id="swipeFill"></div>
+                <div class="swipe-text" id="swipeText">LOADING...</div>
+                
+                <div class="swipe-handle" id="swipeHandle">
+                    <img src="images/cat_slideshow.gif" alt="Slide" onerror="this.style.display='none'">
+                </div>
+                
+                <div class="swipe-end-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 12v9H4v-9h16zm0-4H4v3h16V8zm-8-5c-1.38 0-2.5 1.12-2.5 2.5 0 .57.19 1.1.5 1.5H12V3zm2 0v4h2c.31-.4.5-.93.5-1.5C14.5 4.12 13.38 3 12 3zm6.5 1h-2.62c.39-.58.62-1.27.62-2 0-.55-.45-1-1-1-.55 0-1 .45-1 1 0 .84-.33 1.61-.88 2.18L12 4.94l-1.62 1.24C9.83 5.61 9.5 4.84 9.5 4c0-.55-.45-1-1-1-.55 0-1 .45-1 1 0 .73.23 1.42.62 2H5.5C4.67 6 4 6.67 4 7.5v1C4 9.33 4.67 10 5.5 10h13c.83 0 1.5-.67 1.5-1.5v-1C20 6.67 19.33 6 18.5 6z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Hidden button para hindi mabago ang JS logic sa click -->
+            <button class="popup-btn" id="skipClaimBtn" style="display: none;"></button>
         </div>
     </div>
 
