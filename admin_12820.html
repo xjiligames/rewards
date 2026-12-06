@@ -73,112 +73,65 @@
 
     <section class="card">
         <div class="card-header">
-            <h3>
-                <svg class="icon"><use href="#i-rocket"/></svg>
-                Deploy Links &amp; Firewall
-            </h3>
+            <h3><svg class="icon"><use href="#i-rocket"/></svg> Deploy Links &amp; Firewall</h3>
         </div>
         <div class="card-body">
-
-            <!-- VERSION SELECTOR -->
             <div class="form-group">
-                <label class="form-label">
-                    <svg class="icon icon-xs"><use href="#i-target"/></svg>
-                    System Version
-                </label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-target"/></svg> System Version</label>
                 <div class="version-selector">
                     <button type="button" class="version-btn" id="versionBtn1" onclick="setSystemVersion(1)">
-                        <span class="version-num">I</span>
-                        <span class="version-label">FIRST COME</span>
+                        <span class="version-num">I</span><span class="version-label">FIRST COME</span>
                     </button>
                     <button type="button" class="version-btn" id="versionBtn2" onclick="setSystemVersion(2)">
-                        <span class="version-num">II</span>
-                        <span class="version-label">SHARED</span>
+                        <span class="version-num">II</span><span class="version-label">SHARED</span>
                     </button>
                 </div>
-                <div class="status-msg" id="versionStatusMsg">
-                    ⚙️ Version I — First-come, first-served (current)
-                </div>
+                <div class="status-msg" id="versionStatusMsg">⚙️ Version I — First-come, first-served (current)</div>
             </div>
-
             <div class="divider"></div>
-
             <div class="form-group">
-                <label class="form-label">
-                    <svg class="icon icon-xs"><use href="#i-link"/></svg>
-                    Deploy Payout Links
-                </label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-link"/></svg> Deploy Payout Links</label>
                 <textarea id="links" rows="3" placeholder="Paste links (one per line)..."></textarea>
-                <button class="btn" onclick="deploy()">
-                    <svg class="icon icon-xs"><use href="#i-rocket"/></svg>
-                    DEPLOY NOW
-                </button>
+                <button class="btn" onclick="deploy()"><svg class="icon icon-xs"><use href="#i-rocket"/></svg> DEPLOY NOW</button>
             </div>
             <div class="divider"></div>
             <div class="form-group">
-                <label class="form-label">
-                    <svg class="icon icon-xs"><use href="#i-shield"/></svg>
-                    Global Firewall Control
-                </label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-shield"/></svg> Global Firewall Control</label>
                 <button id="firewallToggleBtn" class="firewall-btn firewall-off" onclick="toggleFirewall()">
-                    <svg class="icon icon-xs"><use href="#i-moon"/></svg>
-                    <span>FIREWALL OFF</span>
+                    <svg class="icon icon-xs"><use href="#i-moon"/></svg><span>FIREWALL OFF</span>
                 </button>
-                <div id="firewallStatusMsg" class="status-msg">
-                    🌙 Night mode — normal claiming
-                </div>
+                <div id="firewallStatusMsg" class="status-msg">🌙 Night mode — normal claiming</div>
             </div>
         </div>
     </section>
 
     <section class="card verification-panel">
         <div class="card-header">
-            <h3>
-                <svg class="icon"><use href="#i-target"/></svg>
-                System Verification
-                <span class="count-badge" id="verificationCount">0</span>
-            </h3>
+            <h3><svg class="icon"><use href="#i-target"/></svg> System Verification <span class="count-badge" id="verificationCount">0</span></h3>
         </div>
         <div class="card-body">
-
-            <!-- VERSION II LINK STACK -->
             <div class="link-stack-section" id="linkStackSection" style="display:none;">
                 <div class="link-stack-head">
-                    <span class="link-stack-title">
-                        <svg class="icon icon-xs"><use href="#i-folder"/></svg>
-                        Deployed Link Stack
-                    </span>
+                    <span class="link-stack-title"><svg class="icon icon-xs"><use href="#i-folder"/></svg> Deployed Link Stack</span>
                     <span class="link-stack-hint">Click a # to delete</span>
                 </div>
-                <div class="link-stack" id="linkStack">
-                    <div class="empty-hint">No links deployed yet</div>
-                </div>
+                <div class="link-stack" id="linkStack"><div class="empty-hint">No links deployed yet</div></div>
                 <div class="divider"></div>
             </div>
-
             <div class="verification-list" id="verificationList">
-                <div class="verification-empty">
-                    <svg class="icon icon-lg"><use href="#i-target"/></svg>
-                    <p>No active verifications</p>
-                </div>
+                <div class="verification-empty"><svg class="icon icon-lg"><use href="#i-target"/></svg><p>No active verifications</p></div>
             </div>
         </div>
     </section>
 
-    <!-- LINK MONITOR -->
     <section class="card">
         <div class="card-header">
-            <h3>
-                <svg class="icon"><use href="#i-satellite"/></svg>
-                Link Monitor
-            </h3>
+            <h3><svg class="icon"><use href="#i-satellite"/></svg> Link Monitor</h3>
         </div>
         <div class="card-body">
             <div class="table-wrap">
                 <table id="linkMonitorTable">
-                    <thead>
-                        <tr id="linkMonitorHead"></tr>
-                    </thead>
+                    <thead><tr id="linkMonitorHead"></tr></thead>
                     <tbody id="linkData"></tbody>
                 </table>
             </div>
@@ -187,53 +140,28 @@
 
     <section class="card user-logs-card">
         <div class="card-header clickable" id="userLogsHeader" role="button" tabindex="0" aria-expanded="true">
-            <h3>
-                <svg class="icon"><use href="#i-users"/></svg>
-                User Logs
-                <span class="count-badge" id="activeUsersBadge">0</span>
-            </h3>
+            <h3><svg class="icon"><use href="#i-users"/></svg> User Logs <span class="count-badge" id="activeUsersBadge">0</span></h3>
             <svg class="icon collapse-arrow"><use href="#i-chevron"/></svg>
         </div>
-
         <div class="card-body collapse-body is-open" id="userLogsBody">
             <div class="toolbar">
-                <button id="devSortBtn" class="btn-icon" title="Sort by Device">
-                    <svg class="icon"><use href="#i-device"/></svg>
-                </button>
-                <button id="timeSortBtn" class="btn-icon is-active" title="Sort by Time">
-                    <svg class="icon"><use href="#i-clock"/></svg>
-                </button>
-                <button id="deleteModeBtn" class="btn-icon" title="Delete Mode">
-                    <svg class="icon"><use href="#i-trash"/></svg>
-                </button>
+                <button id="devSortBtn" class="btn-icon" title="Sort by Device"><svg class="icon"><use href="#i-device"/></svg></button>
+                <button id="timeSortBtn" class="btn-icon is-active" title="Sort by Time"><svg class="icon"><use href="#i-clock"/></svg></button>
+                <button id="deleteModeBtn" class="btn-icon" title="Delete Mode"><svg class="icon"><use href="#i-trash"/></svg></button>
             </div>
-
             <div id="bulkDeleteBar" class="bulk-bar" style="display:none;">
                 <span><strong id="selectedCount">0</strong> selected</span>
                 <div class="bulk-actions">
-                    <button class="btn btn-danger btn-sm" onclick="confirmBulkDelete()">
-                        <svg class="icon icon-xs"><use href="#i-trash"/></svg>
-                        DELETE
-                    </button>
-                    <button class="btn btn-ghost btn-sm" onclick="cancelBulkDelete()">
-                        <svg class="icon icon-xs"><use href="#i-x"/></svg>
-                        CANCEL
-                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="confirmBulkDelete()"><svg class="icon icon-xs"><use href="#i-trash"/></svg> DELETE</button>
+                    <button class="btn btn-ghost btn-sm" onclick="cancelBulkDelete()"><svg class="icon icon-xs"><use href="#i-x"/></svg> CANCEL</button>
                 </div>
             </div>
-
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th class="checkbox-col" id="selectAllTh" style="display:none;">
-                                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
-                            </th>
-                            <th>PHONE</th>
-                            <th>BALANCE</th>
-                            <th>DEV#</th>
-                            <th>LAST SEEN</th>
-                            <th class="action-col">ACTIONS</th>
+                            <th class="checkbox-col" id="selectAllTh" style="display:none;"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()"></th>
+                            <th>PHONE</th><th>BALANCE</th><th>DEV#</th><th>LAST SEEN</th><th class="action-col">ACTIONS</th>
                         </tr>
                     </thead>
                     <tbody id="ghostData"></tbody>
@@ -245,56 +173,37 @@
     <section class="card ban-card">
         <div class="card-header card-header-toggle">
             <div class="clickable-header" id="banHeader" role="button" tabindex="0" aria-expanded="true">
-                <h3>
-                    <svg class="icon"><use href="#i-ban"/></svg>
-                    Ban Protocol
-                    <span class="count-badge count-badge-danger" id="bannedBadge">0</span>
-                </h3>
+                <h3><svg class="icon"><use href="#i-ban"/></svg> Ban Protocol <span class="count-badge count-badge-danger" id="bannedBadge">0</span></h3>
                 <svg class="icon collapse-arrow"><use href="#i-chevron"/></svg>
             </div>
-
             <label class="toggle toggle-danger" for="banToggle" onclick="event.stopPropagation()">
                 <input type="checkbox" id="banToggle">
                 <span class="toggle-track"><span class="toggle-thumb"></span></span>
                 <span class="toggle-text">OFF</span>
             </label>
         </div>
-
         <div class="card-body collapse-body is-open" id="banBody">
             <div class="ban-status-banner is-off" id="banStatusBanner">
-                <svg class="icon icon-xs"><use href="#i-info"/></svg>
-                <span id="banStatusText">Ban system is DISABLED — banned users can access pages.</span>
+                <svg class="icon icon-xs"><use href="#i-info"/></svg><span id="banStatusText">Ban system is DISABLED — banned users can access pages.</span>
             </div>
-
             <div class="form-group">
-                <label class="form-label">
-                    <svg class="icon icon-xs"><use href="#i-device"/></svg>
-                    Phone Number to Ban
-                </label>
+                <label class="form-label"><svg class="icon icon-xs"><use href="#i-device"/></svg> Phone Number to Ban</label>
                 <input type="text" id="banTarget" placeholder="09XXXXXXXXX" autocomplete="off">
-                <button class="btn btn-danger" onclick="banGhost()">
-                    <svg class="icon icon-xs"><use href="#i-skull"/></svg>
-                    EXECUTE BAN
-                </button>
+                <button class="btn btn-danger" onclick="banGhost()"><svg class="icon icon-xs"><use href="#i-skull"/></svg> EXECUTE BAN</button>
             </div>
-
             <div class="divider"></div>
-
             <div class="banned-section">
                 <div class="banned-section-header">
                     <span>Banned Users</span>
                     <button class="btn-link" onclick="showBannedPopup()">View All</button>
                 </div>
-                <div class="banned-preview" id="bannedPreview">
-                    <div class="empty-hint">No banned users yet</div>
-                </div>
+                <div class="banned-preview" id="bannedPreview"><div class="empty-hint">No banned users yet</div></div>
             </div>
         </div>
     </section>
 
     <footer class="admin-footer">
-        <svg class="icon icon-xs"><use href="#i-shield"/></svg>
-        C.I.A. ADMIN v4.4 — Version I & II
+        <svg class="icon icon-xs"><use href="#i-shield"/></svg> C.I.A. ADMIN v4.5 — Version I & II
     </footer>
 
 </div>
@@ -415,5 +324,6 @@
 </div>
 
 <script src="js/adscript.js"></script>
+
 </body>
 </html>
