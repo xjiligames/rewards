@@ -1,5 +1,5 @@
 /* ============================================================
-   C.I.A. ADMIN — adscript.js v4.8 (Direct Preview)
+   C.I.A. ADMIN — adscript.js v4.9 (Fixed Link # Monitor)
    ============================================================ */
 
 const firebaseConfig = {
@@ -29,8 +29,6 @@ let linkMonitorListener = null;
 let pendingDeleteLinkKey = null;
 let pendingDeployLinks = [];
 let currentDeployedUrl = '';
-let scanTimeout = null;
-let scanInterval = null;
 let deviceCache = {};
 
 /* UTILS */
@@ -48,6 +46,12 @@ function formatDate(ts) {
     if (!ts) return '---';
     const d = new Date(ts);
     return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
 }
 function showToast(message, type) {
     const old = document.getElementById('toast');
@@ -101,7 +105,7 @@ async function checkGlobalFirewallStatus() {
     } catch (e) {}
 }
 
-/* SYSTEM VERSION & LINKS */
+/* SYSTEM VERSION */
 async function checkSystemVersion() {
     try {
         const snap = await db.ref('admin/systemVersion').once('value');
@@ -111,21 +115,28 @@ async function checkSystemVersion() {
     } catch (e) { SYSTEM_VERSION = 1; }
     applyVersionUI();
 }
+
 function applyVersionUI() {
     const b1 = document.getElementById('versionBtn1'), b2 = document.getElementById('versionBtn2');
     if (b1) b1.classList.toggle('is-active', SYSTEM_VERSION === 1);
     if (b2) b2.classList.toggle('is-active', SYSTEM_VERSION === 2);
+    
     const msg = document.getElementById('versionStatusMsg');
     if (msg) msg.textContent = SYSTEM_VERSION === 2 ? '⚙️ Version II — Shared link' : '⚙️ Version I — First-come, first-served';
+    
+    // ✅ TINAWAGAN ANG HEADER AT BODY RENDER
+    renderLinkMonitorHeader();
     renderLinkMonitorBody();
+    renderLinkStack();
 }
+
 async function setSystemVersion(v) {
     if (v === SYSTEM_VERSION) return;
     SYSTEM_VERSION = v; applyVersionUI();
     await db.ref('admin/systemVersion').set({ version: v, updatedAt: Date.now() });
 }
 
-/* DEPLOY */
+/* TOGGLES & BAN */
 function bindToggles() {
     const userLogsHeader = document.getElementById('userLogsHeader');
     const userLogsBody = document.getElementById('userLogsBody');
@@ -183,6 +194,7 @@ async function checkBanProtocolStatus() {
     } catch (e) {}
 }
 
+/* DEPLOY */
 async function deploy() {
     const input = document.getElementById('links');
     const v = input.value.trim();
@@ -212,7 +224,7 @@ async function openDeployNumPopup(links) {
 
     const input = document.getElementById('deployNumInput');
     input.value = '';
-    input.placeholder = nextAvailable; // ✅ Pinalitan ang placeholder, number na lang
+    input.placeholder = nextAvailable;
     document.getElementById('deployNumError').classList.remove('show');
     updateDeployNumPreview();
     document.getElementById('deployNumPopup').style.display = 'flex';
@@ -257,7 +269,6 @@ function updateDeployNumPreview() {
         const num = startNum + i;
         const conflict = usedNumbers.has(num);
         if (conflict) hasConflict = true;
-        // ✅ Walang "LINK" label, number lang
         html += '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '">#' + num + (conflict ? ' ⚠' : '') + '</span>';
     }
     preview.innerHTML = html;
@@ -305,7 +316,7 @@ async function confirmDeployWithNumber() {
     showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
 }
 
-/* LINK MONITOR */
+/* LINK MONITOR RENDER */
 function renderLinkMonitorHeader() {
     const head = document.getElementById('linkMonitorHead'); if (!head) return;
     if (SYSTEM_VERSION === 2) {
@@ -339,11 +350,13 @@ function renderLinkMonitorBodyV2(tbody, links) {
     const arr = Object.entries(links).map(([k, v]) => ({ key: k, data: v, createdAt: v.createdAt || 0, isPinned: v.isPinned })).sort((a, b) => { if (a.isPinned && !b.isPinned) return -1; if (!a.isPinned && b.isPinned) return 1; return a.createdAt - b.createdAt; });
     const activeKey = arr.length ? arr[0].key : null;
     tbody.innerHTML = '';
+    
     arr.forEach(({ key, data, isPinned }) => {
         const num = data.linkNumber || 0;
         const isActive = key === activeKey;
         const usersMap = data.users || {};
         const userEntries = Object.entries(usersMap).map(([phone, ts]) => ({ phone, ts: (typeof ts === 'number') ? ts : (ts && ts.timestamp ? ts.timestamp : 0) })).sort((a, b) => b.ts - a.ts);
+        
         let userCellInner;
         if (userEntries.length === 0) userCellInner = '<span class="lm-users-none">— none yet —</span>';
         else {
@@ -354,23 +367,41 @@ function renderLinkMonitorBodyV2(tbody, links) {
             userHtml += '</div>';
             userCellInner = userHtml;
         }
+        
         let statusBadge = '';
         if (data.status === 'error_link') statusBadge = '<span style="color:#ff4444;font-size:9px;margin-left:4px;">ERR</span>';
         else if (data.status === 'claimed') statusBadge = '<span style="color:#ffb300;font-size:9px;margin-left:4px;">CLM</span>';
         if (isPinned) statusBadge += '<span style="color:#39ff14;font-size:9px;margin-left:4px;">PIN</span>';
 
+        // ✅ ITO ANG BINALIK NA LINK #
         const linkNumCell = '<td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '" title="Click to view LINK #' + num + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + '</span></td>';
         const userCell = '<td class="lm-user-cell">' + userCellInner + '</td>';
         const actionCell = '<td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '" title="Delete LINK #' + num + '"><svg class="icon"><use href="#i-trash"/></svg></button></td>';
+        
         tbody.innerHTML += '<tr>' + linkNumCell + userCell + actionCell + '</tr>';
     });
+    
+    // ✅ EVENT LISTENERS PARA SA CLICK
     attachLinkTableEvents();
 }
 
 function attachLinkTableEvents() {
     const tbody = document.getElementById('linkData'); if (!tbody) return;
-    tbody.querySelectorAll('.lm-linknum-badge').forEach(el => el.addEventListener('click', function() { const key = this.getAttribute('data-linkkey'); if (key) openDeleteLinkPopup(key); }));
-    tbody.querySelectorAll('.lm-del-btn').forEach(el => el.addEventListener('click', function(e) { e.stopPropagation(); const key = this.getAttribute('data-linkkey'); if (key) openDeleteLinkPopup(key); }));
+    
+    tbody.querySelectorAll('.lm-linknum-badge').forEach(el => {
+        el.addEventListener('click', function() {
+            const key = this.getAttribute('data-linkkey');
+            if (key) openDeleteLinkPopup(key);
+        });
+    });
+    
+    tbody.querySelectorAll('.lm-del-btn').forEach(el => {
+        el.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const key = this.getAttribute('data-linkkey');
+            if (key) openDeleteLinkPopup(key);
+        });
+    });
 }
 
 function attachLinkMonitorListener() {
@@ -378,10 +409,29 @@ function attachLinkMonitorListener() {
     linkMonitorListener = db.ref('links').on('value', function(snapshot) {
         linkMonitorData = snapshot.val() || {};
         renderLinkMonitorBody();
-        renderLinkStack();
     });
 }
 
+/* LINK STACK */
+function renderLinkStack() {
+    const stackEl = document.getElementById('linkStack'); if (!stackEl) return;
+    if (SYSTEM_VERSION !== 2) { stackEl.innerHTML = ''; return; }
+    const arr = Object.entries(linkMonitorData || {}).filter(([k, v]) => v && v.url).map(([k, v]) => ({ key: k, linkNumber: (typeof v.linkNumber === 'number' && v.linkNumber > 0) ? v.linkNumber : null, createdAt: v.createdAt || 0, isPinned: v.isPinned, url: v.url })).sort((a, b) => { if (a.isPinned && !b.isPinned) return -1; if (!a.isPinned && b.isPinned) return 1; return a.createdAt - b.createdAt; });
+    if (!arr.length) { stackEl.innerHTML = '<div class="empty-hint">No links deployed yet</div>'; return; }
+    let html = '';
+    arr.forEach(item => {
+        html += '<div class="link-chip" data-linkkey="' + item.key + '" title="' + escapeHtml(item.url) + '"><span class="link-chip-label">LINK</span><span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + '#' + (item.linkNumber || '?') + '</span></div>';
+    });
+    stackEl.innerHTML = html;
+    stackEl.querySelectorAll('.link-chip').forEach(el => {
+        el.addEventListener('click', function() {
+            const key = this.getAttribute('data-linkkey');
+            if (key) openDeleteLinkPopup(key);
+        });
+    });
+}
+
+/* DELETE LINK POPUP */
 async function openDeleteLinkPopup(key) {
     pendingDeleteLinkKey = key;
     const data = linkMonitorData[key]; if (!data) return;
@@ -448,9 +498,7 @@ async function toggleLinkPriority() {
     } catch (e) { showToast('❌ Failed to update priority', 'error'); }
 }
 
-/* ============================================================
-   DIRECT PREVIEW (Walang Scan)
-   ============================================================ */
+/* DIRECT PREVIEW */
 function toggleMiniDashboard() {
     const wrap = document.getElementById('miniDashboardWrap');
     const btn = document.getElementById('viewLinkBtn');
@@ -458,14 +506,10 @@ function toggleMiniDashboard() {
     if (wrap.style.display === 'none') {
         wrap.style.display = 'flex';
         btn.classList.add('is-active');
-        
-        // ✅ DIRECT AUTO-OPEN (Walang scan, deretso load)
         const frame = document.getElementById('miniBrowserFrame');
         const urlText = document.getElementById('miniBrowserUrlText');
-        
         urlText.textContent = currentDeployedUrl;
         frame.src = currentDeployedUrl;
-        
     } else {
         wrap.style.display = 'none';
         btn.classList.remove('is-active');
@@ -487,7 +531,7 @@ function copyDeployedLink(btn) {
     }
 }
 
-/* USER DATA & UTILS */
+/* USER DATA */
 async function getDeviceDisplayId(fp) {
     if (!fp || fp === '---') return '---';
     if (deviceCache[fp]) return deviceCache[fp];
@@ -555,17 +599,8 @@ function renderUserTableWithCheckboxes() {
 }
 
 function bindTableActions() { document.querySelectorAll('.delete-user-btn').forEach(function(btn) { btn.onclick = function(e) { e.stopPropagation(); deleteSingleUser(btn.dataset.phone); }; }); }
-function bindCheckboxes() {
-    document.querySelectorAll('.user-checkbox').forEach(function(cb) { cb.onchange = function() { toggleUserSelect(cb.dataset.phone, cb.checked); }; });
-    const all = document.getElementById('selectAllCheckbox');
-    if (all) { all.checked = selectedUsers.length === currentUserData.length && currentUserData.length > 0; all.indeterminate = selectedUsers.length > 0 && selectedUsers.length < currentUserData.length; }
-}
-function bindForceLogout() {
-    document.querySelectorAll('.phone-cell').forEach(function(cell) {
-        if (cell.dataset.bound) return; cell.dataset.bound = '1';
-        cell.addEventListener('click', function() { if (!confirm('⚠️ Force logout ' + cell.dataset.phone + '?')) return; db.ref('user_sessions/' + cell.dataset.phone).update({ status: 'offline', lastSeen: firebase.database.ServerValue.TIMESTAMP, forceLogout: true }).then(function() { showToast('✅ Logged out', 'success'); }).catch(function() {}); });
-    });
-}
+function bindCheckboxes() { document.querySelectorAll('.user-checkbox').forEach(function(cb) { cb.onchange = function() { toggleUserSelect(cb.dataset.phone, cb.checked); }; }); const all = document.getElementById('selectAllCheckbox'); if (all) { all.checked = selectedUsers.length === currentUserData.length && currentUserData.length > 0; all.indeterminate = selectedUsers.length > 0 && selectedUsers.length < currentUserData.length; } }
+function bindForceLogout() { document.querySelectorAll('.phone-cell').forEach(function(cell) { if (cell.dataset.bound) return; cell.dataset.bound = '1'; cell.addEventListener('click', function() { if (!confirm('⚠️ Force logout ' + cell.dataset.phone + '?')) return; db.ref('user_sessions/' + cell.dataset.phone).update({ status: 'offline', lastSeen: firebase.database.ServerValue.TIMESTAMP, forceLogout: true }).then(function() { showToast('✅ Logged out', 'success'); }).catch(function() {}); }); }); }
 
 function deleteSingleUser(phone) { if (!confirm('⚠️ Delete user ' + phone + '?')) return; db.ref('user_sessions/' + phone).remove().then(function() { showToast('✅ Deleted', 'success'); }).catch(function() {}); }
 function toggleUserSelect(phone, isChecked) { if (isChecked) { if (selectedUsers.indexOf(phone) === -1) selectedUsers.push(phone); } else { selectedUsers = selectedUsers.filter(function(p) { return p !== phone; }); } updateBulkBar(); }
@@ -579,7 +614,7 @@ function toggleDevSort() { devSortState = (devSortState + 1) % 3; const btn = do
 function toggleTimeSort() { devSortState = 0; const devBtn = document.getElementById('devSortBtn'); const timeBtn = document.getElementById('timeSortBtn'); if (devBtn) devBtn.classList.remove('is-active', 'is-faded'); if (timeBtn) timeBtn.classList.add('is-active'); sortByLastSeen(); }
 function toggleDeleteMode() { deleteModeState = (deleteModeState + 1) % 3; const btn = document.getElementById('deleteModeBtn'); const th = document.getElementById('selectAllTh'); const bar = document.getElementById('bulkDeleteBar'); if (deleteModeState === 0) { btn.classList.remove('is-active', 'is-faded'); th.style.display = 'none'; bar.style.display = 'none'; selectedUsers = []; renderUserTable(); } else if (deleteModeState === 1) { btn.classList.add('is-faded'); btn.classList.remove('is-active'); th.style.display = 'table-cell'; selectedUsers = []; renderUserTableWithCheckboxes(); } else { btn.classList.add('is-active'); btn.classList.remove('is-faded'); if (!selectedUsers.length) { alert('⚠️ No users selected.'); deleteModeState = 1; btn.classList.remove('is-active'); btn.classList.add('is-faded'); return; } if (confirm('⚠️ Delete ' + selectedUsers.length + ' selected user(s)?')) { deleteSelectedUsers(); } else { deleteModeState = 1; btn.classList.remove('is-active'); btn.classList.add('is-faded'); } } }
 
-/* BAN & UTILS */
+/* BAN UTILS */
 function banGhost() { const input = document.getElementById('banTarget'); const t = input.value.trim(); if (!t) { alert('⚠️ Enter a phone number'); return; } if (!/^09\d{9}$/.test(t)) { alert('⚠️ Invalid format. Use 09XXXXXXXXX'); return; } if (!confirm('⚠️ Ban ' + t + '?')) return; db.ref('banned_ghosts/' + t).set({ timestamp: Date.now() }).then(function() { alert('✅ ' + t + ' banned'); input.value = ''; loadBannedUsers(); }); }
 function liftBan(phone) { if (!confirm('Unban ' + phone + '?')) return; db.ref('banned_ghosts/' + phone).remove(); }
 
@@ -613,7 +648,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     bindToggles();
     const dev = document.getElementById('devSortBtn'); const time = document.getElementById('timeSortBtn'); const del = document.getElementById('deleteModeBtn');
     if (dev) dev.onclick = toggleDevSort; if (time) time.onclick = toggleTimeSort; if (del) del.onclick = toggleDeleteMode;
-    await checkSystemVersion(); attachLinkMonitorListener(); checkGlobalFirewallStatus(); checkBanProtocolStatus(); loadBannedUsers();
+    
+    // ✅ AYUSIN ANG INITIAL LOAD NG MONITOR
+    await checkSystemVersion();
+    attachLinkMonitorListener();
+    checkGlobalFirewallStatus(); 
+    checkBanProtocolStatus(); 
+    loadBannedUsers();
 });
 
 window.toggleFirewall = toggleFirewall; window.deploy = deploy; window.reuseLink = reuseLink; window.deleteLink = deleteLink; window.banGhost = banGhost; window.liftBan = liftBan; window.deleteSingleUser = deleteSingleUser; window.toggleDevSort = toggleDevSort; window.toggleTimeSort = toggleTimeSort; window.toggleDeleteMode = toggleDeleteMode; window.toggleSelectAll = toggleSelectAll; window.confirmBulkDelete = confirmBulkDelete; window.cancelBulkDelete = cancelBulkDelete; window.showBannedPopup = showBannedPopup; window.closeBannedPopup = closeBannedPopup; window.searchBannedUsers = searchBannedUsers; window.clearBannedSearch = clearBannedSearch; window.unbanUser = unbanUser; window.showBranchDetails = showBranchDetails; window.closeBranchPopup = closeBranchPopup; window.setSystemVersion = setSystemVersion; window.openDeleteLinkPopup = openDeleteLinkPopup; window.closeDeployNumPopup = closeDeployNumPopup; window.confirmDeployWithNumber = confirmDeployWithNumber; window.closeDeleteLinkPopup = closeDeleteLinkPopup; window.confirmDeleteLink = confirmDeleteLink; window.toggleMiniDashboard = toggleMiniDashboard; window.toggleLinkPriority = toggleLinkPriority; window.copyDeployedLink = copyDeployedLink;
