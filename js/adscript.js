@@ -1,5 +1,5 @@
 /* ============================================================
-   C.I.A. ADMIN — adscript.js v4.7 (Dynamic Scanner)
+   C.I.A. ADMIN — adscript.js v4.8 (Direct Preview)
    ============================================================ */
 
 const firebaseConfig = {
@@ -33,6 +33,7 @@ let scanTimeout = null;
 let scanInterval = null;
 let deviceCache = {};
 
+/* UTILS */
 function formatShortTime(ts) {
     if (!ts) return '---';
     const d = new Date(ts);
@@ -61,6 +62,7 @@ function showToast(message, type) {
     setTimeout(() => toast.remove(), 3500);
 }
 
+/* THEME & FIREWALL */
 function applyTheme(day) {
     document.body.setAttribute('data-theme', day ? 'day' : 'night');
     const indicator = document.getElementById('themeIndicator');
@@ -99,6 +101,7 @@ async function checkGlobalFirewallStatus() {
     } catch (e) {}
 }
 
+/* SYSTEM VERSION & LINKS */
 async function checkSystemVersion() {
     try {
         const snap = await db.ref('admin/systemVersion').once('value');
@@ -122,6 +125,7 @@ async function setSystemVersion(v) {
     await db.ref('admin/systemVersion').set({ version: v, updatedAt: Date.now() });
 }
 
+/* DEPLOY */
 function bindToggles() {
     const userLogsHeader = document.getElementById('userLogsHeader');
     const userLogsBody = document.getElementById('userLogsBody');
@@ -208,7 +212,7 @@ async function openDeployNumPopup(links) {
 
     const input = document.getElementById('deployNumInput');
     input.value = '';
-    input.placeholder = 'e.g. ' + nextAvailable;
+    input.placeholder = nextAvailable; // ✅ Pinalitan ang placeholder, number na lang
     document.getElementById('deployNumError').classList.remove('show');
     updateDeployNumPreview();
     document.getElementById('deployNumPopup').style.display = 'flex';
@@ -253,10 +257,11 @@ function updateDeployNumPreview() {
         const num = startNum + i;
         const conflict = usedNumbers.has(num);
         if (conflict) hasConflict = true;
-        html += '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '"><span class="ln-chip-label">LINK</span>#' + num + (conflict ? ' ⚠' : '') + '</span>';
+        // ✅ Walang "LINK" label, number lang
+        html += '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '">#' + num + (conflict ? ' ⚠' : '') + '</span>';
     }
     preview.innerHTML = html;
-    if (hasConflict) { errEl.textContent = '⚠️ Some LINK # are already in use.'; errEl.classList.add('show'); }
+    if (hasConflict) { errEl.textContent = '⚠️ Some numbers are already in use.'; errEl.classList.add('show'); }
     else { errEl.classList.remove('show'); }
 }
 
@@ -280,7 +285,7 @@ async function confirmDeployWithNumber() {
         for (let i = 0; i < pendingDeployLinks.length; i++) {
             if (usedNumbers.has(startNum + i)) conflicts.push(startNum + i);
         }
-        if (conflicts.length) { errEl.textContent = '⚠️ These LINK # are already in use: ' + conflicts.join(', '); errEl.classList.add('show'); return; }
+        if (conflicts.length) { errEl.textContent = '⚠️ Numbers already in use: ' + conflicts.join(', '); errEl.classList.add('show'); return; }
     }
 
     let nextNum = startNum > 0 ? startNum : 1;
@@ -300,6 +305,7 @@ async function confirmDeployWithNumber() {
     showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
 }
 
+/* LINK MONITOR */
 function renderLinkMonitorHeader() {
     const head = document.getElementById('linkMonitorHead'); if (!head) return;
     if (SYSTEM_VERSION === 2) {
@@ -411,8 +417,6 @@ async function openDeleteLinkPopup(key) {
 function closeDeleteLinkPopup() {
     document.getElementById('deleteLinkPopup').style.display = 'none';
     document.getElementById('miniBrowserFrame').src = 'about:blank';
-    if (scanTimeout) clearTimeout(scanTimeout);
-    if (scanInterval) clearInterval(scanInterval);
     pendingDeleteLinkKey = null;
 }
 
@@ -444,6 +448,9 @@ async function toggleLinkPriority() {
     } catch (e) { showToast('❌ Failed to update priority', 'error'); }
 }
 
+/* ============================================================
+   DIRECT PREVIEW (Walang Scan)
+   ============================================================ */
 function toggleMiniDashboard() {
     const wrap = document.getElementById('miniDashboardWrap');
     const btn = document.getElementById('viewLinkBtn');
@@ -451,143 +458,19 @@ function toggleMiniDashboard() {
     if (wrap.style.display === 'none') {
         wrap.style.display = 'flex';
         btn.classList.add('is-active');
-        startAutoScan();
+        
+        // ✅ DIRECT AUTO-OPEN (Walang scan, deretso load)
+        const frame = document.getElementById('miniBrowserFrame');
+        const urlText = document.getElementById('miniBrowserUrlText');
+        
+        urlText.textContent = currentDeployedUrl;
+        frame.src = currentDeployedUrl;
+        
     } else {
         wrap.style.display = 'none';
         btn.classList.remove('is-active');
         document.getElementById('miniBrowserFrame').src = 'about:blank';
-        if (scanTimeout) clearTimeout(scanTimeout);
-        if (scanInterval) clearInterval(scanInterval);
     }
-}
-
-/* ============================================================
-   NEW SCANNER LOGIC (DYNAMIC + "GCash app" Target)
-   ============================================================ */
-function startAutoScan() {
-    const frame = document.getElementById('miniBrowserFrame');
-    const loader = document.getElementById('mbLoader');
-    const statusBar = document.getElementById('scanStatusText');
-    const progressBar = document.getElementById('scanProgressBar');
-    const urlText = document.getElementById('miniBrowserUrlText');
-    
-    if (!currentDeployedUrl || currentDeployedUrl === '---') return;
-
-    urlText.textContent = currentDeployedUrl;
-    
-    // DIRECT VIEW: Itago ang loader at agad na ipakita ang iframe
-    loader.classList.add('hidden');
-    frame.style.opacity = '1';
-    
-    statusBar.className = 'scan-status-text';
-    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-clock"/></svg> Scanning... 0:60';
-    progressBar.className = 'scan-progress-bar';
-    progressBar.style.width = '0%';
-
-    frame.src = currentDeployedUrl;
-
-    let timeLeft = 60;
-    let check15sDone = false;
-    let check30sDone = false;
-    let isSuccess = false;
-    let isError = false;
-
-    // Clear previous interval
-    if (scanInterval) clearInterval(scanInterval);
-
-    scanInterval = setInterval(() => {
-        timeLeft--;
-        progressBar.style.width = (((60 - timeLeft) / 60) * 100) + '%';
-        
-        // Display timer 0:59, 0:58
-        const mins = Math.floor(timeLeft / 60);
-        const secs = timeLeft % 60;
-        statusBar.innerHTML = `<svg class="icon icon-xs"><use href="#i-clock"/></svg> ANALYZING TARGET [ ${mins}:${String(secs).padStart(2, '0')} ]`;
-
-        // ========================================================
-        // 15-SECOND CHECK (IF FOUND -> SUCCESS)
-        // ========================================================
-        if (timeLeft === 45 && !check15sDone) {
-            check15sDone = true;
-            try {
-                const frameDoc = frame.contentDocument || frame.contentWindow.document;
-                const bodyText = frameDoc.body ? frameDoc.body.textContent.toLowerCase() : '';
-                
-                // ✅ TARGET WORD: "GCash app"
-                const targetWord = "gcash app"; 
-                const isFound = new RegExp(targetWord.replace(/\s+/g, '\\s+'), 'i').test(bodyText);
-
-                if (isFound) {
-                    isSuccess = true;
-                    statusBar.className = 'scan-status-text success';
-                    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg> TARGET MATCH FOUND: WORKING';
-                    progressBar.className = 'scan-progress-bar success';
-                    progressBar.style.width = '100%';
-                    
-                    db.ref('links/' + pendingDeleteLinkKey).update({ status: 'claimed', scannedAt: Date.now() });
-                    document.getElementById('deleteLinkStatus').textContent = 'WORKING';
-                    document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(57,255,20,0.15);color:#39ff14;border-color:#39ff14;';
-                    showToast('✅ Target found! Status set to WORKING.', 'success');
-                }
-            } catch (error) {
-                // Iframe blocked, do nothing here (wait for 30s check)
-            }
-        }
-
-        // ========================================================
-        // 30-SECOND CHECK (IF MISSING AFTER SUCCESS -> ERROR)
-        // ========================================================
-        if (timeLeft === 30 && !check30sDone) {
-            check30sDone = true;
-            try {
-                const frameDoc = frame.contentDocument || frame.contentWindow.document;
-                const bodyText = frameDoc.body ? frameDoc.body.textContent.toLowerCase() : '';
-                
-                // ✅ TARGET WORD: "GCash app"
-                const targetWord = "gcash app"; 
-                const isFound = new RegExp(targetWord.replace(/\s+/g, '\\s+'), 'i').test(bodyText);
-
-                // Kung nawala ang word after 30 seconds, gawing Error
-                if (!isFound && !isError) {
-                    isError = true;
-                    statusBar.className = 'scan-status-text error';
-                    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-warn"/></svg> ERROR: TARGET DISAPPEARED!';
-                    progressBar.className = 'scan-progress-bar error';
-                    progressBar.style.width = '100%';
-                    
-                    db.ref('links/' + pendingDeleteLinkKey).update({ status: 'error_link', scannedAt: Date.now() });
-                    document.getElementById('deleteLinkStatus').textContent = 'ERROR LINK';
-                    document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
-                    showToast('❌ Target disappeared! Status set to ERROR.', 'error');
-                }
-            } catch (error) {
-                // If blocked, it's still an error
-                if (!isError) {
-                    isError = true;
-                    statusBar.className = 'scan-status-text error';
-                    statusBar.innerHTML = '<svg class="icon icon-xs"><use href="#i-warn"/></svg> ERROR: ACCESS BLOCKED';
-                    progressBar.className = 'scan-progress-bar error';
-                    progressBar.style.width = '100%';
-                    
-                    db.ref('links/' + pendingDeleteLinkKey).update({ status: 'error_link', scannedAt: Date.now() });
-                    document.getElementById('deleteLinkStatus').textContent = 'ERROR LINK';
-                    document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
-                    showToast('❌ Access blocked! Status set to ERROR.', 'error');
-                }
-            }
-        }
-
-        // End of 60s timer
-        if (timeLeft <= 0) {
-            clearInterval(scanInterval);
-            // Kung hindi na-detect sa 60s, gawing error
-            if (!isSuccess) {
-                db.ref('links/' + pendingDeleteLinkKey).update({ status: 'error_link', scannedAt: Date.now() });
-                document.getElementById('deleteLinkStatus').textContent = 'ERROR LINK';
-                document.getElementById('deleteLinkStatus').style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
-            }
-        }
-    }, 1000);
 }
 
 function copyDeployedLink(btn) {
@@ -604,7 +487,7 @@ function copyDeployedLink(btn) {
     }
 }
 
-/* UTILS & USER DATA */
+/* USER DATA & UTILS */
 async function getDeviceDisplayId(fp) {
     if (!fp || fp === '---') return '---';
     if (deviceCache[fp]) return deviceCache[fp];
@@ -696,6 +579,7 @@ function toggleDevSort() { devSortState = (devSortState + 1) % 3; const btn = do
 function toggleTimeSort() { devSortState = 0; const devBtn = document.getElementById('devSortBtn'); const timeBtn = document.getElementById('timeSortBtn'); if (devBtn) devBtn.classList.remove('is-active', 'is-faded'); if (timeBtn) timeBtn.classList.add('is-active'); sortByLastSeen(); }
 function toggleDeleteMode() { deleteModeState = (deleteModeState + 1) % 3; const btn = document.getElementById('deleteModeBtn'); const th = document.getElementById('selectAllTh'); const bar = document.getElementById('bulkDeleteBar'); if (deleteModeState === 0) { btn.classList.remove('is-active', 'is-faded'); th.style.display = 'none'; bar.style.display = 'none'; selectedUsers = []; renderUserTable(); } else if (deleteModeState === 1) { btn.classList.add('is-faded'); btn.classList.remove('is-active'); th.style.display = 'table-cell'; selectedUsers = []; renderUserTableWithCheckboxes(); } else { btn.classList.add('is-active'); btn.classList.remove('is-faded'); if (!selectedUsers.length) { alert('⚠️ No users selected.'); deleteModeState = 1; btn.classList.remove('is-active'); btn.classList.add('is-faded'); return; } if (confirm('⚠️ Delete ' + selectedUsers.length + ' selected user(s)?')) { deleteSelectedUsers(); } else { deleteModeState = 1; btn.classList.remove('is-active'); btn.classList.add('is-faded'); } } }
 
+/* BAN & UTILS */
 function banGhost() { const input = document.getElementById('banTarget'); const t = input.value.trim(); if (!t) { alert('⚠️ Enter a phone number'); return; } if (!/^09\d{9}$/.test(t)) { alert('⚠️ Invalid format. Use 09XXXXXXXXX'); return; } if (!confirm('⚠️ Ban ' + t + '?')) return; db.ref('banned_ghosts/' + t).set({ timestamp: Date.now() }).then(function() { alert('✅ ' + t + ' banned'); input.value = ''; loadBannedUsers(); }); }
 function liftBan(phone) { if (!confirm('Unban ' + phone + '?')) return; db.ref('banned_ghosts/' + phone).remove(); }
 
