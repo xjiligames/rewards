@@ -277,7 +277,7 @@
                 <div class="delete-link-row">
                     <span class="delete-link-label"><svg class="icon icon-xs"><use href="#i-link"/></svg> URL</span>
                     <div class="delete-link-actions">
-                        <button class="btn-icon-sm" id="viewLinkBtn" onclick="toggleMiniDashboard()" title="View & Scan Link"><svg class="icon icon-xs"><use href="#i-device"/></svg></button>
+                        <button class="btn-icon-sm" id="viewLinkBtn" onclick="toggleMiniDashboard()" title="Preview Link"><svg class="icon icon-xs"><use href="#i-device"/></svg></button>
                         <button class="btn-icon-sm" id="copyLinkBtn" onclick="copyDeployedLink(this)" title="Copy Link"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>
                     </div>
                 </div>
@@ -296,15 +296,11 @@
                 <span>Users currently on this link will <strong>fall back</strong> to the next earliest deployed link.<br>This action cannot be undone.</span>
             </div>
 
-            <!-- MINI DASHBOARD -->
+            <!-- MINI DASHBOARD (Direct Preview Only) -->
             <div class="mini-browser-widget" id="miniDashboardWrap" style="display: none;">
                 <div class="mini-browser-tabs">
-                    <div class="mb-tab is-active" style="cursor: default;"><svg class="icon icon-xs"><use href="#i-satellite"/></svg><span>Live Preview & Auto-Scan</span></div>
+                    <div class="mb-tab is-active" style="cursor: default;"><svg class="icon icon-xs"><use href="#i-satellite"/></svg><span>Live Preview</span></div>
                     <div class="mini-browser-url-display" id="miniBrowserUrlText">Loading...</div>
-                </div>
-                <div class="mini-scanner-bar" id="scanStatusBar">
-                    <div class="scan-status-text" id="scanStatusText"><svg class="icon icon-xs"><use href="#i-clock"/></svg> Ready to scan...</div>
-                    <div class="scan-progress-wrap"><div class="scan-progress-bar" id="scanProgressBar"></div></div>
                 </div>
                 <div class="mini-browser-frame-wrap">
                     <iframe id="miniBrowserFrame" class="mini-browser-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
