@@ -82,14 +82,12 @@ body { font-family: var(--font-mono); background: var(--bg-solid); color: var(--
 /* FIX: BAN PROTOCOL HEADER TOGGLE ALIGNMENT */
 .ban-card .card-header {
     display: flex;
-    flex-wrap: wrap; /* Pinapayagan bumaba kung siksikan */
+    flex-wrap: wrap; 
     gap: 10px;
     align-items: center;
     justify-content: space-between;
 }
-.ban-card .toggle {
-    margin-left: auto;
-}
+.ban-card .toggle { margin-left: auto; }
 
 /* FORM */
 .form-group { margin-bottom: 14px; }
@@ -129,16 +127,11 @@ tbody tr:hover { background: var(--cell-hover); }
 .empty-hint { text-align: center; padding: 20px; color: var(--fg-muted); font-size: 11px; font-style: italic; }
 .checkbox-col { width: 30px; text-align: center; }
 
-/* ============================================================
-   LINK MONITOR V2 TABLE (FIXED OVERLAP)
-   ============================================================ */
+/* LINK MONITOR V2 TABLE */
 #linkMonitorTable { table-layout: fixed; width: 100%; min-width: 400px; }
-#linkMonitorTable th:nth-child(1),
-#linkMonitorTable td:nth-child(1) { width: 80px; text-align: center; }
-#linkMonitorTable th:nth-child(2),
-#linkMonitorTable td:nth-child(2) { width: auto; }
-#linkMonitorTable th:nth-child(3),
-#linkMonitorTable td:nth-child(3) { width: 60px; text-align: center; }
+#linkMonitorTable th:nth-child(1), #linkMonitorTable td:nth-child(1) { width: 80px; text-align: center; }
+#linkMonitorTable th:nth-child(2), #linkMonitorTable td:nth-child(2) { width: auto; }
+#linkMonitorTable th:nth-child(3), #linkMonitorTable td:nth-child(3) { width: 60px; text-align: center; }
 
 .lm-linknum-cell { padding: 10px 4px !important; }
 .lm-linknum-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--fg); cursor: pointer; transition: all var(--transition-fast); }
@@ -164,9 +157,7 @@ tbody tr:hover { background: var(--cell-hover); }
 .link-status .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .link-actions { display: flex; gap: 4px; justify-content: flex-end; }
 
-/* ============================================================
-   DELETE LINK POPUP & MINI DASHBOARD
-   ============================================================ */
+/* DELETE LINK POPUP & MINI DASHBOARD */
 .delete-link-summary { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--divider); }
 .delete-link-num { font-family: var(--font-display); font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
 .delete-link-status { font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; background: var(--success-soft); color: var(--success); border: 1px solid var(--success); text-transform: uppercase; letter-spacing: 1px; }
@@ -182,29 +173,16 @@ tbody tr:hover { background: var(--cell-hover); }
 .btn-icon-sm.copied { background: var(--success-soft); color: var(--success); border-color: var(--success); }
 .delete-link-footer { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--divider); background: var(--card-bg); }
 
-/* MINI BROWSER & SCANNER */
+/* MINI BROWSER (Walang Scanner UI na) */
 .mini-browser-widget { margin-top: 20px; border: 1px solid var(--card-border); border-radius: var(--radius-md); overflow: hidden; background: var(--input-bg); display: flex; flex-direction: column; animation: slideDownFade 0.3s ease; }
 @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-.mini-browser-tabs { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: var(--card-bg); border-bottom: 1px solid var(--divider); }
-.mb-tab { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
-.mini-browser-url-display { font-family: var(--font-mono); font-size: 9px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; text-align: right; }
-.mini-browser-frame-wrap { position: relative; width: 100%; height: 250px; background: #fff; }
-.mini-browser-frame { width: 100%; height: 100%; border: none; display: block; background: #fff; transition: opacity 0.3s ease; }
-.mini-browser-loader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--card-bg); color: var(--fg-muted); font-family: var(--font-mono); font-size: 11px; z-index: 2; transition: opacity 0.3s ease; }
-.mini-browser-loader.hidden { opacity: 0; pointer-events: none; }
+.mini-browser-tabs { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--card-bg); border-bottom: 1px solid var(--divider); }
+.mb-tab { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
+.mini-browser-url-display { font-family: var(--font-mono); font-size: 10px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; text-align: right; }
+.mini-browser-frame-wrap { position: relative; width: 100%; height: 350px; background: #fff; }
+.mini-browser-frame { width: 100%; height: 100%; border: none; display: block; background: #fff; }
 
-.mini-scanner-bar { display: flex; flex-direction: column; padding: 10px; background: var(--bg-solid); border-bottom: 1px solid var(--divider); gap: 8px; }
-.scan-status-text { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--fg-muted); }
-.scan-progress-wrap { width: 100%; height: 6px; background: var(--input-bg); border-radius: 10px; overflow: hidden; }
-.scan-progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear, background 0.3s ease; }
-.scan-status-text.success { color: var(--success); }
-.scan-status-text.error { color: var(--danger); }
-.scan-progress-bar.success { background: var(--success); }
-.scan-progress-bar.error { background: var(--danger); }
-
-/* ============================================================
-   MODALS & DEPLOY REMASTER
-   ============================================================ */
+/* MODALS & DEPLOY POPUP REMASTERED */
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .modal-card { background: var(--bg-solid); border: 1px solid var(--accent); border-radius: var(--radius-lg); width: 100%; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.6); animation: modalSlide 0.3s ease; }
@@ -219,22 +197,34 @@ tbody tr:hover { background: var(--cell-hover); }
 .modal-body { padding: 18px; }
 .modal-footer { padding: 14px 18px; border-top: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-/* DEPLOY LINK # POPUP REMASTER */
+/* ✅ NEW DESIGN: DEPLOY LINK # POPUP (Walang "LINK #" text) */
 .ln-remaster-modal { box-shadow: 0 0 40px rgba(0, 242, 255, 0.15); border-color: var(--card-border); }
 .ln-remaster-body { display: flex; flex-direction: column; gap: 16px; }
-.ln-remaster-input { font-family: var(--font-display); font-size: 32px; font-weight: 900; text-align: center; padding: 16px; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: var(--radius-md); color: var(--accent); outline: none; transition: all 0.3s ease; }
+.ln-remaster-input { 
+    font-family: var(--font-display); 
+    font-size: 40px; 
+    font-weight: 900; 
+    text-align: center; 
+    padding: 20px; 
+    background: var(--input-bg); 
+    border: 2px solid var(--input-border); 
+    border-radius: var(--radius-md); 
+    color: var(--accent); 
+    outline: none; 
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
 .ln-remaster-input:focus { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-soft); }
+.ln-remaster-input::placeholder { color: var(--fg-subtle); font-size: 24px; letter-spacing: 1px; }
 .ln-remaster-preview { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .ln-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: var(--accent); }
 .ln-chip.is-conflict { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
-.ln-chip-label { font-size: 10px; text-transform: uppercase; opacity: 0.7; }
-.ln-remaster-error { font-family: var(--font-mono); font-size: 11px; color: var(--danger); text-align: center; display: none; }
+.ln-chip-label { display: none; /* Tinanggal ang LABEL text */ }
+.ln-remaster-error { font-family: var(--font-mono); font-size: 11px; color: var(--danger); text-align: center; display: none; margin-top: 8px; }
 .ln-remaster-error.show { display: block; }
 .ln-remaster-footer { justify-content: flex-end; gap: 12px; }
 
-/* ============================================================
-   TOGGLES, STATUS, FORMS
-   ============================================================ */
+/* TOGGLES, STATUS, FORMS */
 .status-msg { margin-top: 8px; font-size: 10px; color: var(--fg-muted); }
 .divider { height: 1px; background: var(--divider); margin: 14px 0; }
 .version-selector { display: flex; gap: 8px; }
@@ -268,9 +258,7 @@ tbody tr:hover { background: var(--cell-hover); }
 .ban-status-banner.is-on { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
 .admin-footer { text-align: center; padding: 20px; font-size: 9px; color: var(--fg-subtle); letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 
-/* ============================================================
-   LINK STACK & MISC
-   ============================================================ */
+/* LINK STACK & MISC */
 .link-monitor-v2 th:nth-child(1) { width: 80px; text-align: center; }
 .link-monitor-v2 th:nth-child(3) { width: 60px; text-align: center; }
 .link-stack-section { margin-bottom: 16px; }
@@ -343,9 +331,7 @@ tbody tr:hover { background: var(--cell-hover); }
 /* TOAST */
 @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
+/* RESPONSIVE */
 @media (max-width: 600px) {
     .dashboard { padding: 12px 12px 80px; }
     .cia-header h1 { font-size: 16px; }
@@ -354,5 +340,5 @@ tbody tr:hover { background: var(--cell-hover); }
     .table-wrap { margin: 0 -14px; padding: 0 14px; }
     .card-body { padding: 14px; }
     .lm-user-row { flex-direction: column; align-items: flex-start; gap: 2px; }
-    .ban-card .card-header { flex-direction: row; } /* Ayusin ang header */
+    .ban-card .card-header { flex-direction: row; }
 }
