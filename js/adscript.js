@@ -1,5 +1,5 @@
 /* ============================================================
-   C.I.A. ADMIN — adscript.js v6.0 (Live Countdown + V1/V2)
+   C.I.A. ADMIN — adscript.js v7.0 (REALTIME FIX)
    ============================================================ */
 
 const firebaseConfig = {
@@ -35,9 +35,10 @@ let currentDeployedUrl = '';
 let deviceCache = {};
 let v1VerificationListener = null;
 let v1TimerInterval = null;
-
-const V1_AUTO_DELETE_MS = 2 * 60 * 1000;
-const V1_QUEUE_DELETE_MS = 12 * 60 * 1000;
+let firewallListener = null;
+let versionListener = null;
+let banProtocolListener = null;
+let linksDetailListener = null;
 
 /* ============================================================
    UTILITIES
@@ -89,44 +90,27 @@ function showToast(message, type) {
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3500);
 }
-function copyToClipboard(text, btn) {
-    const done = () => {
-        const original = btn.innerHTML;
-        btn.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg>';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1200);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-    } else { fallbackCopy(text, done); }
-}
-function fallbackCopy(text, done) {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
-    document.body.removeChild(ta);
-}
 
 /* ============================================================
-   THEME & FIREWALL
+   THEME & FIREWALL (REALTIME LISTENER)
    ============================================================ */
 function applyTheme(day) {
     document.body.setAttribute('data-theme', day ? 'day' : 'night');
     const indicator = document.getElementById('themeIndicator');
     if (indicator) indicator.innerHTML = day ? '<svg class="icon"><use href="#i-sun"/></svg><span>DAY</span>' : '<svg class="icon"><use href="#i-moon"/></svg><span>NIGHT</span>';
 }
-async function toggleFirewall() {
-    if (!globalFirewallActive) {
-        if (!confirm('🔥 ACTIVATE GLOBAL FIREWALL?')) return;
-        await db.ref('admin/globalFirewall').set({ active: true, timestamp: Date.now() });
-        globalFirewallActive = true; applyTheme(true); updateFirewallUI();
-    } else {
-        if (!confirm('🌙 DEACTIVATE GLOBAL FIREWALL?')) return;
-        await db.ref('admin/globalFirewall').set({ active: false, timestamp: Date.now() });
-        globalFirewallActive = false; applyTheme(false); updateFirewallUI();
-    }
+
+function startFirewallListener() {
+    if (firewallListener) db.ref('admin/globalFirewall').off('value', firewallListener);
+    firewallListener = db.ref('admin/globalFirewall').on('value', function(snap) {
+        const data = snap.val();
+        globalFirewallActive = !!(data && data.active === true);
+        applyTheme(globalFirewallActive);
+        updateFirewallUI();
+        console.log('🔄 Firewall synced:', globalFirewallActive);
+    });
 }
+
 function updateFirewallUI() {
     const btn = document.getElementById('firewallToggleBtn');
     const statusMsg = document.getElementById('firewallStatusMsg');
@@ -141,25 +125,32 @@ function updateFirewallUI() {
         if (statusMsg) statusMsg.textContent = '🌙 Night mode — normal claiming';
     }
 }
-async function checkGlobalFirewallStatus() {
-    try {
-        const snap = await db.ref('admin/globalFirewall').once('value');
-        globalFirewallActive = !!(snap.val() && snap.val().active === true);
-        applyTheme(globalFirewallActive); updateFirewallUI();
-    } catch (e) {}
+
+async function toggleFirewall() {
+    if (!globalFirewallActive) {
+        if (!confirm('🔥 ACTIVATE GLOBAL FIREWALL?')) return;
+        await db.ref('admin/globalFirewall').set({ active: true, timestamp: Date.now() });
+        showToast('🔥 FIREWALL ACTIVATED', 'success');
+    } else {
+        if (!confirm('🌙 DEACTIVATE GLOBAL FIREWALL?')) return;
+        await db.ref('admin/globalFirewall').set({ active: false, timestamp: Date.now() });
+        showToast('🌙 FIREWALL DEACTIVATED', 'success');
+    }
 }
 
 /* ============================================================
-   VERSION MANAGEMENT
+   SYSTEM VERSION (REALTIME LISTENER)
    ============================================================ */
-async function checkSystemVersion() {
-    try {
-        const snap = await db.ref('admin/systemVersion').once('value');
-        let v = 1; const data = snap.val();
+function startVersionListener() {
+    if (versionListener) db.ref('admin/systemVersion').off('value', versionListener);
+    versionListener = db.ref('admin/systemVersion').on('value', function(snap) {
+        const data = snap.val();
+        let v = 1;
         if (data) v = typeof data === 'number' ? data : (data.version || 1);
         SYSTEM_VERSION = (v === 2) ? 2 : 1;
-    } catch (e) { SYSTEM_VERSION = 1; }
-    applyVersionUI();
+        applyVersionUI();
+        console.log('🔄 Version synced:', SYSTEM_VERSION);
+    });
 }
 
 function applyVersionUI() {
@@ -168,11 +159,9 @@ function applyVersionUI() {
     if (b2) b2.classList.toggle('is-active', SYSTEM_VERSION === 2);
     
     const msg = document.getElementById('versionStatusMsg');
-    if (msg) {
-        msg.textContent = SYSTEM_VERSION === 2 
-            ? '⚙️ Version II — Shared link (First deployed = active)' 
-            : '⚙️ Version I — First-come, first-served (with queue)';
-    }
+    if (msg) msg.textContent = SYSTEM_VERSION === 2 
+        ? '⚙️ Version II — Shared link (First deployed = active)' 
+        : '⚙️ Version I — First-come, first-served (with queue)';
     
     const stackSection = document.getElementById('linkStackSection');
     if (stackSection) stackSection.style.display = (SYSTEM_VERSION === 2) ? 'block' : 'none';
@@ -180,27 +169,33 @@ function applyVersionUI() {
     renderLinkMonitorHeader();
     renderLinkMonitorBody();
     renderLinkStack();
-    
-    if (SYSTEM_VERSION === 1) {
-        startV1VerificationListener();
-    } else {
-        stopV1VerificationListener();
-    }
 }
 
 async function setSystemVersion(v) {
     if (v === SYSTEM_VERSION) return;
-    const target = (v === 2) ? 2 : 1;
-    SYSTEM_VERSION = target;
+    SYSTEM_VERSION = v;
     applyVersionUI();
     try {
-        await db.ref('admin/systemVersion').set({ version: target, updatedAt: Date.now(), updatedBy: 'ADMIN' });
-        showToast('✅ Switched to Version ' + (target === 1 ? 'I' : 'II'), 'success');
-        if (target === 2) { syncActiveLinkNumber(); }
+        await db.ref('admin/systemVersion').set({ version: v, updatedAt: Date.now() });
+        showToast('✅ Switched to Version ' + (v === 1 ? 'I' : 'II'), 'success');
+        if (v === 2) { syncActiveLinkNumber(); }
         else { db.ref('admin/activeLinkNumber').remove().catch(() => {}); }
-    } catch (e) {
-        showToast('❌ Failed to save version', 'error');
-    }
+    } catch (e) { showToast('❌ Failed to save version', 'error'); }
+}
+
+/* ============================================================
+   BAN PROTOCOL (REALTIME LISTENER)
+   ============================================================ */
+function startBanProtocolListener() {
+    if (banProtocolListener) db.ref('admin/banProtocolEnabled').off('value', banProtocolListener);
+    banProtocolListener = db.ref('admin/banProtocolEnabled').on('value', function(snap) {
+        const data = snap.val();
+        banProtocolEnabled = !!(data && data.enabled === true);
+        const banToggle = document.getElementById('banToggle');
+        if (banToggle) { banToggle.checked = banProtocolEnabled; updateToggleText(banToggle, banProtocolEnabled); }
+        updateBanStatusBanner(banProtocolEnabled);
+        console.log('🔄 Ban protocol synced:', banProtocolEnabled);
+    });
 }
 
 /* ============================================================
@@ -217,7 +212,6 @@ async function syncActiveLinkNumber() {
                 if (!a[1].isPinned && b[1].isPinned) return 1;
                 return (a[1].createdAt || 0) - (b[1].createdAt || 0);
             });
-
         if (entries.length === 0) {
             await db.ref('admin/activeLinkNumber').remove();
             return;
@@ -225,9 +219,7 @@ async function syncActiveLinkNumber() {
         const first = entries[0];
         await db.ref('admin/activeLinkNumber').set({
             linkNumber: first[1].linkNumber || 0,
-            version: 2,
-            key: first[0],
-            updatedAt: Date.now()
+            version: 2, key: first[0], updatedAt: Date.now()
         });
     } catch (e) {}
 }
@@ -253,7 +245,7 @@ async function deploy() {
             });
         });
         input.value = '';
-        alert('✅ ' + links.length + ' link(s) deployed (Version I)');
+        showToast('✅ ' + links.length + ' link(s) deployed (V1)', 'success');
     }
 }
 
@@ -264,17 +256,14 @@ async function openDeployNumPopup(links) {
         const snap = await db.ref('links').once('value');
         Object.values(snap.val() || {}).forEach(d => { if (d && typeof d.linkNumber === 'number' && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
     } catch (e) {}
-
     let nextAvailable = 1;
     while (usedNumbers.has(nextAvailable)) nextAvailable++;
-
     const input = document.getElementById('deployNumInput');
     input.value = '';
     input.placeholder = nextAvailable;
     document.getElementById('deployNumError').classList.remove('show');
     updateDeployNumPreview();
     document.getElementById('deployNumPopup').style.display = 'flex';
-
     setTimeout(() => input.focus(), 100);
     input.oninput = updateDeployNumPreview;
     input.onkeypress = (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmDeployWithNumber(); } };
@@ -288,7 +277,6 @@ function updateDeployNumPreview() {
     const preview = document.getElementById('deployNumPreview');
     const errEl = document.getElementById('deployNumError');
     if (!preview) return;
-
     const raw = input.value.trim();
     let startNum = 0;
     if (raw !== '') {
@@ -304,10 +292,8 @@ function updateDeployNumPreview() {
         let next = 1; while (used.has(next)) next++;
         startNum = next;
     }
-
     const usedNumbers = new Set();
     Object.values(linkMonitorData || {}).forEach(d => { if (d && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
-
     let html = '', hasConflict = false;
     for (let i = 0; i < pendingDeployLinks.length; i++) {
         const num = startNum + i;
@@ -324,16 +310,13 @@ async function confirmDeployWithNumber() {
     const raw = input.value.trim();
     const errEl = document.getElementById('deployNumError');
     let startNum = 0;
-
     if (raw !== '') {
         const parsed = parseInt(raw, 10);
         if (isNaN(parsed) || parsed <= 0) { errEl.textContent = '⚠️ Invalid number.'; errEl.classList.add('show'); return; }
         startNum = parsed;
     }
-
     const usedNumbers = new Set();
     Object.values(linkMonitorData || {}).forEach(d => { if (d && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
-
     if (startNum > 0) {
         const conflicts = [];
         for (let i = 0; i < pendingDeployLinks.length; i++) {
@@ -341,10 +324,8 @@ async function confirmDeployWithNumber() {
         }
         if (conflicts.length) { errEl.textContent = '⚠️ Numbers already in use: ' + conflicts.join(', '); errEl.classList.add('show'); return; }
     }
-
     let nextNum = startNum > 0 ? startNum : 1;
     while (usedNumbers.has(nextNum)) nextNum++;
-
     const deployed = [];
     for (const url of pendingDeployLinks) {
         while (usedNumbers.has(nextNum)) nextNum++;
@@ -353,16 +334,14 @@ async function confirmDeployWithNumber() {
         await newRef.set({ url: url, status: 'available', user: 'NONE', createdAt: Date.now(), linkNumber: num, version: 2, users: {} });
         deployed.push({ linkNumber: num, url: url, key: newRef.key });
     }
-
     document.getElementById('links').value = '';
     closeDeployNumPopup();
     showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
-
     if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
 }
 
 /* ============================================================
-   LINK MONITOR RENDER
+   LINK MONITOR (REALTIME LISTENER)
    ============================================================ */
 function renderLinkMonitorHeader() {
     const head = document.getElementById('linkMonitorHead'); if (!head) return;
@@ -391,12 +370,10 @@ function renderLinkMonitorBodyV1(tbody, links) {
     const arr = Object.entries(links)
         .filter(([k, v]) => v && v.version === 1)
         .sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-    
     if (arr.length === 0) {
         tbody.innerHTML = '<tr><td colspan="3" class="empty-hint">No V1 links deployed</td></tr>';
         return;
     }
-    
     arr.forEach(([key, data]) => {
         const isAvail = data.status === 'available';
         const isClaimed = data.status === 'claimed';
@@ -404,13 +381,11 @@ function renderLinkMonitorBodyV1(tbody, links) {
         let statusLabel = 'AVAILABLE';
         if (isClaimed) { statusClass = 'used'; statusLabel = 'CLAIMED'; }
         const userDisplay = (data.user === 'NONE' || !data.user) ? '---' : data.user;
-        
         const actionButtons = 
             '<div class="link-actions">' +
                 '<button class="btn-icon" onclick="reuseLink(\'' + key + '\')" title="Reuse this link"><svg class="icon icon-xs"><use href="#i-clock"/></svg></button>' +
                 '<button class="btn-icon btn-icon-danger" onclick="deleteLink(\'' + key + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
             '</div>';
-        
         tbody.innerHTML += 
             '<tr>' +
                 '<td><span class="link-status ' + statusClass + '"><span class="dot"></span>' + statusLabel + '</span></td>' +
@@ -429,10 +404,8 @@ function renderLinkMonitorBodyV2(tbody, links) {
             if (!a.isPinned && b.isPinned) return 1;
             return a.createdAt - b.createdAt;
         });
-    
     const activeKey = arr.length ? arr[0].key : null;
     tbody.innerHTML = '';
-    
     arr.forEach(({ key, data, isPinned }) => {
         const num = data.linkNumber || 0;
         const isActive = key === activeKey;
@@ -440,7 +413,6 @@ function renderLinkMonitorBodyV2(tbody, links) {
         const userEntries = Object.entries(usersMap)
             .map(([phone, ts]) => ({ phone, ts: (typeof ts === 'number') ? ts : (ts && ts.timestamp ? ts.timestamp : 0) }))
             .sort((a, b) => b.ts - a.ts);
-        
         let userCellInner;
         if (userEntries.length === 0) userCellInner = '<span class="lm-users-none">— none yet —</span>';
         else {
@@ -451,16 +423,13 @@ function renderLinkMonitorBodyV2(tbody, links) {
             userHtml += '</div>';
             userCellInner = userHtml;
         }
-        
         let statusBadge = '';
         if (data.status === 'error_link') statusBadge = '<span style="color:#ff4444;font-size:9px;margin-left:4px;">ERR</span>';
         else if (data.status === 'claimed') statusBadge = '<span style="color:#ffb300;font-size:9px;margin-left:4px;">CLM</span>';
         if (isPinned) statusBadge += '<span style="color:#39ff14;font-size:9px;margin-left:4px;">PIN</span>';
-
         const linkNumCell = '<td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + '</span></td>';
         const userCell = '<td class="lm-user-cell">' + userCellInner + '</td>';
         const actionCell = '<td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '"><svg class="icon"><use href="#i-trash"/></svg></button></td>';
-        
         tbody.innerHTML += '<tr>' + linkNumCell + userCell + actionCell + '</tr>';
     });
     attachLinkTableEvents();
@@ -482,7 +451,17 @@ function attachLinkMonitorListener() {
         linkMonitorData = snapshot.val() || {};
         renderLinkMonitorBody();
         renderLinkStack();
+        // ✅ Auto-sync activeLinkNumber kapag may nabago
         if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
+        // ✅ Update Link Details Popup kung bukas
+        if (pendingDeleteLinkKey && linkMonitorData[pendingDeleteLinkKey]) {
+            const d = linkMonitorData[pendingDeleteLinkKey];
+            document.getElementById('deleteLinkUsers').textContent = Object.keys(d.users || {}).length + ' user(s)';
+            const statusEl = document.getElementById('deleteLinkStatus');
+            let lbl = d.status === 'error_link' ? 'ERROR LINK' : (d.status === 'claimed' ? 'CLAIMED' : 'ACTIVE');
+            if (d.isPinned) lbl = 'PRIORITY';
+            statusEl.textContent = lbl;
+        }
     });
 }
 
@@ -490,23 +469,18 @@ function attachLinkMonitorListener() {
    REUSE / DELETE LINK
    ============================================================ */
 async function reuseLink(key) {
-    const data = linkMonitorData[key];
-    if (!data) return;
+    const data = linkMonitorData[key]; if (!data) return;
     if (SYSTEM_VERSION === 1) {
         if (!confirm('♻️ Reuse this link? It will become AVAILABLE again.')) return;
         try {
-            await db.ref('links/' + key).update({
-                status: 'available', user: 'NONE',
-                claimedAt: null, claimedBy: null
-            });
+            await db.ref('links/' + key).update({ status: 'available', user: 'NONE', claimedAt: null, claimedBy: null });
             showToast('♻️ Link reused — AVAILABLE', 'success');
-        } catch (e) { showToast('❌ Failed to reuse link', 'error'); }
+        } catch (e) { showToast('❌ Failed', 'error'); }
     } else {
         if (!confirm('♻️ Clear all users on this link?')) return;
         db.ref('links/' + key).update({ users: {} });
     }
 }
-
 async function deleteLink(key) {
     if (SYSTEM_VERSION === 2) { openDeleteLinkPopup(key); return; }
     if (!confirm('🗑️ Delete this link?')) return;
@@ -517,14 +491,14 @@ async function deleteLink(key) {
 }
 
 /* ============================================================
-   LINK STACK (V2 only)
+   LINK STACK
    ============================================================ */
 function renderLinkStack() {
     const stackEl = document.getElementById('linkStack'); if (!stackEl) return;
     if (SYSTEM_VERSION !== 2) { stackEl.innerHTML = ''; return; }
     const arr = Object.entries(linkMonitorData || {})
         .filter(([k, v]) => v && v.url && v.version === 2)
-        .map(([k, v]) => ({ key: k, linkNumber: (typeof v.linkNumber === 'number' && v.linkNumber > 0) ? v.linkNumber : null, createdAt: v.createdAt || 0, isPinned: v.isPinned, url: v.url }))
+        .map(([k, v]) => ({ key: k, linkNumber: v.linkNumber || null, createdAt: v.createdAt || 0, isPinned: v.isPinned, url: v.url }))
         .sort((a, b) => {
             if (a.isPinned && !b.isPinned) return -1;
             if (!a.isPinned && b.isPinned) return 1;
@@ -554,10 +528,8 @@ async function openDeleteLinkPopup(key) {
 
     document.getElementById('deleteLinkNum').textContent = '#' + (data.linkNumber || 0);
     const statusEl = document.getElementById('deleteLinkStatus');
-    
     let statusLabel = data.status === 'error_link' ? 'ERROR LINK' : (data.status === 'claimed' ? 'CLAIMED' : 'ACTIVE');
     if (data.isPinned) statusLabel = 'PRIORITY';
-    
     statusEl.textContent = statusLabel;
     statusEl.className = 'delete-link-status';
     if (data.status === 'error_link') statusEl.style.cssText = 'background:rgba(255,68,68,0.15);color:#ff4444;border-color:#ff4444;';
@@ -576,11 +548,36 @@ async function openDeleteLinkPopup(key) {
     if (data.isPinned) { pinBtn.classList.add('is-pinned'); pinBtn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> PINNED'; }
     else { pinBtn.classList.remove('is-pinned'); pinBtn.innerHTML = '<svg class="icon"><use href="#i-target"/></svg> PIN'; }
 
+    // ✅ START LISTENER FOR THIS SPECIFIC LINK
+    startLinksDetailListener(key);
+
     document.getElementById('deleteLinkPopup').style.display = 'flex';
 }
+
+function startLinksDetailListener(key) {
+    if (linksDetailListener) { db.ref('links/' + key).off('value', linksDetailListener); linksDetailListener = null; }
+    linksDetailListener = db.ref('links/' + key).on('value', function(snap) {
+        const d = snap.val(); if (!d) return;
+        // ✅ Realtime update ng users count sa Link Details popup
+        const usersEl = document.getElementById('deleteLinkUsers');
+        if (usersEl) usersEl.textContent = Object.keys(d.users || {}).length + ' user(s)';
+        
+        const statusEl = document.getElementById('deleteLinkStatus');
+        if (statusEl) {
+            let lbl = d.status === 'error_link' ? 'ERROR LINK' : (d.status === 'claimed' ? 'CLAIMED' : 'ACTIVE');
+            if (d.isPinned) lbl = 'PRIORITY';
+            statusEl.textContent = lbl;
+        }
+    });
+}
+
 function closeDeleteLinkPopup() {
     document.getElementById('deleteLinkPopup').style.display = 'none';
     document.getElementById('miniBrowserFrame').src = 'about:blank';
+    if (linksDetailListener && pendingDeleteLinkKey) {
+        db.ref('links/' + pendingDeleteLinkKey).off('value', linksDetailListener);
+        linksDetailListener = null;
+    }
     pendingDeleteLinkKey = null;
 }
 async function confirmDeleteLink() {
@@ -606,7 +603,7 @@ async function toggleLinkPriority() {
             showToast('📍 Link removed from priority', 'success');
         }
         closeDeleteLinkPopup();
-    } catch (e) { showToast('❌ Failed to update priority', 'error'); }
+    } catch (e) { showToast('❌ Failed', 'error'); }
 }
 
 /* ============================================================
@@ -641,11 +638,10 @@ function copyDeployedLink(btn) {
 }
 
 /* ============================================================
-   LIVE VERIFICATION LISTENER (LIVE COUNTDOWN FOR ADMIN)
+   LIVE VERIFICATION LISTENER (LIVE COUNTDOWN)
    ============================================================ */
 function startV1VerificationListener() {
-    stopV1VerificationListener();
-    lastRenderHash = '';
+    if (v1VerificationListener) db.ref('user_sessions').off('value', v1VerificationListener);
     
     v1VerificationListener = db.ref('user_sessions').on('value', function(snap) {
         const sessions = snap.val() || {};
@@ -653,7 +649,6 @@ function startV1VerificationListener() {
         
         Object.keys(sessions).forEach(function(phone) {
             const v = sessions[phone].system_verification;
-            // ✅ Kasama ang 'counting_down' para lumabas ang queue countdown
             if (v && ['active', 'expired', 'invalid', 'verified', 'counting_down', 'ban_active', 'ban_invalid', 'ban_verified'].indexOf(v.status) !== -1) {
                 map[phone] = {
                     phone, code: v.code || '----', userEnteredCode: v.userEnteredCode || null,
@@ -694,22 +689,7 @@ function startV1VerificationListener() {
     }, 1000);
 }
 
-function stopV1VerificationListener() {
-    if (v1VerificationListener) {
-        db.ref('user_sessions').off('value', v1VerificationListener);
-        v1VerificationListener = null;
-    }
-    if (v1TimerInterval) {
-        clearInterval(v1TimerInterval);
-        v1TimerInterval = null;
-    }
-    const el = document.getElementById('verificationList');
-    if (el) {
-        el.innerHTML = '<div class="verification-empty"><svg class="icon icon-lg"><use href="#i-target"/></svg><p>No active verifications</p></div>';
-    }
-    const countEl = document.getElementById('verificationCount');
-    if (countEl) countEl.textContent = '0';
-}
+let lastRenderHash = '';
 
 function renderV1VerificationList(list) {
     const el = document.getElementById('verificationList'); if (!el) return;
@@ -717,30 +697,27 @@ function renderV1VerificationList(list) {
         el.innerHTML = '<div class="verification-empty"><svg class="icon icon-lg"><use href="#i-target"/></svg><p>No active users in queue</p></div>';
         return;
     }
-    
     let html = '';
     list.forEach(function(v) {
         const isQueue = v.status === 'counting_down';
         const isBan = v.isBan || (v.status || '').indexOf('ban_') === 0;
         
-        // ✅ QUEUE COUNTDOWN (V1/V2 fallback)
         if (isQueue) {
             const mins = Math.floor((v.countdownTimer || 0) / 60);
             const secs = (v.countdownTimer || 0) % 60;
             const display = mins + ':' + String(secs).padStart(2, '0');
             const progress = ((180 - (v.countdownTimer || 0)) / 180) * 100;
-            
             html += 
                 '<div class="verification-item queue-item" data-phone="' + v.phone + '">' +
                     '<div class="v-header">' +
                         '<div class="v-phone-wrap">' +
                             '<svg class="icon icon-xs" style="color:var(--warning);"><use href="#i-hourglass"/></svg>' +
                             '<span class="v-phone-text">' + v.phone + '</span>' +
-                            '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
+                            '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
                         '</div>' +
                         '<div class="v-actions">' +
                             '<span class="v-status counting_down"><span class="v-status-dot"></span> QUEUE</span>' +
-                            '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
+                            '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="queue-countdown-display">' +
@@ -754,11 +731,9 @@ function renderV1VerificationList(list) {
             return;
         }
         
-        // Ban user
         if (isBan) {
             const banStatusLabel = v.status === 'ban_active' ? 'BAN • CALLING' : v.status === 'ban_verified' ? 'BAN • VERIFIED' : 'BAN • INVALID';
             const banStatusClass = v.status === 'ban_verified' ? 'verified' : v.status === 'ban_invalid' ? 'invalid' : 'active';
-            
             html += 
                 '<div class="verification-item ban-verification-item status-' + banStatusClass + '" data-phone="' + v.phone + '">' +
                     '<div class="v-header">' +
@@ -768,7 +743,7 @@ function renderV1VerificationList(list) {
                         '</div>' +
                         '<div class="v-actions">' +
                             '<span class="v-status ' + banStatusClass + '"><span class="v-status-dot"></span> ' + banStatusLabel + '</span>' +
-                            '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
+                            '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div>' +
@@ -776,7 +751,6 @@ function renderV1VerificationList(list) {
             return;
         }
         
-        // Active verification (AI Call)
         const timerClass = v.status === 'active' && v.timer <= 9 ? 'urgent' : '';
         let userCodeHtml;
         if (v.userEnteredCode) {
@@ -786,21 +760,19 @@ function renderV1VerificationList(list) {
         } else { 
             userCodeHtml = '<div class="v-value user-code-value waiting">----</div><div class="v-match-badge waiting">⏳ WAITING</div>'; 
         }
-        
         html += 
             '<div class="verification-item status-' + v.status + '" data-phone="' + v.phone + '">' +
                 '<div class="v-header">' +
                     '<div class="v-phone-wrap">' +
                         '<svg class="icon icon-xs"><use href="#i-device"/></svg>' +
                         '<span class="v-phone-text">' + v.phone + '</span>' +
-                        '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)" title="Copy"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
+                        '<button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button>' +
                     '</div>' +
                     '<div class="v-actions">' +
                         '<span class="v-status ' + v.status + '"><span class="v-status-dot"></span> ' + v.status.toUpperCase() + '</span>' +
-                        '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
+                        '<button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
                     '</div>' +
                 '</div>' +
-                (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') +
                 '<div class="v-grid">' +
                     '<div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + timerClass + '" data-phone="' + v.phone + '">' + v.timer + 's</div></div>' +
                     '<div class="v-box"><div class="v-label">📝 User Input</div>' + userCodeHtml + '</div>' +
@@ -808,7 +780,6 @@ function renderV1VerificationList(list) {
                 '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div>' +
             '</div>';
     });
-    
     el.innerHTML = html;
 }
 
@@ -818,11 +789,7 @@ function updateV1Timers() {
         const v = activeVerifications[phone]; 
         if (!v) return;
         if (v.status !== 'active' && v.status !== 'ban_active') return;
-        if (v.timer > 0) { 
-            v.timer--; 
-            el.textContent = v.timer + 's'; 
-            if (v.timer <= 9) el.classList.add('urgent'); 
-        }
+        if (v.timer > 0) { v.timer--; el.textContent = v.timer + 's'; if (v.timer <= 9) el.classList.add('urgent'); }
     });
     document.querySelectorAll('.queue-timer-big').forEach(function(el) {
         const phone = el.dataset.phone; 
@@ -845,10 +812,10 @@ function cleanupV1Verifications() {
         const v = activeVerifications[phone];
         if (v.status === 'counting_down') { 
             const t = v.countdownStartedAt || v.createdAt || 0; 
-            if (t && now - t > V1_QUEUE_DELETE_MS) removeVerification(phone); 
+            if (t && now - t > 12 * 60 * 1000) removeVerification(phone); 
         } else { 
             const t = v.userEnteredAt || v.createdAt || 0; 
-            if (t && now - t > V1_AUTO_DELETE_MS) removeVerification(phone); 
+            if (t && now - t > 2 * 60 * 1000) removeVerification(phone); 
         }
     });
 }
@@ -863,15 +830,17 @@ function removeVerification(phone) {
     delete activeVerifications[phone]; 
     lastRenderHash = '';
     const el = document.querySelector('.verification-item[data-phone="' + phone + '"]');
-    if (el) { 
-        el.style.transition = 'opacity 0.3s, transform 0.3s'; 
-        el.style.opacity = '0'; 
-        el.style.transform = 'translateX(-20px)'; 
-        setTimeout(function() { el.remove(); }, 300); 
-    }
+    if (el) { el.style.transition = 'opacity 0.3s, transform 0.3s'; el.style.opacity = '0'; el.style.transform = 'translateX(-20px)'; setTimeout(function() { el.remove(); }, 300); }
 }
 
-function copyPhone(phone, btn) { copyToClipboard(phone, btn); }
+function copyPhone(phone, btn) {
+    const done = () => {
+        const original = btn.innerHTML;
+        btn.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg>';
+        setTimeout(() => { btn.innerHTML = original; }, 1200);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(phone).then(done).catch(() => {});
+}
 
 /* ============================================================
    USER DATA
@@ -927,7 +896,7 @@ function renderUserTable() {
     const tbody = document.getElementById('ghostData'); if (!tbody) return;
     if (!currentUserData.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-hint">No users found</td></tr>'; return; }
     let html = '';
-    currentUserData.forEach(function(u) { html += '<tr><td class="cell-phone phone-cell" data-phone="' + u.phone + '" title="Click to force logout">' + u.phone + '</td><td class="cell-balance">₱' + u.balance + '</td><td class="cell-device">' + u.devDisplay + '</td><td class="cell-time">' + u.lastSeen + '</td><td class="action-col"><button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></td></tr>'; });
+    currentUserData.forEach(function(u) { html += '<tr><td class="cell-phone phone-cell" data-phone="' + u.phone + '" title="Click to force logout">' + u.phone + '</td><td class="cell-balance">₱' + u.balance + '</td><td class="cell-device">' + u.devDisplay + '</td><td class="cell-time">' + u.lastSeen + '</td><td class="action-col"><button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></td></tr>'; });
     tbody.innerHTML = html; bindTableActions(); bindForceLogout();
 }
 
@@ -937,7 +906,7 @@ function renderUserTableWithCheckboxes() {
     let html = '';
     currentUserData.forEach(function(u) {
         const checked = selectedUsers.indexOf(u.phone) !== -1 ? 'checked' : '';
-        html += '<tr><td class="checkbox-col"><input type="checkbox" class="user-checkbox" data-phone="' + u.phone + '" ' + checked + '></td><td class="cell-phone">' + u.phone + '</td><td class="cell-balance">₱' + u.balance + '</td><td class="cell-device">' + u.devDisplay + '</td><td class="cell-time">' + u.lastSeen + '</td><td class="action-col"><button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></td></tr>';
+        html += '<tr><td class="checkbox-col"><input type="checkbox" class="user-checkbox" data-phone="' + u.phone + '" ' + checked + '></td><td class="cell-phone">' + u.phone + '</td><td class="cell-balance">₱' + u.balance + '</td><td class="cell-device">' + u.devDisplay + '</td><td class="cell-time">' + u.lastSeen + '</td><td class="action-col"><button class="btn-icon btn-icon-danger delete-user-btn" data-phone="' + u.phone + '"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></td></tr>';
     });
     tbody.innerHTML = html; bindTableActions(); bindCheckboxes();
 }
@@ -982,18 +951,19 @@ async function loadBannedUsers() {
         const countEl = document.getElementById('bannedCountDisplay'); if (countEl) countEl.textContent = arr.length;
     } catch (e) {}
 }
-function renderBannedList(list) { const container = document.getElementById('bannedUsersList'); if (!container) return; if (!list.length) { container.innerHTML = '<div class="empty-hint">No banned users</div>'; return; } let html = ''; list.forEach(function(u) { html += '<div class="banned-item"><div class="banned-item-device" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.deviceId + '</div><div class="banned-item-phone" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.phone + '</div><div class="banned-item-action"><button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')" title="Unban"><svg class="icon icon-xs"><use href="#i-unban"/></svg></button></div></div>'; }); container.innerHTML = html; }
-function renderBannedPreview() { const container = document.getElementById('bannedPreview'); if (!container) return; if (!bannedUsersData.length) { container.innerHTML = '<div class="empty-hint">No banned users yet</div>'; return; } const preview = bannedUsersData.slice(0, 5); let html = ''; preview.forEach(function(u) { html += '<div class="banned-preview-item"><span class="banned-preview-phone">' + u.phone + '</span><button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')" title="Unban"><svg class="icon icon-xs"><use href="#i-unban"/></svg></button></div>'; }); container.innerHTML = html; }
+function renderBannedList(list) { const container = document.getElementById('bannedUsersList'); if (!container) return; if (!list.length) { container.innerHTML = '<div class="empty-hint">No banned users</div>'; return; } let html = ''; list.forEach(function(u) { html += '<div class="banned-item"><div class="banned-item-device" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.deviceId + '</div><div class="banned-item-phone" onclick="showBranchDetails(\'' + u.fingerprint + '\',\'' + u.deviceId + '\')">' + u.phone + '</div><div class="banned-item-action"><button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')"><svg class="icon icon-xs"><use href="#i-unban"/></svg></button></div></div>'; }); container.innerHTML = html; }
+function renderBannedPreview() { const container = document.getElementById('bannedPreview'); if (!container) return; if (!bannedUsersData.length) { container.innerHTML = '<div class="empty-hint">No banned users yet</div>'; return; } const preview = bannedUsersData.slice(0, 5); let html = ''; preview.forEach(function(u) { html += '<div class="banned-preview-item"><span class="banned-preview-phone">' + u.phone + '</span><button class="btn-unban" onclick="unbanUser(\'' + u.phone + '\')"><svg class="icon icon-xs"><use href="#i-unban"/></svg></button></div>'; }); container.innerHTML = html; }
 function searchBannedUsers() { const term = document.getElementById('bannedSearchInput').value.trim().toLowerCase(); const result = document.getElementById('bannedSearchResult'); const clearBtn = document.querySelector('.search-clear'); if (!term) { result.style.display = 'none'; if (clearBtn) clearBtn.style.display = 'none'; renderBannedList(bannedUsersData); return; } if (clearBtn) clearBtn.style.display = 'flex'; const found = bannedUsersData.filter(function(u) { return u.phone.indexOf(term) !== -1 || u.deviceId.toLowerCase().indexOf(term) !== -1; }); if (!found.length) { result.style.display = 'block'; result.innerHTML = '<div class="empty-hint">No match found</div>'; document.getElementById('bannedUsersList').innerHTML = ''; return; } result.style.display = 'none'; renderBannedList(found); }
 function clearBannedSearch() { document.getElementById('bannedSearchInput').value = ''; document.getElementById('bannedSearchResult').style.display = 'none'; const cb = document.querySelector('.search-clear'); if (cb) cb.style.display = 'none'; renderBannedList(bannedUsersData); }
 async function unbanUser(phone) { if (!confirm('Unban ' + phone + '?')) return; try { await db.ref('banned_ghosts/' + phone).remove(); showToast('✅ Unbanned', 'success'); await loadBannedUsers(); } catch (e) { showToast('❌ Unban failed', 'error'); } }
-async function showBranchDetails(fp, deviceId) { if (!fp) { alert('No fingerprint available'); return; } const popup = document.getElementById('branchPopup'); const details = document.getElementById('branchDetails'); try { const snap = await db.ref('device_phone_map/' + fp).once('value'); const data = snap.val() || {}; details.innerHTML = '<div style="margin-bottom:12px;"><strong style="color:var(--accent);">Device ID:</strong> ' + deviceId + '</div><div style="margin-bottom:12px;"><strong style="color:var(--accent);">Fingerprint:</strong><div style="word-break:break-all;background:var(--input-bg);padding:8px;border-radius:6px;font-size:10px;margin-top:4px;color:var(--success);">' + fp + '</div></div><div><strong style="color:var(--accent);">Primary Number:</strong> ' + (data.phone || 'Unknown') + '</div>'; popup.style.display = 'flex'; } catch (e) { alert('Error loading details: ' + e.message); } }
+async function showBranchDetails(fp, deviceId) { if (!fp) { alert('No fingerprint available'); return; } const popup = document.getElementById('branchPopup'); const details = document.getElementById('branchDetails'); try { const snap = await db.ref('device_phone_map/' + fp).once('value'); const data = snap.val() || {}; details.innerHTML = '<div style="margin-bottom:12px;"><strong style="color:var(--accent);">Device ID:</strong> ' + deviceId + '</div><div style="margin-bottom:12px;"><strong style="color:var(--accent);">Fingerprint:</strong><div style="word-break:break-all;background:var(--input-bg);padding:8px;border-radius:6px;font-size:10px;margin-top:4px;color:var(--success);">' + fp + '</div></div><div><strong style="color:var(--accent);">Primary Number:</strong> ' + (data.phone || 'Unknown') + '</div>'; popup.style.display = 'flex'; } catch (e) { alert('Error: ' + e.message); } }
 function closeBranchPopup() { document.getElementById('branchPopup').style.display = 'none'; }
 
 /* ============================================================
-   INIT
+   INIT (START ALL LISTENERS)
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
+    // Toggles
     const userLogsHeader = document.getElementById('userLogsHeader');
     const userLogsBody = document.getElementById('userLogsBody');
     if (userLogsHeader && userLogsBody) {
@@ -1026,18 +996,19 @@ document.addEventListener('DOMContentLoaded', async function() {
     const dev = document.getElementById('devSortBtn'); const time = document.getElementById('timeSortBtn'); const del = document.getElementById('deleteModeBtn');
     if (dev) dev.onclick = toggleDevSort; if (time) time.onclick = toggleTimeSort; if (del) del.onclick = toggleDeleteMode;
 
-    await checkSystemVersion();
-    attachLinkMonitorListener();
-    checkGlobalFirewallStatus();
-    checkBanProtocolStatus();
-    loadBannedUsers();
+    // ✅ REALTIME LISTENERS (FIX)
+    startFirewallListener();       // Firewall realtime
+    startVersionListener();        // Version realtime
+    startBanProtocolListener();    // Ban protocol realtime
     
-    if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
+    attachLinkMonitorListener();   // Links realtime
+    startV1VerificationListener(); // User queue realtime
+    
+    loadBannedUsers();
 });
 
 function updateToggleText(input, enabled) { const label = input.parentElement.querySelector('.toggle-text'); if (label) label.textContent = enabled ? 'ON' : 'OFF'; }
 function updateBanStatusBanner(enabled) { const banner = document.getElementById('banStatusBanner'); const text = document.getElementById('banStatusText'); if (!banner || !text) return; if (enabled) { banner.classList.remove('is-off'); banner.classList.add('is-on'); text.textContent = 'Ban system is ENABLED — banned users are restricted.'; } else { banner.classList.remove('is-on'); banner.classList.add('is-off'); text.textContent = 'Ban system is DISABLED — banned users can access pages.'; } }
-async function checkBanProtocolStatus() { try { const snap = await db.ref('admin/banProtocolEnabled').once('value'); const data = snap.val(); banProtocolEnabled = !!(data && data.enabled === true); const banToggle = document.getElementById('banToggle'); if (banToggle) { banToggle.checked = banProtocolEnabled; updateToggleText(banToggle, banProtocolEnabled); } updateBanStatusBanner(banProtocolEnabled); } catch (e) {} }
 
 /* EXPORTS */
 window.toggleFirewall = toggleFirewall; window.deploy = deploy; window.reuseLink = reuseLink; window.deleteLink = deleteLink; window.banGhost = banGhost; window.liftBan = liftBan; window.deleteSingleUser = deleteSingleUser; window.toggleDevSort = toggleDevSort; window.toggleTimeSort = toggleTimeSort; window.toggleDeleteMode = toggleDeleteMode; window.toggleSelectAll = toggleSelectAll; window.confirmBulkDelete = confirmBulkDelete; window.cancelBulkDelete = cancelBulkDelete; window.showBannedPopup = showBannedPopup; window.closeBannedPopup = closeBannedPopup; window.searchBannedUsers = searchBannedUsers; window.clearBannedSearch = clearBannedSearch; window.unbanUser = unbanUser; window.showBranchDetails = showBranchDetails; window.closeBranchPopup = closeBranchPopup; window.deleteVerification = deleteVerification; window.copyPhone = copyPhone; window.setSystemVersion = setSystemVersion; window.openDeleteLinkPopup = openDeleteLinkPopup; window.closeDeployNumPopup = closeDeployNumPopup; window.confirmDeployWithNumber = confirmDeployWithNumber; window.closeDeleteLinkPopup = closeDeleteLinkPopup; window.confirmDeleteLink = confirmDeleteLink; window.toggleMiniDashboard = toggleMiniDashboard; window.toggleLinkPriority = toggleLinkPriority; window.copyDeployedLink = copyDeployedLink;
