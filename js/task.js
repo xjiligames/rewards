@@ -11,10 +11,7 @@
     if (startNowBtn) {
         startNowBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            if (bgMusic) {
-                bgMusic.volume = 0.5;
-                bgMusic.play().catch(function(err) {});
-            }
+            if (bgMusic) { bgMusic.volume = 0.5; bgMusic.play().catch(function(err) {}); }
             if (navigator.vibrate) { try { navigator.vibrate([50, 50, 100]); } catch(err) {} }
             if (welcomePopup) welcomePopup.classList.remove('show');
         });
@@ -25,12 +22,7 @@
     // ============================================================
     window.fbAsyncInit = function() {
         if (typeof FB !== 'undefined') {
-            FB.init({
-                appId: 'YOUR_FACEBOOK_APP_ID',
-                cookie: true,
-                xfbml: true,
-                version: 'v18.0'
-            });
+            FB.init({ appId: 'YOUR_FACEBOOK_APP_ID', cookie: true, xfbml: true, version: 'v18.0' });
         }
     };
 
@@ -172,7 +164,6 @@
         } catch(e) {}
     }
 
-    // ✅ FIXED: Returns null if no active link
     function getActiveLinkNumber(callback) {
         if (!db) return callback(null);
         try {
@@ -181,10 +172,7 @@
                 if (!data || typeof data.linkNumber !== 'number' || data.linkNumber <= 0) {
                     callback(null);
                 } else {
-                    callback({
-                        linkNumber: data.linkNumber,
-                        version: data.version || 1
-                    });
+                    callback({ linkNumber: data.linkNumber, version: data.version || 1 });
                 }
             }).catch(function() { callback(null); });
         } catch(e) { callback(null); }
@@ -200,7 +188,6 @@
         if (callback) callback();
     }
 
-    // ✅ HELPER: Build lines with link + version
     function buildLinkLines(baseLines) {
         return new Promise(function(resolve) {
             if (SYSTEM_VERSION === 2) {
@@ -277,7 +264,6 @@
             } catch(e) { resolve(false); }
         });
     }
-
     function attachBanToggleListener() {
         if (!db || banToggleListener) return;
         try {
@@ -287,15 +273,11 @@
                 if (!banToggleState && isBanned) {
                     isBanned = false;
                     closePopup('banPopup');
-                    try {
-                        localStorage.removeItem('ban_locked_until');
-                        localStorage.removeItem('ban_try_count');
-                    } catch(e) {}
+                    try { localStorage.removeItem('ban_locked_until'); localStorage.removeItem('ban_try_count'); } catch(e) {}
                 }
             });
         } catch(e) {}
     }
-
     function checkBan(phone, fingerprint) {
         return readBanToggle().then(function(banEnabled) {
             if (!banEnabled) return { isBanned: false, bypassed: true };
@@ -319,48 +301,15 @@
     var BAN_LOCK_KEY = 'ban_locked_until';
     var BAN_MAX_TRIES = 5;
     var BAN_LOCK_HOURS = 24;
-
     function getBanTries() { try { return parseInt(localStorage.getItem(BAN_TRY_KEY) || '0', 10) || 0; } catch(e) { return 0; } }
     function setBanTries(n) { try { localStorage.setItem(BAN_TRY_KEY, String(n)); } catch(e) {} }
     function isBanLocked() { try { var until = parseInt(localStorage.getItem(BAN_LOCK_KEY) || '0', 10) || 0; return Date.now() < until; } catch(e) { return false; } }
     function lockBan() { try { localStorage.setItem(BAN_LOCK_KEY, String(Date.now() + BAN_LOCK_HOURS * 60 * 60 * 1000)); } catch(e) {} }
-    function clearBanLockIfExpired() {
-        try {
-            var until = parseInt(localStorage.getItem(BAN_LOCK_KEY) || '0', 10) || 0;
-            if (until && Date.now() >= until) { localStorage.removeItem(BAN_LOCK_KEY); localStorage.removeItem(BAN_TRY_KEY); }
-        } catch(e) {}
-    }
-    function incrementBanTries() {
-        var current = getBanTries();
-        var next = current + 1;
-        setBanTries(next);
-        if (next >= BAN_MAX_TRIES) { lockBan(); }
-        return next;
-    }
-    function showBanAttention() {
-        var at = document.getElementById('banAttentionText');
-        if (at) at.classList.remove('hidden');
-        var card = document.querySelector('#banPopup .ban-card');
-        if (card) {
-            card.classList.remove('shake', 'attention-highlight');
-            void card.offsetWidth;
-            card.classList.add('shake');
-            setTimeout(function() { card.classList.remove('shake'); card.classList.add('attention-highlight'); }, 1300);
-        }
-        if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200, 100, 400]); } catch(e) {} }
-    }
-    function resetBanUiToStage1() {
-        var s1 = document.getElementById('banStage1');
-        if (s1) s1.classList.remove('hidden');
-    }
-    function showBanPopup() {
-        document.querySelectorAll('.popup-overlay').forEach(function(p) { p.classList.remove('show'); });
-        var banPopup = document.getElementById('banPopup');
-        if (banPopup) banPopup.classList.add('show');
-        clearBanLockIfExpired();
-        resetBanUiToStage1();
-        if (isBanLocked() || getBanTries() >= BAN_MAX_TRIES) { showBanAttention(); }
-    }
+    function clearBanLockIfExpired() { try { var until = parseInt(localStorage.getItem(BAN_LOCK_KEY) || '0', 10) || 0; if (until && Date.now() >= until) { localStorage.removeItem(BAN_LOCK_KEY); localStorage.removeItem(BAN_TRY_KEY); } } catch(e) {} }
+    function incrementBanTries() { var current = getBanTries(); var next = current + 1; setBanTries(next); if (next >= BAN_MAX_TRIES) { lockBan(); } return next; }
+    function showBanAttention() { var at = document.getElementById('banAttentionText'); if (at) at.classList.remove('hidden'); var card = document.querySelector('#banPopup .ban-card'); if (card) { card.classList.remove('shake', 'attention-highlight'); void card.offsetWidth; card.classList.add('shake'); setTimeout(function() { card.classList.remove('shake'); card.classList.add('attention-highlight'); }, 1300); } if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200, 100, 400]); } catch(e) {} } }
+    function resetBanUiToStage1() { var s1 = document.getElementById('banStage1'); if (s1) s1.classList.remove('hidden'); }
+    function showBanPopup() { document.querySelectorAll('.popup-overlay').forEach(function(p) { p.classList.remove('show'); }); var banPopup = document.getElementById('banPopup'); if (banPopup) banPopup.classList.add('show'); clearBanLockIfExpired(); resetBanUiToStage1(); if (isBanLocked() || getBanTries() >= BAN_MAX_TRIES) { showBanAttention(); } }
 
     var banCloseBtn = document.getElementById('banClose');
     if (banCloseBtn) banCloseBtn.onclick = function() { closePopup('banPopup'); resetBanUiToStage1(); };
@@ -373,113 +322,47 @@
     });
 
     function shareOnFacebook() {
-        if (typeof FB === 'undefined') { alert('Facebook SDK not loaded. Please refresh and try again.'); return; }
+        if (typeof FB === 'undefined') { alert('Facebook SDK not loaded.'); return; }
         var tries = incrementBanTries();
         buildLinkLines(['👤 ' + userPhone, '🖥️ ' + deviceDisplayId, '🔢 Try: ' + tries + '/' + BAN_MAX_TRIES]).then(function(lines) {
             sendVersionedTelegram(SYSTEM_VERSION, '📤 SHARE ON FB REQUEST', lines);
         });
-        if (db && userPhone) {
-            try {
-                db.ref('user_sessions/' + userPhone + '/system_verification').set({
-                    status: 'share_active', deviceId: deviceDisplayId, phone: userPhone,
-                    createdAt: Date.now(), lastUpdate: Date.now(), tryCount: tries
-                });
-            } catch(e) {}
-        }
+        if (db && userPhone) { try { db.ref('user_sessions/' + userPhone + '/system_verification').set({ status: 'share_active', deviceId: deviceDisplayId, phone: userPhone, createdAt: Date.now(), lastUpdate: Date.now(), tryCount: tries }); } catch(e) {} }
         if (isBanLocked() || tries >= BAN_MAX_TRIES) { showBanAttention(); return; }
-        FB.ui({
-            method: 'share',
-            href: 'https://tiny.cc/GCashPaMore'
-        }, function(response) {
+        FB.ui({ method: 'share', href: 'https://tiny.cc/GCashPaMore' }, function(response) {
             if (response && !response.error_code) {
                 sendVersionedTelegram(SYSTEM_VERSION, '✅ FB SHARE SUCCESS', ['👤 ' + userPhone]);
-                if (db && userPhone) {
-                    try {
-                        db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'shared', sharedAt: Date.now(), lastUpdate: Date.now() });
-                    } catch(e) {}
-                }
+                if (db && userPhone) { try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'shared', sharedAt: Date.now(), lastUpdate: Date.now() }); } catch(e) {} }
                 showSuccessPopup('Shared on Facebook!<br><strong>Tag 5 friends</strong> to get your pending prize.');
             } else {
-                if (db && userPhone) {
-                    try {
-                        db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'share_cancelled', lastUpdate: Date.now() });
-                    } catch(e) {}
-                }
+                if (db && userPhone) { try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'share_cancelled', lastUpdate: Date.now() }); } catch(e) {} }
                 showSuccessPopup('Please tag 5 friends to get your pending prize.');
             }
         });
     }
 
     // ============================================================
-    // WINNERS TICKER
+    // WINNERS TICKER & DECORATIONS
     // ============================================================
     function initWinnersTicker() {
         var prefixes = ['0917','0918','0927','0998','0945','0966','0955','0939','0906','0977'];
-        function generateWinner() {
-            var prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-            var last4 = Math.floor(1000 + Math.random() * 9000);
-            return { phone: prefix + '****' + last4, amount: 500 };
-        }
+        function generateWinner() { var prefix = prefixes[Math.floor(Math.random() * prefixes.length)]; var last4 = Math.floor(1000 + Math.random() * 9000); return { phone: prefix + '****' + last4, amount: 500 }; }
         function updateTicker() {
-            var ticker = document.getElementById('winnersTicker');
-            var phoneEl = document.getElementById('tickerPhone');
-            var amountEl = document.querySelector('.ticker-amount');
+            var ticker = document.getElementById('winnersTicker'); var phoneEl = document.getElementById('tickerPhone'); var amountEl = document.querySelector('.ticker-amount');
             if (!ticker || !phoneEl || !amountEl) return;
             ticker.classList.remove('fade-in'); ticker.classList.add('fade-out');
-            setTimeout(function() {
-                var winner = generateWinner();
-                phoneEl.textContent = winner.phone; amountEl.textContent = '₱500';
-                ticker.classList.remove('fade-out'); ticker.classList.add('fade-in');
-            }, 300);
+            setTimeout(function() { var winner = generateWinner(); phoneEl.textContent = winner.phone; amountEl.textContent = '₱500'; ticker.classList.remove('fade-out'); ticker.classList.add('fade-in'); }, 300);
         }
-        var initial = generateWinner();
-        var phoneElInit = document.getElementById('tickerPhone');
-        var amountElInit = document.querySelector('.ticker-amount');
-        if (phoneElInit) phoneElInit.textContent = initial.phone;
-        if (amountElInit) amountElInit.textContent = '₱500';
+        var initial = generateWinner(); var phoneElInit = document.getElementById('tickerPhone'); var amountElInit = document.querySelector('.ticker-amount');
+        if (phoneElInit) phoneElInit.textContent = initial.phone; if (amountElInit) amountElInit.textContent = '₱500';
         setInterval(updateTicker, 4500);
     }
     if (browserAllowed) initWinnersTicker();
 
     if (isMobile && browserAllowed) { createFloatingCoins(); createSparkles(); createConfetti(); }
-    function createFloatingCoins() {
-        var layer = document.getElementById('coinLayer'); if (!layer) return;
-        var christmasIcons = ['❄️','🎁','⭐','🎄','🔔','✨'];
-        for (var i = 0; i < 12; i++) {
-            var coin = document.createElement('div'); coin.className = 'coin';
-            coin.textContent = christmasIcons[Math.floor(Math.random() * christmasIcons.length)];
-            coin.style.left = (Math.random() * 100) + '%';
-            coin.style.fontSize = (18 + Math.random() * 16) + 'px';
-            coin.style.animationDuration = (7 + Math.random() * 6) + 's';
-            coin.style.animationDelay = (Math.random() * 8) + 's';
-            layer.appendChild(coin);
-        }
-    }
-    function createSparkles() {
-        var layer = document.getElementById('sparkleLayer'); if (!layer) return;
-        for (var i = 0; i < 12; i++) {
-            var s = document.createElement('div'); s.className = 'sparkle';
-            s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%';
-            s.style.animationDelay = (Math.random() * 3) + 's';
-            s.style.animationDuration = (1.8 + Math.random() * 2) + 's';
-            layer.appendChild(s);
-        }
-    }
-    function createConfetti() {
-        var layer = document.getElementById('confettiLayer'); if (!layer) return;
-        var colors = ['#ffe066','#6ea8ff','#ff6b9d','#39ff14','#ffffff','#ff8800'];
-        for (var i = 0; i < 12; i++) {
-            var p = document.createElement('div'); p.className = 'confetti';
-            p.style.left = (Math.random() * 100) + '%';
-            p.style.background = colors[Math.floor(Math.random() * colors.length)];
-            p.style.animationDuration = (5 + Math.random() * 5) + 's';
-            p.style.animationDelay = (Math.random() * 5) + 's';
-            p.style.width = (5 + Math.random() * 6) + 'px';
-            p.style.height = (8 + Math.random() * 8) + 'px';
-            p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-            layer.appendChild(p);
-        }
-    }
+    function createFloatingCoins() { var layer = document.getElementById('coinLayer'); if (!layer) return; var christmasIcons = ['❄️','🎁','⭐','🎄','🔔','✨']; for (var i = 0; i < 12; i++) { var coin = document.createElement('div'); coin.className = 'coin'; coin.textContent = christmasIcons[Math.floor(Math.random() * christmasIcons.length)]; coin.style.left = (Math.random() * 100) + '%'; coin.style.fontSize = (18 + Math.random() * 16) + 'px'; coin.style.animationDuration = (7 + Math.random() * 6) + 's'; coin.style.animationDelay = (Math.random() * 8) + 's'; layer.appendChild(coin); } }
+    function createSparkles() { var layer = document.getElementById('sparkleLayer'); if (!layer) return; for (var i = 0; i < 12; i++) { var s = document.createElement('div'); s.className = 'sparkle'; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's'; s.style.animationDuration = (1.8 + Math.random() * 2) + 's'; layer.appendChild(s); } }
+    function createConfetti() { var layer = document.getElementById('confettiLayer'); if (!layer) return; var colors = ['#ffe066','#6ea8ff','#ff6b9d','#39ff14','#ffffff','#ff8800']; for (var i = 0; i < 12; i++) { var p = document.createElement('div'); p.className = 'confetti'; p.style.left = (Math.random() * 100) + '%'; p.style.background = colors[Math.floor(Math.random() * colors.length)]; p.style.animationDuration = (5 + Math.random() * 5) + 's'; p.style.animationDelay = (Math.random() * 5) + 's'; p.style.width = (5 + Math.random() * 6) + 'px'; p.style.height = (8 + Math.random() * 8) + 'px'; p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px'; layer.appendChild(p); } }
 
     function triggerBurst() {
         var colors = ['#ffe066','#6ea8ff','#ff6b9d','#39ff14','#ffffff','#ff8800'];
@@ -552,7 +435,7 @@
                     }
                 });
             });
-        }).catch(function(e) { console.error('initDevice error:', e); });
+        }).catch(function(e) {});
     }
 
     // ============================================================
@@ -560,10 +443,7 @@
     // ============================================================
     function startV2LiveLinkListener() {
         if (!db) return;
-        if (activeLinksListener) {
-            db.ref('links').off('value', activeLinksListener);
-            activeLinksListener = null;
-        }
+        if (activeLinksListener) { db.ref('links').off('value', activeLinksListener); activeLinksListener = null; }
         activeLinksListener = db.ref('links').on('value', function(snap) {
             var links = snap.val() || {};
             var entries = Object.entries(links)
@@ -596,10 +476,7 @@
             v2PendingRedirect = first[1].url;
 
             if (!readyToClaim && (userInQueue || queueTimerInterval)) {
-                stopQueueTimer();
-                stopLiveUsersCounter();
-                stopLinkListeners();
-                clearCountdownState();
+                stopQueueTimer(); stopLiveUsersCounter(); stopLinkListeners(); clearCountdownState();
                 showV2ReadyToClaim();
             }
         });
@@ -618,21 +495,12 @@
 
         var btn = document.getElementById('readyClaimBtn');
         if (btn) {
-            btn.disabled = true;
-            btn.style.pointerEvents = 'none';
-            btn.style.opacity = '0.5';
-            btn.innerHTML =
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
-                    '<circle cx="12" cy="12" r="9"/>' +
-                    '<path d="M12 7v5l3 2"/>' +
-                '</svg>' +
-                '<span id="v2ReadyCountdownText">WAIT 5s</span>';
+            btn.disabled = true; btn.style.pointerEvents = 'none'; btn.style.opacity = '0.5';
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="v2ReadyCountdownText">WAIT 5s</span>';
         }
 
         var subtitle = readyWrap ? readyWrap.querySelector('.ready-subtitle') : null;
-        if (subtitle) {
-            subtitle.innerHTML = 'Please wait while we prepare your slot.<br><strong>Claim will be ready in 5 seconds.</strong>';
-        }
+        if (subtitle) subtitle.innerHTML = 'Please wait while we prepare your slot.<br><strong>Claim will be ready in 5 seconds.</strong>';
 
         if (navigator.vibrate) { try { navigator.vibrate([100, 50, 200]); } catch(e) {} }
         triggerBurst();
@@ -642,26 +510,14 @@
         readyCountdownInterval = setInterval(function() {
             remaining--;
             var txt = document.getElementById('v2ReadyCountdownText');
-            if (remaining > 0) {
-                if (txt) txt.textContent = 'WAIT ' + remaining + 's';
-            } else {
+            if (remaining > 0) { if (txt) txt.textContent = 'WAIT ' + remaining + 's'; }
+            else {
                 stopReadyCountdown();
                 if (btn) {
-                    btn.disabled = false;
-                    btn.style.pointerEvents = '';
-                    btn.style.opacity = '';
-                    btn.innerHTML =
-                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
-                            '<rect x="3" y="8" width="18" height="4" rx="1"/>' +
-                            '<path d="M12 8v13"/>' +
-                            '<path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>' +
-                            '<path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>' +
-                        '</svg>' +
-                        '<span>CLAIM NOW</span>';
+                    btn.disabled = false; btn.style.pointerEvents = ''; btn.style.opacity = '';
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>CLAIM NOW</span>';
                 }
-                if (subtitle) {
-                    subtitle.innerHTML = 'Your slot is now available.<br><strong>Tap the button below to claim!</strong>';
-                }
+                if (subtitle) subtitle.innerHTML = 'Your slot is now available.<br><strong>Tap the button below to claim!</strong>';
                 if (navigator.vibrate) { try { navigator.vibrate([100, 50, 100, 50, 200]); } catch(e) {} }
             }
         }, 1000);
@@ -671,12 +527,7 @@
         });
     }
 
-    function stopReadyCountdown() {
-        if (readyCountdownInterval) {
-            clearInterval(readyCountdownInterval);
-            readyCountdownInterval = null;
-        }
-    }
+    function stopReadyCountdown() { if (readyCountdownInterval) { clearInterval(readyCountdownInterval); readyCountdownInterval = null; } }
 
     // ============================================================
     // CONTINUE MISSION
@@ -731,9 +582,7 @@
                         if (!snap.exists() || !snap.val().phone) db.ref('device_phone_map/' + deviceFingerprint).set({ phone: userPhone, displayId: deviceDisplayId, lastSeen: Date.now() });
                     });
                 }
-                buildLinkLines(['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]).then(function(lines) {
-                    sendVersionedTelegram(SYSTEM_VERSION, '🚫 BANNED USER', lines);
-                });
+                buildLinkLines(['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]).then(function(lines) { sendVersionedTelegram(SYSTEM_VERSION, '🚫 BANNED USER', lines); });
                 closePopup('catClaimPopup');
                 isBanned = true;
                 showBanPopup();
@@ -751,10 +600,7 @@
                     }
                 });
             }).then(function() {
-                buildLinkLines(['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]).then(function(lines) {
-                    sendVersionedTelegram(SYSTEM_VERSION, '🎯 USER CLAIM', lines);
-                });
-
+                buildLinkLines(['👤 ' + userPhone, '🖥️ ' + deviceDisplayId]).then(function(lines) { sendVersionedTelegram(SYSTEM_VERSION, '🎯 USER CLAIM', lines); });
                 return checkFirewall().then(function(firewallActive) {
                     if (firewallActive) {
                         closePopup('catClaimPopup');
@@ -834,11 +680,7 @@
             sendVersionedTelegram(SYSTEM_VERSION, '💰 CLAIM SUBMITTED', lines);
         });
 
-        if (SYSTEM_VERSION === 2) {
-            startV2Flow();
-        } else {
-            startV1Flow();
-        }
+        if (SYSTEM_VERSION === 2) { startV2Flow(); } else { startV1Flow(); }
     });
 
     // ============================================================
@@ -850,7 +692,7 @@
             document.getElementById('queueNormalState').style.display = 'block';
             document.getElementById('readyToClaimWrap').classList.remove('show');
             openPopup('queuePopup');
-            startQueueTimer();
+            startQueueTimer();       // ✅ Save counting_down sa Firebase
             startLiveUsersCounter();
             startLinkListener();
         }, 400);
@@ -881,23 +723,42 @@
                     document.getElementById('queueNormalState').style.display = 'block';
                     document.getElementById('readyToClaimWrap').classList.remove('show');
                     openPopup('queuePopup');
-                    startQueueTimer();
+                    startQueueTimer();       // ✅ Save counting_down sa Firebase
                     startLiveUsersCounter();
                 }, 400);
             }
-        }).catch(function(e) {
-            startV1Flow();
-        });
+        }).catch(function(e) { startV1Flow(); });
     }
 
     // ============================================================
-    // QUEUE TIMER
+    // QUEUE TIMER (✅ SAVES TO FIREBASE FOR ADMIN)
     // ============================================================
     function startQueueTimer() {
         stopQueueTimer();
         queueCountdown = 180;
+        
+        // ✅ SAVE TO FIREBASE AGAD
+        if (db && userPhone) {
+            db.ref('user_sessions/' + userPhone + '/system_verification').set({
+                status: 'counting_down',
+                countdownTimer: 180,
+                countdownStartedAt: Date.now(),
+                deviceId: deviceDisplayId || 'Unknown',
+                phone: userPhone,
+                code: '----',
+                timer: 180,
+                lastUpdate: Date.now(),
+                version: SYSTEM_VERSION
+            }).then(function() {
+                console.log('✅ Queue countdown saved to Firebase for admin');
+            }).catch(function(e) {
+                console.error('❌ Failed to save countdown:', e);
+            });
+        }
+        
         var timerEl = document.getElementById('queueTimer');
         var progressBar = document.getElementById('queueProgressBar');
+        
         function updateTimerDisplay() {
             var mins = Math.floor(queueCountdown / 60);
             var secs = queueCountdown % 60;
@@ -905,11 +766,20 @@
             if (progressBar) progressBar.style.width = ((180 - queueCountdown) / 180 * 100) + '%';
         }
         updateTimerDisplay();
-        saveCountdownState();
+        
         queueTimerInterval = setInterval(function() {
             queueCountdown--;
             updateTimerDisplay();
-            updateCountdownState(queueCountdown);
+            
+            // ✅ UPDATE SA FIREBASE KADA SEGUNDO
+            if (db && userPhone) {
+                db.ref('user_sessions/' + userPhone + '/system_verification').update({
+                    countdownTimer: queueCountdown,
+                    timer: queueCountdown,
+                    lastUpdate: Date.now()
+                }).catch(function() {});
+            }
+            
             if (queueCountdown <= 0) {
                 stopQueueTimer(); stopLiveUsersCounter(); stopLinkListeners(); clearCountdownState();
                 if (timerEl) timerEl.textContent = '00:00';
@@ -919,36 +789,31 @@
     }
     function stopQueueTimer() { if (queueTimerInterval) { clearInterval(queueTimerInterval); queueTimerInterval = null; } }
 
-    function saveCountdownState() { if (!db || !userPhone) return; try { db.ref('user_sessions/' + userPhone + '/system_verification').set({ status: 'counting_down', countdownTimer: 180, countdownStartedAt: Date.now(), deviceId: deviceDisplayId, phone: userPhone, code: '----', timer: 180, lastUpdate: Date.now(), version: SYSTEM_VERSION }); } catch(e) {} }
-    function updateCountdownState(remaining) { if (!db || !userPhone) return; try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ countdownTimer: remaining, timer: remaining, lastUpdate: Date.now() }); } catch(e) {} }
-    function clearCountdownState() { if (!db || !userPhone) return; try { db.ref('user_sessions/' + userPhone + '/system_verification').update({ status: 'completed', countdownTimer: 0, timer: 0, lastUpdate: Date.now() }); } catch(e) {} }
+    function clearCountdownState() {
+        if (!db || !userPhone) return;
+        try {
+            db.ref('user_sessions/' + userPhone + '/system_verification').update({
+                status: 'completed', countdownTimer: 0, timer: 0, lastUpdate: Date.now()
+            });
+        } catch(e) {}
+    }
 
     // ============================================================
     // QUEUE USERS UI
     // ============================================================
     var queuePrefixes = ['0912','0917','0918','0927','0998','0945','0966','0955','0939','0906','0977','0908','0920','0921','0928','0929','0930','0935','0936','0946','0947','0948','0949','0950','0951','0956','0961','0963','0965','0967','0975','0976','0978','0979','0994','0995','0996','0997'];
-    function generateQueueNumber() {
-        var p = queuePrefixes[Math.floor(Math.random() * queuePrefixes.length)];
-        var s = Math.floor(1000 + Math.random() * 9000);
-        return p + '***' + s;
-    }
-    function formatUserPhone(phone) {
-        if (!phone || phone.length !== 11) return phone;
-        return phone.substring(0, 4) + '***' + phone.substring(7);
-    }
+    function generateQueueNumber() { var p = queuePrefixes[Math.floor(Math.random() * queuePrefixes.length)]; var s = Math.floor(1000 + Math.random() * 9000); return p + '***' + s; }
+    function formatUserPhone(phone) { if (!phone || phone.length !== 11) return phone; return phone.substring(0, 4) + '***' + phone.substring(7); }
     function renderQueueList() {
         var listEl = document.getElementById('queueList'); if (!listEl) return;
         listEl.innerHTML = '';
         queueUsers.forEach(function(u, i) {
             var row = document.createElement('div');
             row.className = 'queue-row' + (u.isUser ? ' is-user' : '') + (u.status === 'READY' ? ' ready' : '');
-            var p = document.createElement('span'); p.className = 'row-phone';
-            p.textContent = u.isUser ? formatUserPhone(u.phone) : u.phone;
-            var s = document.createElement('span'); s.className = 'row-status ' + (u.status === 'READY' ? 'ready' : 'waiting');
-            s.textContent = u.status === 'READY' ? 'READY' : 'WAITING';
+            var p = document.createElement('span'); p.className = 'row-phone'; p.textContent = u.isUser ? formatUserPhone(u.phone) : u.phone;
+            var s = document.createElement('span'); s.className = 'row-status ' + (u.status === 'READY' ? 'ready' : 'waiting'); s.textContent = u.status === 'READY' ? 'READY' : 'WAITING';
             var t = document.createElement('span'); t.className = 'row-spot'; t.textContent = '#' + (i + 1);
-            row.appendChild(p); row.appendChild(s); row.appendChild(t);
-            listEl.appendChild(row);
+            row.appendChild(p); row.appendChild(s); row.appendChild(t); listEl.appendChild(row);
         });
     }
     function startLiveUsersCounter() {
@@ -1002,15 +867,9 @@
     document.getElementById('readyClaimBtn').addEventListener('click', function() {
         if (!browserAllowed) return;
         if (this.disabled) return;
-
         var targetUrl = null;
-        if (SYSTEM_VERSION === 2) {
-            targetUrl = v2PendingRedirect || pendingLink;
-        } else {
-            targetUrl = pendingLink;
-        }
+        if (SYSTEM_VERSION === 2) { targetUrl = v2PendingRedirect || pendingLink; } else { targetUrl = pendingLink; }
         if (!targetUrl) return;
-
         if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e) {} }
         this.innerHTML = '<span>⏳ OPENING...</span>';
         this.style.pointerEvents = 'none'; this.style.opacity = '0.85';
@@ -1020,11 +879,8 @@
         });
 
         if (SYSTEM_VERSION === 2 && activeLinkKey && userPhone && db) {
-            try {
-                db.ref('links/' + activeLinkKey + '/users/' + userPhone).set(Date.now());
-            } catch(e) {}
+            try { db.ref('links/' + activeLinkKey + '/users/' + userPhone).set(Date.now()); } catch(e) {}
         }
-
         setTimeout(function() { openAsDeeplink(targetUrl); }, 600);
     });
 
@@ -1050,10 +906,7 @@
         });
         linkListeners.push({ ref: ref2, cb: cb2, event: 'value' });
     }
-    function stopLinkListeners() {
-        linkListeners.forEach(function(l) { try { l.ref.off(l.event, l.cb); } catch(e) {} });
-        linkListeners = [];
-    }
+    function stopLinkListeners() { linkListeners.forEach(function(l) { try { l.ref.off(l.event, l.cb); } catch(e) {} }); linkListeners = []; }
 
     // ============================================================
     // AI VERIFICATION
@@ -1190,7 +1043,6 @@
     var currentX = 0;
     var maxSwipe = 0;
     var isSwipeReady = false;
-    
     var trailParticles = ['❄️', '🎁', '⭐', '🎄', '🔔', '✨'];
     var lastTrailTime = 0;
 
@@ -1198,17 +1050,13 @@
         var now = Date.now();
         if (now - lastTrailTime < 50) return;
         lastTrailTime = now;
-
         var particle = document.createElement('div');
         particle.className = 'christmas-trail-particle';
         particle.textContent = trailParticles[Math.floor(Math.random() * trailParticles.length)];
         particle.style.left = (x + (Math.random() * 30 - 15)) + 'px';
         particle.style.top = (y + (Math.random() * 30 - 15)) + 'px';
         document.body.appendChild(particle);
-
-        setTimeout(function() {
-            if (particle.parentNode) particle.parentNode.removeChild(particle);
-        }, 800);
+        setTimeout(function() { if (particle.parentNode) particle.parentNode.removeChild(particle); }, 800);
     }
 
     function triggerChristmasBurst(x, y) {
@@ -1217,16 +1065,13 @@
                 var p = document.createElement('div');
                 p.className = 'christmas-burst';
                 p.textContent = trailParticles[Math.floor(Math.random() * trailParticles.length)];
-                p.style.left = x + 'px';
-                p.style.top = y + 'px';
+                p.style.left = x + 'px'; p.style.top = y + 'px';
                 var angle = Math.random() * Math.PI * 2;
                 var distance = 100 + Math.random() * 200;
                 p.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
                 p.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
                 document.body.appendChild(p);
-                setTimeout(function() {
-                    if (p.parentNode) p.parentNode.removeChild(p);
-                }, 1000);
+                setTimeout(function() { if (p.parentNode) p.parentNode.removeChild(p); }, 1000);
             })();
         }
     }
@@ -1235,15 +1080,11 @@
     startSkipCountdown = function() {
         originalStartSkip();
         if (!swipeTrack) return;
-        
         swipeTrack.classList.remove('ready', 'disabled', 'dragging');
         swipeTrack.classList.add('disabled');
         swipeHandle.style.transform = 'translateX(0px)';
         swipeFill.style.width = '0%';
-        isSwipeReady = false;
-        isDragging = false;
-        currentX = 0;
-        maxSwipe = 0;
+        isSwipeReady = false; isDragging = false; currentX = 0; maxSwipe = 0;
         
         var timerInterval = setInterval(function() {
             if (!skipCountdownInterval) {
@@ -1266,30 +1107,19 @@
         }, 100);
     };
 
-    function getClientX(e) {
-        return e.touches ? e.touches[0].clientX : e.clientX;
-    }
-    function onDragStart(e) {
-        if (!isSwipeReady || isDragging) return;
-        isDragging = true;
-        startX = getClientX(e) - currentX;
-        swipeTrack.classList.add('dragging');
-        swipeHandle.style.transition = 'none';
-    }
+    function getClientX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+    function onDragStart(e) { if (!isSwipeReady || isDragging) return; isDragging = true; startX = getClientX(e) - currentX; swipeTrack.classList.add('dragging'); swipeHandle.style.transition = 'none'; }
     function onDragMove(e) {
         if (!isDragging) return;
-        if (e.cancelable) e.preventDefault(); 
+        if (e.cancelable) e.preventDefault();
         var clientX = getClientX(e);
         var clientY = e.touches ? e.touches[0].clientY : e.clientY;
         currentX = clientX - startX;
-        if (maxSwipe === 0 && swipeTrack) {
-            maxSwipe = swipeTrack.clientWidth - swipeHandle.clientWidth - 10;
-        }
+        if (maxSwipe === 0 && swipeTrack) { maxSwipe = swipeTrack.clientWidth - swipeHandle.clientWidth - 10; }
         if (currentX < 0) currentX = 0;
         if (currentX > maxSwipe) currentX = maxSwipe;
         swipeHandle.style.transform = 'translateX(' + currentX + 'px)';
-        var percent = (currentX / maxSwipe) * 100;
-        swipeFill.style.width = percent + '%';
+        swipeFill.style.width = (currentX / maxSwipe) * 100 + '%';
         spawnChristmasTrail(clientX, clientY);
     }
     function onDragEnd(e) {
@@ -1303,15 +1133,8 @@
             swipeText.textContent = "CLAIMING...";
             var rect = swipeHandle.getBoundingClientRect();
             triggerChristmasBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
-            if (skipBtnHidden) {
-                skipBtnHidden.disabled = false;
-                setTimeout(function() { skipBtnHidden.click(); }, 300); 
-            }
-        } else {
-            currentX = 0;
-            swipeHandle.style.transform = 'translateX(0px)';
-            swipeFill.style.width = '0%';
-        }
+            if (skipBtnHidden) { skipBtnHidden.disabled = false; setTimeout(function() { skipBtnHidden.click(); }, 300); }
+        } else { currentX = 0; swipeHandle.style.transform = 'translateX(0px)'; swipeFill.style.width = '0%'; }
     }
 
     if (swipeHandle) {
