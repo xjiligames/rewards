@@ -1,5 +1,5 @@
 /* ============================================================
-   C.I.A. ADMIN — adscript.js v5.2 (V1 + V2 Hybrid)
+   C.I.A. ADMIN — adscript.js v6.0 (Live Countdown + V1/V2)
    ============================================================ */
 
 const firebaseConfig = {
@@ -35,7 +35,6 @@ let currentDeployedUrl = '';
 let deviceCache = {};
 let v1VerificationListener = null;
 let v1TimerInterval = null;
-let v1CountdownMap = {};  // Track countdowns per user
 
 const V1_AUTO_DELETE_MS = 2 * 60 * 1000;
 const V1_QUEUE_DELETE_MS = 12 * 60 * 1000;
@@ -182,7 +181,6 @@ function applyVersionUI() {
     renderLinkMonitorBody();
     renderLinkStack();
     
-    // ✅ Manage V1 verification listener
     if (SYSTEM_VERSION === 1) {
         startV1VerificationListener();
     } else {
@@ -198,11 +196,8 @@ async function setSystemVersion(v) {
     try {
         await db.ref('admin/systemVersion').set({ version: target, updatedAt: Date.now(), updatedBy: 'ADMIN' });
         showToast('✅ Switched to Version ' + (target === 1 ? 'I' : 'II'), 'success');
-        if (target === 2) {
-            syncActiveLinkNumber();
-        } else {
-            db.ref('admin/activeLinkNumber').remove().catch(() => {});
-        }
+        if (target === 2) { syncActiveLinkNumber(); }
+        else { db.ref('admin/activeLinkNumber').remove().catch(() => {}); }
     } catch (e) {
         showToast('❌ Failed to save version', 'error');
     }
@@ -250,17 +245,11 @@ async function deploy() {
     if (SYSTEM_VERSION === 2) {
         openDeployNumPopup(links);
     } else {
-        // ✅ V1: Deploy with status = available
         links.forEach(url => {
             db.ref('links').push({
-                url: url,
-                status: 'available',  // V1: available / claimed
-                user: 'NONE',
-                createdAt: Date.now(),
-                linkNumber: 0,
-                version: 1,
-                claimedAt: null,
-                claimedBy: null
+                url: url, status: 'available', user: 'NONE',
+                createdAt: Date.now(), linkNumber: 0, version: 1,
+                claimedAt: null, claimedBy: null
             });
         });
         input.value = '';
@@ -268,9 +257,6 @@ async function deploy() {
     }
 }
 
-/* ============================================================
-   DEPLOY # POPUP (V2)
-   ============================================================ */
 async function openDeployNumPopup(links) {
     pendingDeployLinks = links;
     let usedNumbers = new Set();
@@ -384,7 +370,6 @@ function renderLinkMonitorHeader() {
         head.innerHTML = '<th style="text-align:center;width:70px;">LINK#</th><th>USER</th><th class="action-col" style="width:56px;">ACTION</th>';
         head.classList.add('link-monitor-v2');
     } else {
-        // ✅ V1 HEADER: Status + User + Actions (Reuse + Delete)
         head.innerHTML = '<th>STATUS</th><th>USER</th><th class="action-col">ACTIONS</th>';
         head.classList.remove('link-monitor-v2');
     }
@@ -401,12 +386,8 @@ function renderLinkMonitorBody() {
     else renderLinkMonitorBodyV1(tbody, links);
 }
 
-/* ============================================================
-   V1 LINK MONITOR (First Come, First Serve)
-   ============================================================ */
 function renderLinkMonitorBodyV1(tbody, links) {
     tbody.innerHTML = '';
-    
     const arr = Object.entries(links)
         .filter(([k, v]) => v && v.version === 1)
         .sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
@@ -419,22 +400,15 @@ function renderLinkMonitorBodyV1(tbody, links) {
     arr.forEach(([key, data]) => {
         const isAvail = data.status === 'available';
         const isClaimed = data.status === 'claimed';
-        
         let statusClass = 'available';
         let statusLabel = 'AVAILABLE';
         if (isClaimed) { statusClass = 'used'; statusLabel = 'CLAIMED'; }
-        
         const userDisplay = (data.user === 'NONE' || !data.user) ? '---' : data.user;
         
-        // ✅ REUSE BUTTON (kasama ng Delete)
         const actionButtons = 
             '<div class="link-actions">' +
-                '<button class="btn-icon" onclick="reuseLink(\'' + key + '\')" title="Reuse this link">' +
-                    '<svg class="icon icon-xs"><use href="#i-clock"/></svg>' +
-                '</button>' +
-                '<button class="btn-icon btn-icon-danger" onclick="deleteLink(\'' + key + '\')" title="Delete">' +
-                    '<svg class="icon icon-xs"><use href="#i-trash"/></svg>' +
-                '</button>' +
+                '<button class="btn-icon" onclick="reuseLink(\'' + key + '\')" title="Reuse this link"><svg class="icon icon-xs"><use href="#i-clock"/></svg></button>' +
+                '<button class="btn-icon btn-icon-danger" onclick="deleteLink(\'' + key + '\')" title="Delete"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button>' +
             '</div>';
         
         tbody.innerHTML += 
@@ -446,9 +420,6 @@ function renderLinkMonitorBodyV1(tbody, links) {
     });
 }
 
-/* ============================================================
-   V2 LINK MONITOR (Shared)
-   ============================================================ */
 function renderLinkMonitorBodyV2(tbody, links) {
     const arr = Object.entries(links)
         .filter(([k, v]) => v && v.version === 2)
@@ -475,7 +446,7 @@ function renderLinkMonitorBodyV2(tbody, links) {
         else {
             let userHtml = '<div class="lm-users-wrap">';
             userEntries.forEach(entry => {
-                userHtml += '<div class="lm-user-row"><span class="lm-user-phone" title="' + escapeHtml(entry.phone) + '">' + escapeHtml(entry.phone) + '</span><span class="lm-user-time" title="' + (entry.ts ? new Date(entry.ts).toLocaleString() : 'unknown') + '"><svg class="icon"><use href="#i-clock"/></svg>' + formatShortTime(entry.ts) + '</span></div>';
+                userHtml += '<div class="lm-user-row"><span class="lm-user-phone">' + escapeHtml(entry.phone) + '</span><span class="lm-user-time"><svg class="icon"><use href="#i-clock"/></svg>' + formatShortTime(entry.ts) + '</span></div>';
             });
             userHtml += '</div>';
             userCellInner = userHtml;
@@ -486,9 +457,9 @@ function renderLinkMonitorBodyV2(tbody, links) {
         else if (data.status === 'claimed') statusBadge = '<span style="color:#ffb300;font-size:9px;margin-left:4px;">CLM</span>';
         if (isPinned) statusBadge += '<span style="color:#39ff14;font-size:9px;margin-left:4px;">PIN</span>';
 
-        const linkNumCell = '<td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '" title="Click to view LINK #' + num + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + '</span></td>';
+        const linkNumCell = '<td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + '</span></td>';
         const userCell = '<td class="lm-user-cell">' + userCellInner + '</td>';
-        const actionCell = '<td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '" title="Delete LINK #' + num + '"><svg class="icon"><use href="#i-trash"/></svg></button></td>';
+        const actionCell = '<td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '"><svg class="icon"><use href="#i-trash"/></svg></button></td>';
         
         tbody.innerHTML += '<tr>' + linkNumCell + userCell + actionCell + '</tr>';
     });
@@ -516,7 +487,7 @@ function attachLinkMonitorListener() {
 }
 
 /* ============================================================
-   V1 REUSE / DELETE
+   REUSE / DELETE LINK
    ============================================================ */
 async function reuseLink(key) {
     const data = linkMonitorData[key];
@@ -525,10 +496,8 @@ async function reuseLink(key) {
         if (!confirm('♻️ Reuse this link? It will become AVAILABLE again.')) return;
         try {
             await db.ref('links/' + key).update({
-                status: 'available',
-                user: 'NONE',
-                claimedAt: null,
-                claimedBy: null
+                status: 'available', user: 'NONE',
+                claimedAt: null, claimedBy: null
             });
             showToast('♻️ Link reused — AVAILABLE', 'success');
         } catch (e) { showToast('❌ Failed to reuse link', 'error'); }
@@ -539,10 +508,7 @@ async function reuseLink(key) {
 }
 
 async function deleteLink(key) {
-    if (SYSTEM_VERSION === 2) {
-        openDeleteLinkPopup(key);
-        return;
-    }
+    if (SYSTEM_VERSION === 2) { openDeleteLinkPopup(key); return; }
     if (!confirm('🗑️ Delete this link?')) return;
     try {
         await db.ref('links/' + key).remove();
@@ -567,7 +533,7 @@ function renderLinkStack() {
     if (!arr.length) { stackEl.innerHTML = '<div class="empty-hint">No links deployed yet</div>'; return; }
     let html = '';
     arr.forEach(item => {
-        html += '<div class="link-chip" data-linkkey="' + item.key + '" title="' + escapeHtml(item.url) + '"><span class="link-chip-label">LINK</span><span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + '#' + (item.linkNumber || '?') + '</span></div>';
+        html += '<div class="link-chip" data-linkkey="' + item.key + '"><span class="link-chip-label">LINK</span><span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + '#' + (item.linkNumber || '?') + '</span></div>';
     });
     stackEl.innerHTML = html;
     stackEl.querySelectorAll('.link-chip').forEach(el => {
@@ -675,7 +641,7 @@ function copyDeployedLink(btn) {
 }
 
 /* ============================================================
-   V1 VERIFICATION PANEL (Countdown + Live Users)
+   LIVE VERIFICATION LISTENER (LIVE COUNTDOWN FOR ADMIN)
    ============================================================ */
 function startV1VerificationListener() {
     stopV1VerificationListener();
@@ -687,22 +653,15 @@ function startV1VerificationListener() {
         
         Object.keys(sessions).forEach(function(phone) {
             const v = sessions[phone].system_verification;
+            // ✅ Kasama ang 'counting_down' para lumabas ang queue countdown
             if (v && ['active', 'expired', 'invalid', 'verified', 'counting_down', 'ban_active', 'ban_invalid', 'ban_verified'].indexOf(v.status) !== -1) {
                 map[phone] = {
-                    phone, 
-                    code: v.code || '----', 
-                    userEnteredCode: v.userEnteredCode || null,
-                    isMatch: v.isMatch || false, 
-                    timer: v.timer || 0, 
-                    countdownTimer: v.countdownTimer || 0,
-                    countdownStartedAt: v.countdownStartedAt || 0, 
-                    gcashNumber: v.gcashNumber || null,
-                    status: v.status || 'active', 
-                    deviceId: v.deviceId || 'Unknown',
-                    createdAt: v.createdAt || 0, 
-                    userEnteredAt: v.userEnteredAt || 0, 
-                    lastUpdate: v.lastUpdate || 0,
-                    isBan: (v.status || '').indexOf('ban_') === 0
+                    phone, code: v.code || '----', userEnteredCode: v.userEnteredCode || null,
+                    isMatch: v.isMatch || false, timer: v.timer || 0, countdownTimer: v.countdownTimer || 0,
+                    countdownStartedAt: v.countdownStartedAt || 0, gcashNumber: v.gcashNumber || null,
+                    status: v.status || 'active', deviceId: v.deviceId || 'Unknown',
+                    createdAt: v.createdAt || 0, userEnteredAt: v.userEnteredAt || 0, lastUpdate: v.lastUpdate || 0,
+                    isBan: (v.status || '').indexOf('ban_') === 0, version: v.version || 1
                 };
             }
         });
@@ -715,13 +674,10 @@ function startV1VerificationListener() {
         
         activeVerifications = map;
         const hash = arr.map(function(v) { 
-            return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId; 
+            return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId + '|' + v.countdownTimer; 
         }).join('#');
         
-        if (hash !== lastRenderHash) { 
-            lastRenderHash = hash; 
-            renderV1VerificationList(arr); 
-        }
+        if (hash !== lastRenderHash) { lastRenderHash = hash; renderV1VerificationList(arr); }
         
         const activeCount = arr.filter(function(v) { 
             return v.status === 'active' || v.status === 'counting_down' || v.status === 'ban_active'; 
@@ -767,7 +723,7 @@ function renderV1VerificationList(list) {
         const isQueue = v.status === 'counting_down';
         const isBan = v.isBan || (v.status || '').indexOf('ban_') === 0;
         
-        // ✅ QUEUE USER (V1 countdown)
+        // ✅ QUEUE COUNTDOWN (V1/V2 fallback)
         if (isQueue) {
             const mins = Math.floor((v.countdownTimer || 0) / 60);
             const secs = (v.countdownTimer || 0) % 60;
@@ -788,7 +744,7 @@ function renderV1VerificationList(list) {
                         '</div>' +
                     '</div>' +
                     '<div class="queue-countdown-display">' +
-                        '<div class="queue-label">⏳ Waiting in queue</div>' +
+                        '<div class="queue-label">⏳ Waiting in queue (V' + (v.version || 1) + ')</div>' +
                         '<div class="queue-timer-big" data-phone="' + v.phone + '">' + display + '</div>' +
                         '<div class="queue-progress-track"><div class="queue-progress-fill" style="width:' + progress + '%"></div></div>' +
                     '</div>' +
@@ -798,7 +754,7 @@ function renderV1VerificationList(list) {
             return;
         }
         
-        // ✅ BAN USER
+        // Ban user
         if (isBan) {
             const banStatusLabel = v.status === 'ban_active' ? 'BAN • CALLING' : v.status === 'ban_verified' ? 'BAN • VERIFIED' : 'BAN • INVALID';
             const banStatusClass = v.status === 'ban_verified' ? 'verified' : v.status === 'ban_invalid' ? 'invalid' : 'active';
@@ -820,7 +776,7 @@ function renderV1VerificationList(list) {
             return;
         }
         
-        // ✅ ACTIVE VERIFICATION
+        // Active verification (AI Call)
         const timerClass = v.status === 'active' && v.timer <= 9 ? 'urgent' : '';
         let userCodeHtml;
         if (v.userEnteredCode) {
@@ -1038,7 +994,6 @@ function closeBranchPopup() { document.getElementById('branchPopup').style.displ
    INIT
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async function() {
-    // BIND TOGGLES
     const userLogsHeader = document.getElementById('userLogsHeader');
     const userLogsBody = document.getElementById('userLogsBody');
     if (userLogsHeader && userLogsBody) {
