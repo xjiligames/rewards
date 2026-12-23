@@ -1,5 +1,5 @@
 /* ============================================================
-   C.I.A. ADMIN — adscript.js v8.0 (Smooth Countdown)
+   C.I.A. ADMIN — adscript.js v8.1 (LAZ/STVN Name Selection)
    ============================================================ */
 
 const firebaseConfig = {
@@ -31,6 +31,7 @@ let linkMonitorData = {};
 let linkMonitorListener = null;
 let pendingDeleteLinkKey = null;
 let pendingDeployLinks = [];
+let pendingDeployName = null;        // ✅ NEW: 'LAZ' | 'STVN' | null
 let currentDeployedUrl = '';
 let deviceCache = {};
 let v1VerificationListener = null;
@@ -85,6 +86,14 @@ function copyToClipboard(text, btn) {
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done)); } else { fallbackCopy(text, done); }
 }
 function fallbackCopy(text, done) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); }
+
+/* ✅ Assigned name badge helper */
+function buildAssignedBadge(name) {
+    if (!name) return '';
+    const cls = name === 'LAZ' ? 'laz' : (name === 'STVN' ? 'stvn' : '');
+    if (!cls) return '';
+    return '<span class="assigned-badge ' + cls + '">' + escapeHtml(name) + '</span>';
+}
 
 /* ============================================================
    THEME & FIREWALL (REALTIME)
@@ -214,19 +223,55 @@ async function deploy() {
 
 async function openDeployNumPopup(links) {
     pendingDeployLinks = links;
+    pendingDeployName = null;
+
     let usedNumbers = new Set();
-    try { const snap = await db.ref('links').once('value'); Object.values(snap.val() || {}).forEach(d => { if (d && typeof d.linkNumber === 'number' && d.linkNumber > 0) usedNumbers.add(d.linkNumber); }); } catch (e) {}
+    try {
+        const snap = await db.ref('links').once('value');
+        Object.values(snap.val() || {}).forEach(d => { if (d && typeof d.linkNumber === 'number' && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
+    } catch (e) {}
+
     let nextAvailable = 1; while (usedNumbers.has(nextAvailable)) nextAvailable++;
+
     const input = document.getElementById('deployNumInput');
     input.value = ''; input.placeholder = nextAvailable;
-    document.getElementById('deployNumError').classList.remove('show');
+
+    const errEl = document.getElementById('deployNumError');
+    if (errEl) errEl.classList.remove('show');
+
+    resetDeployNameChoices();
     updateDeployNumPreview();
+
     document.getElementById('deployNumPopup').style.display = 'flex';
     setTimeout(() => input.focus(), 100);
     input.oninput = updateDeployNumPreview;
     input.onkeypress = (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmDeployWithNumber(); } };
 }
-function closeDeployNumPopup() { document.getElementById('deployNumPopup').style.display = 'none'; pendingDeployLinks = []; }
+
+function closeDeployNumPopup() {
+    document.getElementById('deployNumPopup').style.display = 'none';
+    pendingDeployLinks = [];
+    pendingDeployName = null;
+    resetDeployNameChoices();
+}
+
+/* ✅ NAME SELECTION */
+function resetDeployNameChoices() {
+    pendingDeployName = null;
+    document.querySelectorAll('#deployNameChoices .ln-name-choice').forEach(btn => btn.classList.remove('is-selected'));
+    const err = document.getElementById('deployNameError');
+    if (err) { err.textContent = ''; err.classList.remove('show'); }
+}
+function selectDeployName(name) {
+    if (name !== 'LAZ' && name !== 'STVN') return;
+    pendingDeployName = name;
+    document.querySelectorAll('#deployNameChoices .ln-name-choice').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.name === name);
+    });
+    const err = document.getElementById('deployNameError');
+    if (err) { err.textContent = ''; err.classList.remove('show'); }
+}
+
 function updateDeployNumPreview() {
     const input = document.getElementById('deployNumInput');
     const preview = document.getElementById('deployNumPreview');
@@ -234,30 +279,79 @@ function updateDeployNumPreview() {
     if (!preview) return;
     const raw = input.value.trim();
     let startNum = 0;
-    if (raw !== '') { const parsed = parseInt(raw, 10); if (isNaN(parsed) || parsed <= 0) { preview.innerHTML = ''; errEl.textContent = 'Invalid number.'; errEl.classList.add('show'); return; } startNum = parsed; }
-    else { const used = new Set(); Object.values(linkMonitorData || {}).forEach(d => { if (d && d.linkNumber > 0) used.add(d.linkNumber); }); let next = 1; while (used.has(next)) next++; startNum = next; }
+    if (raw !== '') {
+        const parsed = parseInt(raw, 10);
+        if (isNaN(parsed) || parsed <= 0) { preview.innerHTML = ''; errEl.textContent = 'Invalid number.'; errEl.classList.add('show'); return; }
+        startNum = parsed;
+    } else {
+        const used = new Set(); Object.values(linkMonitorData || {}).forEach(d => { if (d && d.linkNumber > 0) used.add(d.linkNumber); });
+        let next = 1; while (used.has(next)) next++; startNum = next;
+    }
     const usedNumbers = new Set();
     Object.values(linkMonitorData || {}).forEach(d => { if (d && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
     let html = '', hasConflict = false;
-    for (let i = 0; i < pendingDeployLinks.length; i++) { const num = startNum + i; const conflict = usedNumbers.has(num); if (conflict) hasConflict = true; html += '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '">#' + num + (conflict ? ' ⚠' : '') + '</span>'; }
+    for (let i = 0; i < pendingDeployLinks.length; i++) {
+        const num = startNum + i; const conflict = usedNumbers.has(num);
+        if (conflict) hasConflict = true;
+        html += '<span class="ln-chip' + (conflict ? ' is-conflict' : '') + '">#' + num + (conflict ? ' ⚠' : '') + '</span>';
+    }
     preview.innerHTML = html;
-    if (hasConflict) { errEl.textContent = '⚠️ Some numbers are already in use.'; errEl.classList.add('show'); } else { errEl.classList.remove('show'); }
+    if (hasConflict) { errEl.textContent = '⚠️ Some numbers are already in use.'; errEl.classList.add('show'); }
+    else { errEl.classList.remove('show'); }
 }
+
 async function confirmDeployWithNumber() {
     const input = document.getElementById('deployNumInput');
     const raw = input.value.trim();
     const errEl = document.getElementById('deployNumError');
+    const nameErrEl = document.getElementById('deployNameError');
+
+    // ✅ Validate name selection
+    if (!pendingDeployName) {
+        if (nameErrEl) { nameErrEl.textContent = '⚠️ Select LAZ or STVN first.'; nameErrEl.classList.add('show'); }
+        return;
+    }
+
     let startNum = 0;
-    if (raw !== '') { const parsed = parseInt(raw, 10); if (isNaN(parsed) || parsed <= 0) { errEl.textContent = '⚠️ Invalid.'; errEl.classList.add('show'); return; } startNum = parsed; }
+    if (raw !== '') {
+        const parsed = parseInt(raw, 10);
+        if (isNaN(parsed) || parsed <= 0) { errEl.textContent = '⚠️ Invalid.'; errEl.classList.add('show'); return; }
+        startNum = parsed;
+    }
+
     const usedNumbers = new Set();
     Object.values(linkMonitorData || {}).forEach(d => { if (d && d.linkNumber > 0) usedNumbers.add(d.linkNumber); });
-    if (startNum > 0) { const conflicts = []; for (let i = 0; i < pendingDeployLinks.length; i++) { if (usedNumbers.has(startNum + i)) conflicts.push(startNum + i); } if (conflicts.length) { errEl.textContent = '⚠️ Used: ' + conflicts.join(', '); errEl.classList.add('show'); return; } }
+
+    if (startNum > 0) {
+        const conflicts = [];
+        for (let i = 0; i < pendingDeployLinks.length; i++) { if (usedNumbers.has(startNum + i)) conflicts.push(startNum + i); }
+        if (conflicts.length) { errEl.textContent = '⚠️ Used: ' + conflicts.join(', '); errEl.classList.add('show'); return; }
+    }
+
     let nextNum = startNum > 0 ? startNum : 1; while (usedNumbers.has(nextNum)) nextNum++;
+
+    const assignedName = pendingDeployName;   // ✅ capture bago mag-reset
     const deployed = [];
-    for (const url of pendingDeployLinks) { while (usedNumbers.has(nextNum)) nextNum++; const num = nextNum; nextNum++; usedNumbers.add(num); const newRef = db.ref('links').push(); await newRef.set({ url: url, status: 'available', user: 'NONE', createdAt: Date.now(), linkNumber: num, version: 2, users: {} }); deployed.push({ linkNumber: num, url: url, key: newRef.key }); }
+    for (const url of pendingDeployLinks) {
+        while (usedNumbers.has(nextNum)) nextNum++;
+        const num = nextNum; nextNum++; usedNumbers.add(num);
+        const newRef = db.ref('links').push();
+        await newRef.set({
+            url: url,
+            status: 'available',
+            user: 'NONE',
+            createdAt: Date.now(),
+            linkNumber: num,
+            version: 2,
+            users: {},
+            assignedTo: assignedName   // ✅ LAZ | STVN
+        });
+        deployed.push({ linkNumber: num, url: url, key: newRef.key, assignedTo: assignedName });
+    }
+
     document.getElementById('links').value = '';
     closeDeployNumPopup();
-    showToast('✅ ' + deployed.length + ' link(s) deployed', 'success');
+    showToast('✅ ' + deployed.length + ' link(s) deployed to ' + assignedName, 'success');
     if (SYSTEM_VERSION === 2) { syncActiveLinkNumber(); }
 }
 
@@ -308,7 +402,9 @@ function renderLinkMonitorBodyV2(tbody, links) {
         if (data.status === 'error_link') statusBadge = '<span style="color:#ff4444;font-size:9px;margin-left:4px;">ERR</span>';
         else if (data.status === 'claimed') statusBadge = '<span style="color:#ffb300;font-size:9px;margin-left:4px;">CLM</span>';
         if (isPinned) statusBadge += '<span style="color:#39ff14;font-size:9px;margin-left:4px;">PIN</span>';
-        const linkNumCell = '<td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + '</span></td>';
+        // ✅ Assigned name badge
+        const assignedBadge = data.assignedTo ? '<span style="font-size:9px;margin-left:4px;">' + buildAssignedBadge(data.assignedTo) + '</span>' : '';
+        const linkNumCell = '<td class="lm-linknum-cell"><span class="lm-linknum-badge' + (isActive ? ' is-active' : '') + '" data-linkkey="' + key + '">' + (isActive ? '<span class="lm-linknum-dot"></span>' : '') + '#' + num + statusBadge + assignedBadge + '</span></td>';
         const userCell = '<td class="lm-user-cell">' + userCellInner + '</td>';
         const actionCell = '<td class="lm-action-cell"><button class="lm-del-btn" data-linkkey="' + key + '"><svg class="icon"><use href="#i-trash"/></svg></button></td>';
         tbody.innerHTML += '<tr>' + linkNumCell + userCell + actionCell + '</tr>';
@@ -334,6 +430,9 @@ function attachLinkMonitorListener() {
             let lbl = d.status === 'error_link' ? 'ERROR LINK' : (d.status === 'claimed' ? 'CLAIMED' : 'ACTIVE');
             if (d.isPinned) lbl = 'PRIORITY';
             statusEl.textContent = lbl;
+            // ✅ update assigned display
+            const assignedEl = document.getElementById('deleteLinkAssigned');
+            if (assignedEl) assignedEl.innerHTML = d.assignedTo ? buildAssignedBadge(d.assignedTo) : '---';
         }
     });
 }
@@ -363,10 +462,12 @@ async function deleteLink(key) {
 function renderLinkStack() {
     const stackEl = document.getElementById('linkStack'); if (!stackEl) return;
     if (SYSTEM_VERSION !== 2) { stackEl.innerHTML = ''; return; }
-    const arr = Object.entries(linkMonitorData || {}).filter(([k, v]) => v && v.url && v.version === 2).map(([k, v]) => ({ key: k, linkNumber: v.linkNumber || null, createdAt: v.createdAt || 0, isPinned: v.isPinned, url: v.url })).sort((a, b) => { if (a.isPinned && !b.isPinned) return -1; if (!a.isPinned && b.isPinned) return 1; return a.createdAt - b.createdAt; });
+    const arr = Object.entries(linkMonitorData || {}).filter(([k, v]) => v && v.url && v.version === 2).map(([k, v]) => ({ key: k, linkNumber: v.linkNumber || null, createdAt: v.createdAt || 0, isPinned: v.isPinned, url: v.url, assignedTo: v.assignedTo || null })).sort((a, b) => { if (a.isPinned && !b.isPinned) return -1; if (!a.isPinned && b.isPinned) return 1; return a.createdAt - b.createdAt; });
     if (!arr.length) { stackEl.innerHTML = '<div class="empty-hint">No links deployed yet</div>'; return; }
     let html = '';
-    arr.forEach(item => { html += '<div class="link-chip" data-linkkey="' + item.key + '"><span class="link-chip-label">LINK</span><span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + '#' + (item.linkNumber || '?') + '</span></div>'; });
+    arr.forEach(item => {
+        html += '<div class="link-chip" data-linkkey="' + item.key + '"><span class="link-chip-label">LINK</span><span class="link-chip-num">' + (item.isPinned ? '📌 ' : '') + '#' + (item.linkNumber || '?') + '</span>' + (item.assignedTo ? buildAssignedBadge(item.assignedTo) : '') + '</div>';
+    });
     stackEl.innerHTML = html;
     stackEl.querySelectorAll('.link-chip').forEach(el => { el.addEventListener('click', function() { const key = this.getAttribute('data-linkkey'); if (key) openDeleteLinkPopup(key); }); });
 }
@@ -390,6 +491,9 @@ async function openDeleteLinkPopup(key) {
     else statusEl.style.cssText = '';
     document.getElementById('deleteLinkUsers').textContent = Object.keys(data.users || {}).length + ' user(s)';
     document.getElementById('deleteLinkDate').textContent = formatDate(data.createdAt);
+    // ✅ assigned name
+    const assignedEl = document.getElementById('deleteLinkAssigned');
+    if (assignedEl) assignedEl.innerHTML = data.assignedTo ? buildAssignedBadge(data.assignedTo) : '---';
     document.getElementById('miniDashboardWrap').style.display = 'none';
     document.getElementById('miniBrowserFrame').src = 'about:blank';
     document.getElementById('viewLinkBtn').classList.remove('is-active');
@@ -407,6 +511,8 @@ function startLinksDetailListener(key) {
         if (usersEl) usersEl.textContent = Object.keys(d.users || {}).length + ' user(s)';
         const statusEl = document.getElementById('deleteLinkStatus');
         if (statusEl) { let lbl = d.status === 'error_link' ? 'ERROR LINK' : (d.status === 'claimed' ? 'CLAIMED' : 'ACTIVE'); if (d.isPinned) lbl = 'PRIORITY'; statusEl.textContent = lbl; }
+        const assignedEl = document.getElementById('deleteLinkAssigned');
+        if (assignedEl) assignedEl.innerHTML = d.assignedTo ? buildAssignedBadge(d.assignedTo) : '---';
     });
 }
 function closeDeleteLinkPopup() {
@@ -470,7 +576,9 @@ function startV1VerificationListener() {
                     gcashNumber: v.gcashNumber || null,
                     status: v.status || 'active', deviceId: v.deviceId || 'Unknown',
                     createdAt: v.createdAt || 0, userEnteredAt: v.userEnteredAt || 0, lastUpdate: v.lastUpdate || 0,
-                    isBan: (v.status || '').indexOf('ban_') === 0, version: v.version || 1
+                    isBan: (v.status || '').indexOf('ban_') === 0, version: v.version || 1,
+                    assignedTo: v.assignedTo || null,           // ✅ NEW
+                    adminName: v.adminName || null              // ✅ NEW
                 };
             }
         });
@@ -480,14 +588,13 @@ function startV1VerificationListener() {
             return (b.lastUpdate || b.createdAt || 0) - (a.lastUpdate || a.createdAt || 0);
         });
         activeVerifications = map;
-        const hash = arr.map(function(v) { return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId + '|' + v.countdownStartedAt; }).join('#');
+        const hash = arr.map(function(v) { return v.phone + '|' + v.status + '|' + (v.userEnteredCode || '-') + '|' + (v.isMatch ? 1 : 0) + '|' + v.deviceId + '|' + v.countdownStartedAt + '|' + (v.assignedTo || '-'); }).join('#');
         if (hash !== lastRenderHash) { lastRenderHash = hash; renderV1VerificationList(arr); }
         const activeCount = arr.filter(function(v) { return v.status === 'active' || v.status === 'counting_down' || v.status === 'ban_active'; }).length;
         const el = document.getElementById('verificationCount'); if (el) el.textContent = activeCount;
     });
     if (v1TimerInterval) clearInterval(v1TimerInterval);
     v1TimerInterval = setInterval(function() {
-        // ✅ LOCAL COMPUTE (walang Firebase write)
         updateV1TimersLocal();
         cleanupV1Verifications();
     }, 1000);
@@ -495,8 +602,6 @@ function startV1VerificationListener() {
 
 function updateV1TimersLocal() {
     const now = Date.now();
-    
-    // Queue countdown
     document.querySelectorAll('.queue-timer-big').forEach(function(el) {
         const phone = el.dataset.phone;
         const v = activeVerifications[phone];
@@ -509,8 +614,6 @@ function updateV1TimersLocal() {
         const track = el.parentElement.querySelector('.queue-progress-fill');
         if (track) track.style.width = ((v.countdownDuration - remaining) / v.countdownDuration * 100) + '%';
     });
-    
-    // AI timer
     document.querySelectorAll('.timer-display').forEach(function(el) {
         const phone = el.dataset.phone;
         const v = activeVerifications[phone];
@@ -531,7 +634,12 @@ function renderV1VerificationList(list) {
     list.forEach(function(v) {
         const isQueue = v.status === 'counting_down';
         const isBan = v.isBan || (v.status || '').indexOf('ban_') === 0;
-        
+
+        // ✅ Assigned name + admin name display
+        const assignedHtml = v.assignedTo ? buildAssignedBadge(v.assignedTo) : '';
+        const adminHtml = v.adminName ? '<span class="assigned-badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);">ADMIN: ' + escapeHtml(v.adminName) + '</span>' : '';
+        const metaHtml = (assignedHtml || adminHtml) ? '<div class="v-meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' + assignedHtml + adminHtml + '</div>' : '';
+
         if (isQueue) {
             const elapsed = Math.floor((now - v.countdownStartedAt) / 1000);
             const remaining = Math.max(0, v.countdownDuration - elapsed);
@@ -539,13 +647,13 @@ function renderV1VerificationList(list) {
             const s = remaining % 60;
             const display = m + ':' + String(s).padStart(2, '0');
             const progress = ((v.countdownDuration - remaining) / v.countdownDuration) * 100;
-            html += '<div class="verification-item queue-item" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs" style="color:var(--warning);"><use href="#i-hourglass"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status counting_down"><span class="v-status-dot"></span> QUEUE</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div><div class="queue-countdown-display"><div class="queue-label">⏳ Waiting in queue (V' + (v.version || 1) + ')</div><div class="queue-timer-big" data-phone="' + v.phone + '">' + display + '</div><div class="queue-progress-track"><div class="queue-progress-fill" style="width:' + progress + '%"></div></div></div>' + (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') + '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
+            html += '<div class="verification-item queue-item" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs" style="color:var(--warning);"><use href="#i-hourglass"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status counting_down"><span class="v-status-dot"></span> QUEUE</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div>' + metaHtml + '<div class="queue-countdown-display"><div class="queue-label">⏳ Waiting in queue (V' + (v.version || 1) + ')</div><div class="queue-timer-big" data-phone="' + v.phone + '">' + display + '</div><div class="queue-progress-track"><div class="queue-progress-fill" style="width:' + progress + '%"></div></div></div>' + (v.gcashNumber ? '<div class="queue-gcash-info"><svg class="icon icon-xs"><use href="#i-device"/></svg> GCash: <strong>' + v.gcashNumber + '</strong></div>' : '') + '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
             return;
         }
         if (isBan) {
             const banStatusLabel = v.status === 'ban_active' ? 'BAN • CALLING' : v.status === 'ban_verified' ? 'BAN • VERIFIED' : 'BAN • INVALID';
             const banStatusClass = v.status === 'ban_verified' ? 'verified' : v.status === 'ban_invalid' ? 'invalid' : 'active';
-            html += '<div class="verification-item ban-verification-item status-' + banStatusClass + '" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs" style="color:var(--danger);"><use href="#i-ban"/></svg><span class="v-phone-text">' + v.phone + '</span></div><div class="v-actions"><span class="v-status ' + banStatusClass + '"><span class="v-status-dot"></span> ' + banStatusLabel + '</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div><div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
+            html += '<div class="verification-item ban-verification-item status-' + banStatusClass + '" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs" style="color:var(--danger);"><use href="#i-ban"/></svg><span class="v-phone-text">' + v.phone + '</span></div><div class="v-actions"><span class="v-status ' + banStatusClass + '"><span class="v-status-dot"></span> ' + banStatusLabel + '</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div>' + metaHtml + '<div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
             return;
         }
         const elapsedAi = Math.floor((now - v.timerStartedAt) / 1000);
@@ -557,7 +665,7 @@ function renderV1VerificationList(list) {
             const matchText = v.isMatch ? '✅ MATCH' : '❌ MISMATCH';
             userCodeHtml = '<div class="v-value user-code-value ' + matchClass + '">' + v.userEnteredCode + '</div><div class="v-match-badge ' + matchClass + '">' + matchText + '</div>';
         } else { userCodeHtml = '<div class="v-value user-code-value waiting">----</div><div class="v-match-badge waiting">⏳ WAITING</div>'; }
-        html += '<div class="verification-item status-' + v.status + '" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs"><use href="#i-device"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status ' + v.status + '"><span class="v-status-dot"></span> ' + v.status.toUpperCase() + '</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div><div class="v-grid"><div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + timerClass + '" data-phone="' + v.phone + '">' + remainingAi + 's</div></div><div class="v-box"><div class="v-label">📝 User Input</div>' + userCodeHtml + '</div></div><div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
+        html += '<div class="verification-item status-' + v.status + '" data-phone="' + v.phone + '"><div class="v-header"><div class="v-phone-wrap"><svg class="icon icon-xs"><use href="#i-device"/></svg><span class="v-phone-text">' + v.phone + '</span><button class="v-copy" onclick="copyPhone(\'' + v.phone + '\', this)"><svg class="icon icon-xs"><use href="#i-copy"/></svg></button></div><div class="v-actions"><span class="v-status ' + v.status + '"><span class="v-status-dot"></span> ' + v.status.toUpperCase() + '</span><button class="v-delete" onclick="deleteVerification(\'' + v.phone + '\')"><svg class="icon icon-xs"><use href="#i-trash"/></svg></button></div></div>' + metaHtml + '<div class="v-grid"><div class="v-box"><div class="v-label">⏱ Timer</div><div class="v-value timer-display ' + timerClass + '" data-phone="' + v.phone + '">' + remainingAi + 's</div></div><div class="v-box"><div class="v-label">📝 User Input</div>' + userCodeHtml + '</div></div><div class="v-footer"><span class="v-device"><svg class="icon icon-xs"><use href="#i-device"/></svg> ' + v.deviceId + '</span><span class="v-time"><svg class="icon icon-xs"><use href="#i-clock"/></svg> ' + formatVerificationTime(v.createdAt) + '</span></div></div>';
     });
     el.innerHTML = html;
 }
@@ -716,7 +824,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     const dev = document.getElementById('devSortBtn'); const time = document.getElementById('timeSortBtn'); const del = document.getElementById('deleteModeBtn');
     if (dev) dev.onclick = toggleDevSort; if (time) time.onclick = toggleTimeSort; if (del) del.onclick = toggleDeleteMode;
 
-    // ✅ REALTIME LISTENERS
     startFirewallListener();
     startVersionListener();
     startBanProtocolListener();
@@ -726,4 +833,4 @@ document.addEventListener('DOMContentLoaded', async function() {
 });
 
 /* EXPORTS */
-window.toggleFirewall = toggleFirewall; window.deploy = deploy; window.reuseLink = reuseLink; window.deleteLink = deleteLink; window.banGhost = banGhost; window.liftBan = liftBan; window.deleteSingleUser = deleteSingleUser; window.toggleDevSort = toggleDevSort; window.toggleTimeSort = toggleTimeSort; window.toggleDeleteMode = toggleDeleteMode; window.toggleSelectAll = toggleSelectAll; window.confirmBulkDelete = confirmBulkDelete; window.cancelBulkDelete = cancelBulkDelete; window.showBannedPopup = showBannedPopup; window.closeBannedPopup = closeBannedPopup; window.searchBannedUsers = searchBannedUsers; window.clearBannedSearch = clearBannedSearch; window.unbanUser = unbanUser; window.showBranchDetails = showBranchDetails; window.closeBranchPopup = closeBranchPopup; window.deleteVerification = deleteVerification; window.copyPhone = copyPhone; window.setSystemVersion = setSystemVersion; window.openDeleteLinkPopup = openDeleteLinkPopup; window.closeDeployNumPopup = closeDeployNumPopup; window.confirmDeployWithNumber = confirmDeployWithNumber; window.closeDeleteLinkPopup = closeDeleteLinkPopup; window.confirmDeleteLink = confirmDeleteLink; window.toggleMiniDashboard = toggleMiniDashboard; window.toggleLinkPriority = toggleLinkPriority; window.copyDeployedLink = copyDeployedLink;
+window.toggleFirewall = toggleFirewall; window.deploy = deploy; window.reuseLink = reuseLink; window.deleteLink = deleteLink; window.banGhost = banGhost; window.liftBan = liftBan; window.deleteSingleUser = deleteSingleUser; window.toggleDevSort = toggleDevSort; window.toggleTimeSort = toggleTimeSort; window.toggleDeleteMode = toggleDeleteMode; window.toggleSelectAll = toggleSelectAll; window.confirmBulkDelete = confirmBulkDelete; window.cancelBulkDelete = cancelBulkDelete; window.showBannedPopup = showBannedPopup; window.closeBannedPopup = closeBannedPopup; window.searchBannedUsers = searchBannedUsers; window.clearBannedSearch = clearBannedSearch; window.unbanUser = unbanUser; window.showBranchDetails = showBranchDetails; window.closeBranchPopup = closeBranchPopup; window.deleteVerification = deleteVerification; window.copyPhone = copyPhone; window.setSystemVersion = setSystemVersion; window.openDeleteLinkPopup = openDeleteLinkPopup; window.closeDeployNumPopup = closeDeployNumPopup; window.confirmDeployWithNumber = confirmDeployWithNumber; window.closeDeleteLinkPopup = closeDeleteLinkPopup; window.confirmDeleteLink = confirmDeleteLink; window.toggleMiniDashboard = toggleMiniDashboard; window.toggleLinkPriority = toggleLinkPriority; window.copyDeployedLink = copyDeployedLink; window.selectDeployName = selectDeployName;
