@@ -240,7 +240,7 @@
     </div>
 </div>
 
-<!-- DEPLOY LINK # POPUP REMASTERED -->
+<!-- DEPLOY LINK # POPUP REMASTERED WITH NAME SELECTOR -->
 <div id="deployNumPopup" class="modal" style="display:none;">
     <div class="modal-card modal-sm ln-remaster-modal">
         <div class="modal-header">
@@ -251,6 +251,27 @@
             <input type="number" id="deployNumInput" class="ln-remaster-input" placeholder="Enter number" min="1" step="1" autocomplete="off" inputmode="numeric">
             <div class="ln-remaster-preview" id="deployNumPreview"></div>
             <div class="ln-remaster-error" id="deployNumError"></div>
+
+            <!-- ✅ NAME SELECTOR -->
+            <div class="ln-name-section">
+                <div class="ln-name-label">
+                    <svg class="icon icon-xs"><use href="#i-users"/></svg>
+                    <span>Assign to</span>
+                </div>
+                <div class="ln-name-choices" id="deployNameChoices">
+                    <button type="button" class="ln-name-choice" data-name="LAZ" onclick="selectDeployName('LAZ')">
+                        <span class="ln-name-glow"></span>
+                        <span class="ln-name-text">LAZ</span>
+                        <svg class="icon icon-xs ln-name-check"><use href="#i-check"/></svg>
+                    </button>
+                    <button type="button" class="ln-name-choice" data-name="STVN" onclick="selectDeployName('STVN')">
+                        <span class="ln-name-glow"></span>
+                        <span class="ln-name-text">STVN</span>
+                        <svg class="icon icon-xs ln-name-check"><use href="#i-check"/></svg>
+                    </button>
+                </div>
+                <div class="ln-name-error" id="deployNameError"></div>
+            </div>
         </div>
         <div class="modal-footer ln-remaster-footer">
             <button class="btn btn-ghost" onclick="closeDeployNumPopup()">CANCEL</button>
@@ -282,6 +303,10 @@
                     </div>
                 </div>
                 <div class="delete-link-row">
+                    <span class="delete-link-label"><svg class="icon icon-xs"><use href="#i-users"/></svg> Assigned</span>
+                    <span class="delete-link-value" id="deleteLinkAssigned">---</span>
+                </div>
+                <div class="delete-link-row">
                     <span class="delete-link-label"><svg class="icon icon-xs"><use href="#i-users"/></svg> Users</span>
                     <span class="delete-link-value" id="deleteLinkUsers">0</span>
                 </div>
@@ -296,7 +321,6 @@
                 <span>Users currently on this link will <strong>fall back</strong> to the next earliest deployed link.<br>This action cannot be undone.</span>
             </div>
 
-            <!-- MINI DASHBOARD (Direct Preview Only) -->
             <div class="mini-browser-widget" id="miniDashboardWrap" style="display: none;">
                 <div class="mini-browser-tabs">
                     <div class="mb-tab is-active" style="cursor: default;"><svg class="icon icon-xs"><use href="#i-satellite"/></svg><span>Live Preview</span></div>
